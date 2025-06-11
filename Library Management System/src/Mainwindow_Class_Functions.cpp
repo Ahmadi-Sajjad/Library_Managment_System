@@ -1,4 +1,5 @@
-#include "mainwindow.h"
+#include "Mainwindow_Class.hpp"
+#include "include/Validation_Class.hpp"
 #include "ui_mainwindow.h"
 using namespace std;
 
@@ -229,27 +230,27 @@ void MainWindow::on_signUp_regular_clicked()
     QString qPassword = ui->Spassword_regular->text();
     std::string password = qPassword.toStdString();
 
-    bool isNameValid = true; // Replace with: database->userExists(qUserName);
-    bool islastNameValid = true;
-    bool isUsernameValid = true; // Replace with: database->userExists(qUserName);
-    bool isPasswordValid = true;
+    bool isNameValid = Validation::isValidName(name);
+    bool islastNameValid = Validation::isValidName(lastName);
+    bool isUsernameValid = Validation::isValidUserName(userName);
+    bool isPasswordValid = Validation::isValidPassword(password);
 
     if(!isNameValid) {
-        ui->error_name_regular->setText("It must be (a-z),(1-9).");
+        ui->error_name_regular->setText("It must be (a-z)/(A-Z).");
         ui->error_name_regular->show();
         ui->Sname_regular->clear();
 
     } else {
         ui->error_name_regular->hide();
         if(!islastNameValid) {
-            ui->error_lastname_regular->setText("It must be (a-z),(1-9).");
+            ui->error_lastname_regular->setText("It must be (a-z)/(A-Z).");
             ui->error_lastname_regular->show();
             ui->Slastname_regular->clear();
 
         } else {
             ui->error_lastname_regular->hide();
             if(!isUsernameValid) {
-                ui->error_Susername_regular->setText("It must be 8 to 16 digits. (a-z),(1-9)");
+                ui->error_Susername_regular->setText("It must be 8 to 16 digits.");
                 ui->error_Susername_regular->show();
                 ui->Susername_regular->clear();
 
@@ -264,7 +265,7 @@ void MainWindow::on_signUp_regular_clicked()
                     ui->Swrong_pass_regular->hide();
                     ui->frame_signUp_regular->hide();
                     ui->signUp_success_regular->show();
-
+                    // here should be the function and by the way bool
                 }
             }
         }
@@ -292,27 +293,27 @@ void MainWindow::on_signUp_librarian_clicked()
         QString qPassword = ui->Spassword_librarian->text();
         std::string password = qPassword.toStdString();
 
-        bool isNameValid = true; // Replace with: database->userExists(qUserName);
-        bool islastNameValid = true;
-        bool isUsernameValid = true; // Replace with: database->userExists(qUserName);
-        bool isPasswordValid = true;
+        bool isNameValid = Validation::isValidName(name);
+        bool islastNameValid = Validation::isValidName(lastName);
+        bool isUsernameValid = Validation::isValidUserName(userName);
+        bool isPasswordValid = Validation::isValidPassword(password);
 
         if(!isNameValid) {
-            ui->error_name_librarian->setText("It must be (a-z),(1-9).");
+            ui->error_name_librarian->setText("It must be (a-z)/(A-Z).");
             ui->error_name_librarian->show();
             ui->Sname_librarian->clear();
 
         } else {
             ui->error_name_librarian->hide();
             if(!islastNameValid) {
-                ui->error_lastname_librarian->setText("It must be (a-z),(1-9).");
+                ui->error_lastname_librarian->setText("It must be (a-z)/(A-Z).");
                 ui->error_lastname_librarian->show();
                 ui->Slastname_librarian->clear();
 
             } else {
                 ui->error_lastname_librarian->hide();
                 if(!isUsernameValid) {
-                    ui->error_Susername_librarian->setText("It must be 8 to 16 digits. (a-z),(1-9)");
+                    ui->error_Susername_librarian->setText("It must be 8 to 16 digits.");
                     ui->error_Susername_librarian->show();
                     ui->Susername_librarian->clear();
 
@@ -349,7 +350,6 @@ void MainWindow::on_L_logout_clicked()
         ui->stackedWidget->setCurrentIndex(2);
     }
 }
-
 
 void MainWindow::on_R_logout_clicked()
 {

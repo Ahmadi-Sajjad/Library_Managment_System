@@ -1,4 +1,4 @@
-#include "mainwindow.h"
+#include "Mainwindow_Class.hpp"
 
 #include <QApplication>
 #include <QLocale>
@@ -11,7 +11,6 @@ int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-    // --- Load Stylesheet ---
     QFile styleFile(":/styles/theme.qss");
     if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
         QTextStream stream(&styleFile);

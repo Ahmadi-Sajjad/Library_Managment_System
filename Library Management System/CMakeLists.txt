@@ -6,10 +6,8 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-# === ADD THIS LINE ===
-# Tell AutoUic to also look in the 'forms' directory for .ui files
 set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/forms")
-# =====================
+
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,8 +19,10 @@ set(TS_FILES LibraryManagmentSystem_en_US.ts) # This file is in the root, so pat
 
 set(PROJECT_SOURCES
     src/main.cpp
-    src/mainwindow.cpp
-    include/mainwindow.h
+    src/Mainwindow_Class_Functions.cpp
+    src/Validation_Class_Functions.cpp
+    include/Mainwindow_Class.hpp
+    include/Validation_Class.hpp
     forms/mainwindow.ui   # AutoUic will now know to look in CMAKE_AUTOUIC_SEARCH_PATHS for this if triggered by an include
     resources.qrc
     ${TS_FILES}

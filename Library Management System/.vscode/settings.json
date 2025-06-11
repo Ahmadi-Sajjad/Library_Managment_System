@@ -4,6 +4,7 @@
         "ostream": "cpp",
         "iomanip": "cpp",
         "algorithm": "cpp",
-        "format": "cpp"
+        "format": "cpp",
+        "regex": "cpp"
     }
 }
