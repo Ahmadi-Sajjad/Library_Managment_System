@@ -16,6 +16,9 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+    static int count;
+    static int count_1;
+    static int count_2;
 
 private slots:
 
@@ -58,6 +61,130 @@ private slots:
     void on_L_logout_clicked();
 
     void on_R_logout_clicked();
+
+    void on_Add_New_Book_clicked();
+
+    void on_L_add_book_clicked();
+
+    void on_TB_cancel_clicked();
+
+    void on_TB_back_clicked();
+
+    void on_TB_addBook_clicked();
+
+    void on_MainMenu_textBook_clicked();
+
+    void on_search_bookID_clicked();
+
+    void on_MainMenu_textBook_2_clicked();
+
+    void on_search_button_clicked();
+
+    void on_search_title_clicked();
+
+    void on_MainMenu_textBook_3_clicked();
+
+    void on_M_back_clicked();
+
+    void on_M_cancel_clicked();
+
+    void on_M_addBook_clicked();
+
+    void on_MainMenu_textBook_4_clicked();
+
+    void on_R_cancel_clicked();
+
+    void on_R_back_clicked();
+
+    void on_R_addBook_clicked();
+
+    void on_MainMenu_textBook_5_clicked();
+
+    void on_search_delete_clicked();
+
+    void on_MainMenu_Delete_clicked();
+
+    void on_cancelDelete_clicked();
+
+    void on_remove_existing_book_clicked();
+
+    void on_confirm_delete_clicked();
+
+    void on_Back_Delete_clicked();
+
+    void on_OK_1_clicked();
+
+    void on_OK_2_clicked();
+
+    void on_Back_Search_ID_clicked();
+
+    void on_Back_Search_Title_clicked();
+
+    void on_Back_P9_clicked();
+
+    void on_search_title_2_clicked();
+
+    void on_search_Title_Delete_clicked();
+
+    void on_search_edit_clicked();
+
+    void on_Back_Edit_clicked();
+
+    void on_cancelEdit_clicked();
+
+    void on_OK_edit_clicked();
+
+    void on_Edit_book_clicked();
+
+    void on_confirm_edit_clicked();
+
+    void on_OK_edit_1_clicked();
+
+    void on_MainMenu_Edit_clicked();
+
+    void on_search_Title_Edit_clicked();
+
+    void on_search_title_3_clicked();
+
+    void on_tabWidget_3_currentChanged(int index);
+
+    void on_Back_Edit_3_clicked();
+
+    void on_search_Title_Edit_3_clicked();
+
+    void on_MainMenu_Edit_3_clicked();
+
+    void on_search_edit_5_clicked();
+
+    void on_search_title_4_clicked();
+
+    void on_cancelEdit_5_clicked();
+
+    void on_confirm_edit_5_clicked();
+
+    void on_OK_edit_9_clicked();
+
+    void on_OK_edit_8_clicked();
+
+    void on_MainMenu_Edit_4_clicked();
+
+    void on_Back_Edit_4_clicked();
+
+    void on_search_title_5_clicked();
+
+    void on_OK_edit_10_clicked();
+
+    void on_OK_edit_11_clicked();
+
+    void on_cancelEdit_6_clicked();
+
+    void on_confirm_edit_6_clicked();
+
+    void on_search_Title_Edit_4_clicked();
+
+    void on_search_edit_6_clicked();
+
+    void clean();
 
 private:
     Ui::MainWindow *ui;

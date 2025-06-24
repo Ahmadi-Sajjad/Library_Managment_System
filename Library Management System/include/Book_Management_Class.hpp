@@ -1,99 +1,147 @@
 #pragma once
-
 #include <iostream>
 #include <string>
+#include <fstream>
+#include <string>
+#include <sstream>
+#include <iomanip>
+#include <QTableWidget>
+#include <QLabel>
+
 
 using namespace std;
 
-string trySetName(const string &input) {
-    if (input.empty()) {
-        throw InvalidInput("Invalid input. Input cannot be empty. Please enter only alphabets");
-    }
-    if (input.length() > 30) {
-        throw InvalidInput("Invalid input. Please enter less characters (maximum is 30)");
-    }
-    for (char item: input) {
-        if (!isalpha(item) || isspace(item)) {
-            throw InvalidInput("Invalid input. Please enter only alphabets.");
-        }
-    }
-    return input;
-}
-
-string trySetUserName(const string &input) {
-    if (input.empty()) {
-        throw InvalidInput("Invalid input. Input cannot be empty. Please enter only numbers");
-    }
-    if (input.length() > 5) {
-        throw InvalidInput("Invalid input. Please enter less numbers (maximum is 5)");
-    }
-    for (char item: input) {
-        if (!isdigit(item)) {
-            throw InvalidInput("Invalid input. Please enter only numbers.");
-        }
-    }
-    return input;
-}
-
-string trySetPassword(const string &input) {
-    if (input.empty()) {
-        throw InvalidInput("Invalid input. Input cannot be empty. Please enter only numbers");
-    }
-    if (input.length() > 5) {
-        throw InvalidInput("Invalid input. Please enter less numbers (maximum is 5)");
-    }
-    for (char item: input) {
-        if (!isdigit(item)) {
-            throw InvalidInput("Invalid input. Please enter only numbers.");
-        }
-    }
-    return input;
-}
-
-class RegularUsers {
-protected:
-    string name;
-    string lastName;
-    string username;
-    string password;
+class InvalidInput : public exception {
+private:
+    string message;
 public:
-    void setFirstName();
+    InvalidInput(string message) : message(message) {}
 
-    void setLastName();
-
-    void setUserName();
-
-    void setPassword();
-
-    void reserveBook();
-
-    void borrowBook();
-
-    void returnBook();
-
-    void borrowHistory();
-
-    void fineSituation();
-
-    void addGeneralUser() {
-        setFirstName();
-        setLastName();
-        setUserName();
-        setLastName();
+    const char *what() const noexcept override {
+        return message.c_str();
     }
+};
 
-    static bool usernameExist(string usernameInput, int choice);
+// int autoBookID() {
+//     string numbers = "0123456789";
+//     string bookID;
+//     srand(time(nullptr));
+//     for (int i = 1; i <= 6; i++) {
+//         int index = rand() % numbers.size();
+//         bookID += numbers[index];
+//     }
+//     return stoi(bookID);
+// }
 
-    static bool passwordExist(string passwordInput, int choice);
+class Book {
+    protected:
+        string title;
+        string writer;
+        string category;
+        string publicationDate;
+        string pages;
+        int view = 0;
+        int borrow = 0;
+        bool situation;
+        string bookID;
+    public:
+
+        string autoBookID() {
+            string numbers = "0123456789";
+            string bookID;
+            srand(time(nullptr));
+            for (int i = 1; i <= 6; i++) {
+                int index = rand() % numbers.size();
+                bookID += numbers[index];
+            }
+            return ("BI" + bookID);
+        }
+
+        void setBookID() {
+            bookID = autoBookID() ;
+        }
+
+        const string getBookID() { return bookID; }
+
+        void setBorrow(const string& input);
+
+        void setView(const string& input);
+
+        void setBookIDManual(const string& input);
+
+        void setTitle(const string& input);
+
+        void setWriter(const string& input);
+
+        void setCategory(const string& input);
+
+        void setPublicationDate(const string& input);
+
+        void setPages(const string& input);
+
+        void setSituation(const bool& input);
+
+        void searchBook(const int& input_choice, const string& input, QTableWidget *tableWidget_TB, QTableWidget *tableWidget_M, QTableWidget *tableWidget_R);
+
+        int deleteBookSearch(const string& BID, QLabel *P_BID, QLabel *P_Title, QLabel *P_Writer, QLabel *P_Category, QLabel *P_PDate, QLabel *P_Pages, QLabel *P_Exist);
+
+        bool deleteBook(string& BookID, const string& input);
+
+        // virtual void sortBook() = 0;
+
+        // virtual void editBook() = 0;
+};
+
+class TextBook : public Book {
+    private:
+        string level;
+        string major;
+    public:
+
+        void setLevel(const string& input);
+
+        void setMajor(const string& input);
+
+        bool addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_level, const string& p_major);
+
+        // void sortBook() override;
+        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_Major, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Level, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow);
+
+        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_level, const string& p_major, const string& p_view, const string& p_borrow);
+
+        void searchBook(const string &input, QTableWidget *tableWidget_TB);
 
 };
 
-class Librarians : public RegularUsers, public TextBook, public Magazine, public ReferenceBook {
-public:
-    void userManagement();
 
-    void fineManagement();
+class Magazine : public Book {
+    private:
+        string issue;
+    public:
+        void setIssue(const string& input);
 
-    void logView();
+        bool addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& i_issue);
+
+        // void sortBook() override;
+        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_issue, const string& p_view, const string& p_borrow);
+
+        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Issue, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow);
+
+        void searchBook(const string& input, QTableWidget *tableWidget_M);
 
 };
+
+class ReferenceBook : public Book {
+    private:
+        bool borrowPossibility = false;
+    public:
+        bool addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation);
+
+        // void sortBook() override;
+        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_view, const string& p_borrow);
+
+        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow);
+
+        void searchBook(const string& input, QTableWidget *tableWidget_R);
+};
+

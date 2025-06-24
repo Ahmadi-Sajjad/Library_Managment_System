@@ -1,11 +1,16 @@
-#pragma once
 #include "include/Book_Management_Class.hpp"
+#include "ui_mainwindow.h"
+#include "Mainwindow_Class.hpp"
 #include <iostream>
 #include <string>
 #include <iomanip>
 #include <fstream>
+#include <algorithm>
 #include <vector>
+#include <QLineEdit>
 using namespace std;
+
+string cleanString(const string &s);
 
 /*
 int validNumbers(int min, int max) {
@@ -98,390 +103,205 @@ string numbersEditing(){
 }
 */
 
-void Magazine::setCategory() {
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            this->category = trySetText(input);
-            break;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
 
-void Magazine::setIssue() {
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            this->issue = trySetNumbers(input);
-            break;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
+void Magazine::setIssue(const string& input) { this->issue = input; }
 
-void Magazine::addBook() {
+bool Magazine::addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& i_issue) {
     Book::setBookID();
-    cout << "Enter Book Title: ";
-    setTitle();
-    cout << "Enter Book Writer: ";
-    setWriter();
-    cout << "Enter Book Category: ";
-    setCategory();
-    cout << "Enter Book Publication Date: ";
-    setPublicationDate();
-    cout << "Enter Book Pages: ";
-    setPages();
-    cout << "Enter Book Situation: ";
-    setSituation();
-    cout << "Enter Book Issue: ";
-    setIssue();
+    setTitle(p_title);
+    setWriter(p_writer);
+    setCategory(p_category);
+    setPublicationDate(p_pDate);
+    setPages(p_pages);
+    setSituation(p_situation);
+    setIssue(i_issue);
 
-    fstream outputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
+    fstream outputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
     bool empty = (outputFile.peek() == ifstream::traits_type::eof());
     outputFile.close();
 
-    fstream outputFileAdd("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::app);
+    fstream outputFileAdd("CSVs Files/Book/AddMagazine.csv", ios::app);
     if (outputFileAdd.is_open()) {
         if (empty) {
-            outputFileAdd << left << setw(10) << "Book ID"
+            outputFileAdd << left
+                          << setw(10) << "Book ID"
                           << setw(11) << "Title"
                           << setw(11) << "Writer"
                           << setw(15) << "Category"
                           << setw(20) << "PublicationDate"
                           << setw(10) << "Pages"
-                          << setw(15) << "Situation"
+                          << setw(15) << "Available"
                           << setw(12) << "Issue"
                           << setw(10) << "View"
                           << setw(10) << "Borrow" << '\n';
             outputFileAdd << string(120, '-') << '\n';
         }
-        outputFileAdd << left << setw(10) << (to_string(bookID) + ",")
+        outputFileAdd << left << setw(10) << (bookID + ",")
                       << setw(11) << (title + ",")
                       << setw(11) << (writer + ",")
                       << setw(15) << (category + ",")
                       << setw(20) << (publicationDate + ",")
                       << setw(10) << (pages + ",")
-                      << setw(15) << ((situation ? "True" : "False") + string(","))
+                      << setw(15) << ((situation ? "YES" : "NO") + string(","))
                       << setw(12) << (issue + ",")
                       << setw(10) << (to_string(view) + ",")
                       << setw(10) << (to_string(borrow) + ",")
                       << '\n';
         outputFileAdd.close();
-    }
-
-    cout << "Book added with below info : " << '\n';
-    cout << left << setw(10) << "Book ID"
-         << setw(11) << "Title"
-         << setw(11) << "Writer"
-         << setw(15) << "Category"
-         << setw(20) << "PublicationDate"
-         << setw(10) << "Pages"
-         << setw(15) << "Situation"
-         << setw(12) << "Issue"
-         << setw(10) << "View"
-         << setw(10) << "Borrow" << '\n';
-
-    cout << string(120, '-') << '\n';
-
-    cout << left << setw(10) << (to_string(bookID) + ",")
-         << setw(11) << (title + ",")
-         << setw(11) << (writer + ",")
-         << setw(15) << (category + ",")
-         << setw(20) << (publicationDate + ",")
-         << setw(10) << (pages + ",")
-         << setw(15) << ((situation ? "True" : "False") + string(","))
-         << setw(12) << (issue + ",")
-         << setw(10) << (to_string(view) + ",")
-         << setw(10) << (to_string(borrow) + ",")
-         << '\n';
+        return true;
+    } else { return false; }
 }
 
-void Magazine::deleteBook() {
-    cout << "Please enter delete book through: \n"
-         << "1. BookID \n"
-         << "2. Title \n"
-         << "3. Issue \n";
-    int choice = validNumbers(1, 3);
-    if (choice == 1) {
-        bool check = true;
-        string BookID;
-        cout << "Enter Book ID to delete: ";
-        getline(cin, BookID);
+void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
+    tableWidget_M->setColumnCount(8);
+    QStringList headers_M;
+    headers_M << "ID" << "Title" << "Writer" << "Category" << "Published"
+              << "Pages" << "Available" << "Issue";
 
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        fstream inputTempFile("Temp.csv", ios::app);
-        if (inputFile.is_open() && inputTempFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId;
+    tableWidget_M->setHorizontalHeaderLabels(headers_M);
+    tableWidget_M->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-                if (isFirstLine) {
-                    inputTempFile << line << '\n';
-                    isFirstLine = false;
-                    continue;
-                }
+    std::fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", std::ios::in);
+    if (inputFile_M.is_open()) {
+        bool isFirstLine = true;
+        std::string line;
+        while (getline(inputFile_M, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
 
-                getline(ss, bookId, ',');
-                bookId.erase(remove(bookId.begin(), bookId.end(), ' '), bookId.end());
-                bookId.erase(remove(bookId.begin(), bookId.end(), ','), bookId.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ' '), BookID.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ','), BookID.end());
+            std::stringstream ss(line);
+            std::string id, title, writer, category, published, pages, situation, issue;
+            getline(ss, id, ',');         // Column 0: ID
+            getline(ss, title, ',');       // Column 1: Title
+            getline(ss, writer, ',');      // Column 2: Writer
+            getline(ss, category, ',');    // Column 3: Category
+            getline(ss, published, ',');   // Column 4: Published
+            getline(ss, pages, ',');       // Column 5: Pages
+            getline(ss, situation, ',');   // Column 6: Situation
+            getline(ss, issue, ',');       // Column 7: Issue
 
-                if (BookID == bookId) {
-                    cout << "Book with " + BookID + " ID deleted.";
-                    check = false;
-                    continue;
-                }
-                inputTempFile << line << "\n";
+            if (cleanString(input) == cleanString(title)) {
+                int row = tableWidget_M->rowCount();
+                tableWidget_M->insertRow(row);
+                tableWidget_M->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                tableWidget_M->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                tableWidget_M->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                tableWidget_M->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                tableWidget_M->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
+                tableWidget_M->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
+                tableWidget_M->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                tableWidget_M->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(issue))));
             }
         }
-        inputFile.close();
-        inputTempFile.close();
-
-        remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-        rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-        if (check) {
-            cout << "Magazine with " + BookID + " title not found.";
-        }
-    } else if (choice == 2) {
-        bool check = true;
-        string Title;
-        cout << "Enter Book Title to delete: ";
-        getline(cin, Title);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        fstream inputTempFile("Temp.csv", ios::app);
-        if (inputFile.is_open() && inputTempFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId, title;
-
-                if (isFirstLine) {
-                    inputTempFile << line << '\n';
-                    isFirstLine = false;
-                    continue;
-                }
-
-                getline(ss, bookId, ',');
-                getline(ss, title, ',');
-                Title.erase(remove(Title.begin(), Title.end(), ' '), Title.end());
-                Title.erase(remove(Title.begin(), Title.end(), ','), Title.end());
-                title.erase(remove(title.begin(), title.end(), ' '), title.end());
-                title.erase(remove(title.begin(), title.end(), ','), title.end());
-
-                if (Title == title) {
-                    check = false;
-                    cout << "Magazine with " + Title + " title deleted.";
-                    continue;
-                }
-                inputTempFile << line << "\n";
-            }
-        }
-        inputFile.close();
-        inputTempFile.close();
-
-        remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-        rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-        if (check) {
-            cout << "Magazine with " + Title + " title not found.";
-        }
-    } else if (choice == 3) {
-        bool check = true;
-        string Issue;
-        cout << "Enter Book Issue to delete: ";
-        getline(cin, Issue);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        fstream inputTempFile("Temp.csv", ios::app);
-        if (inputFile.is_open() && inputTempFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId, title, writer, category, publicationDate, pages, situation, issue, view, borrow;
-                if (isFirstLine) {
-                    inputTempFile << line << '\n';
-                    isFirstLine = false;
-                    continue;
-                }
-
-                getline(ss, bookId, ',');
-                getline(ss, title, ',');
-                getline(ss, writer, ',');
-                getline(ss, category, ',');
-                getline(ss, publicationDate, ',');
-                getline(ss, pages, ',');
-                getline(ss, situation, ',');
-                getline(ss, issue, ',');
-                getline(ss, view, ',');
-                getline(ss, borrow, ',');
-                issue.erase(remove(issue.begin(), issue.end(), ' '), issue.end());
-                issue.erase(remove(issue.begin(), issue.end(), ','), issue.end());
-                Issue.erase(remove(Issue.begin(), Issue.end(), ' '), Issue.end());
-                Issue.erase(remove(Issue.begin(), Issue.end(), ','), Issue.end());
-
-                if (Issue == issue) {
-                    check = false;
-                    cout << "Book with " + Issue + " issue deleted.";
-                    continue;
-                }
-                inputTempFile << line << "\n";
-            }
-        }
-        inputFile.close();
-        inputTempFile.close();
-
-        remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-        rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-        if (check) {
-            cout << "Magazine with " + Issue + " issue not found.";
-        }
+        inputFile_M.close();
     }
 }
 
-void Magazine::searchBook() {
-    cout << "Please enter search book through: \n"
-         << "1. BookID \n"
-         << "2. title \n"
-         << "3. Issue\n";
-    int choice = validNumbers(1, 3);
-    if (choice == 1) {
-        bool check = true;
-        string BookID;
-        cout << "Enter Book ID to find: ";
-        getline(cin, BookID);
+bool Magazine::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate,
+                           QLineEdit *P_Pages,QLineEdit *P_Issue, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow) {
 
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId;
+    bool pass = false;
 
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
+    std::fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", std::ios::in);
+    if (inputFile_M.is_open()) {
+        bool isFirstLine = true;
+        std::string line;
+        while (getline(inputFile_M, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
 
-                getline(ss, bookId, ',');
-                bookId.erase(remove(bookId.begin(), bookId.end(), ' '), bookId.end());
-                bookId.erase(remove(bookId.begin(), bookId.end(), ','), bookId.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ' '), BookID.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ','), BookID.end());
+            std::stringstream ss(line);
+            std::string id, title, writer, category, published, pages, situation, issue,view, borrow;
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+            getline(ss, issue,',' );
+            getline(ss, view,',' );
+            getline(ss, borrow,',' );
 
-                if (BookID == bookId) {
-                    cout << "TextBook with " + BookID + " ID found.\n";
-                    cout << line;
-                    check = false;
-                    continue;
-                }
+            if (cleanString(BID) == cleanString(id)) {
+                pass = true;
+                P_BID->setText(QString::fromStdString(cleanString(id)));
+                P_Title->setText(QString::fromStdString(cleanString(title)));
+                P_Writer->setText(QString::fromStdString(cleanString(writer)));
+                P_Category->setText(QString::fromStdString(cleanString(category)));
+                P_PDate->setText(QString::fromStdString(cleanString(published)));
+                P_Pages->setText(QString::fromStdString(cleanString(pages)));
+                P_Issue->setText(QString::fromStdString(cleanString(issue)));
+                P_Exist->setText(QString::fromStdString(cleanString(situation)));
+                P_View->setText(QString::fromStdString(cleanString(view)));
+                P_Borrow->setText(QString::fromStdString(cleanString(borrow)));
             }
         }
-        inputFile.close();
-
-        if (check) {
-            cout << "TextBook with " + BookID + " title not found.";
-        }
-    } else if (choice == 2) {
-        bool check = true;
-        string Title;
-        cout << "Enter Book Title to find: ";
-        getline(cin, Title);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId, title;
-
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
-
-                getline(ss, bookId, ',');
-                getline(ss, title, ',');
-                Title.erase(remove(Title.begin(), Title.end(), ' '), Title.end());
-                Title.erase(remove(Title.begin(), Title.end(), ','), Title.end());
-                title.erase(remove(title.begin(), title.end(), ' '), title.end());
-                title.erase(remove(title.begin(), title.end(), ','), title.end());
-
-                if (Title == title) {
-                    check = false;
-                    cout << "TextBook with " + Title + " title found.\n";
-                    cout << line;
-                    continue;
-                }
-            }
-        }
-        inputFile.close();
-
-        if (check) {
-            cout << "TextBook with " + Title + " title not found.";
-        }
-    } else if (choice == 3) {
-        bool check = true;
-        string Issue;
-        cout << "Enter Book Issue to find: ";
-        getline(cin, Issue);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId, title, writer, category, publicationDate, pages, situation, issue, view, borrow;
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
-
-                getline(ss, bookId, ',');
-                getline(ss, title, ',');
-                getline(ss, writer, ',');
-                getline(ss, category, ',');
-                getline(ss, publicationDate, ',');
-                getline(ss, pages, ',');
-                getline(ss, situation, ',');
-                getline(ss, issue, ',');
-                getline(ss, view, ',');
-                getline(ss, borrow, ',');
-                issue.erase(remove(issue.begin(), issue.end(), ' '), issue.end());
-                issue.erase(remove(issue.begin(), issue.end(), ','), issue.end());
-                Issue.erase(remove(Issue.begin(), Issue.end(), ' '), Issue.end());
-                Issue.erase(remove(Issue.begin(), Issue.end(), ','), Issue.end());
-
-                if (Issue == issue) {
-                    check = false;
-                    cout << "Book with " + Issue + " issue found.\n";
-                    cout << line;
-                    continue;
-                }
-            }
-        }
-        inputFile.close();
-
-        if (check) {
-            cout << "Magazine with " + Issue + " issue not found.";
-        }
+        inputFile_M.close();
     }
+
+    return pass;
 }
 
+bool Magazine::editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_issue, const string& p_view, const string& p_borrow) {
+    bool pass;
+
+    Book::deleteBook(BookID, "2") ? pass = true : pass = false;
+    if(!pass) { return pass; }
+    setBookIDManual(BookID);
+    setTitle(p_title);
+    setWriter(p_writer);
+    setCategory(p_category);
+    setPublicationDate(p_pDate);
+    setPages(p_pages);
+    setSituation(p_situation);
+    setIssue(p_issue);
+    setView(p_view);
+    setBorrow(p_borrow);
+
+    fstream outputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
+    bool empty = (outputFile.peek() == ifstream::traits_type::eof());
+    outputFile.close();
+
+    fstream outputFileAdd("CSVs Files/Book/AddMagazine.csv", ios::app);
+    if (outputFileAdd.is_open()) {
+        if (empty) {
+            outputFileAdd << left
+                          << setw(10) << "Book ID"
+                          << setw(11) << "Title"
+                          << setw(11) << "Writer"
+                          << setw(15) << "Category"
+                          << setw(20) << "PublicationDate"
+                          << setw(10) << "Pages"
+                          << setw(15) << "Available"
+                          << setw(12) << "Issue"
+                          << setw(10) << "View"
+                          << setw(10) << "Borrow" << '\n';
+            outputFileAdd << string(120, '-') << '\n';
+        }
+        outputFileAdd << left << setw(10) << (bookID + ",")
+                      << setw(11) << (title + ",")
+                      << setw(11) << (writer + ",")
+                      << setw(15) << (category + ",")
+                      << setw(20) << (publicationDate + ",")
+                      << setw(10) << (pages + ",")
+                      << setw(15) << ((situation ? "YES" : "NO") + string(","))
+                      << setw(12) << (issue + ",")
+                      << setw(10) << (to_string(view) + ",")
+                      << setw(10) << (to_string(borrow) + ",")
+                      << '\n';
+        outputFileAdd.close();
+        pass = true;
+    } else { pass = false; }
+    return pass;
+}
+
+
+/*
 void Magazine::sortBook() {
     cout << "Sort books by:\n"
          << "1. Title\n"
@@ -556,299 +376,5 @@ void Magazine::sortBook() {
     remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
     rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
 }
+*/
 
-void Magazine::editBook() {
-    cout << "Please enter edit book element: \n"
-         << "1. title \n"
-         << "2. Writer \n"
-         << "3. PublicationDate\n"
-         << "4. Pages\n"
-         << "5. Situation\n"
-         << "6. Issue\n";
-    int choice = validNumbers(1, 6);
-    if (choice == 1) {
-        cout << "Enter the old element: ";
-        string oldElement;
-        getline(cin, oldElement);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool found = false;
-            vector<string> lines;
-            string line, bookID, title;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                getline(ss, bookID, ',');
-                getline(ss, title, ',');
-                title.erase(remove(title.begin(), title.end(), ' '), title.end());
-                title.erase(remove(title.begin(), title.end(), ','), title.end());
-                if (!found && title == oldElement) {
-                    cout << "Found. Please enter the new element: ";
-                    string newElement = textEditing();
-                    int position = line.find(oldElement);
-                    if (position != string::npos) {
-                        line.replace(position, oldElement.length(), newElement);
-                    }
-                    found = true;
-                }
-                lines.push_back(line);
-            }
-
-            inputFile.close();
-            if (!found) {
-                cout << "title not found.\n";
-                return;
-            }
-
-            fstream outputFile("Temp.csv", ios::out | ios::trunc);
-            for (const string &l: lines) {
-                outputFile << l << '\n';
-            }
-            outputFile.close();
-            remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-            rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-            cout << "title updated successfully.\n";
-        }
-    }
-    else if (choice == 2) {
-        cout << "Enter the old element: ";
-        string oldElement;
-        getline(cin, oldElement);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool found = false;
-            vector<string> lines;
-            string line, bookID, title, writer;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                getline(ss, bookID, ',');
-                getline(ss, title, ',');
-                getline(ss, writer, ',');
-                writer.erase(remove(writer.begin(), writer.end(), ' '), writer.end());
-                writer.erase(remove(writer.begin(), writer.end(), ','), writer.end());
-                if (!found && writer == oldElement) {
-                    cout << "Found. Please enter the new element: ";
-                    string newElement = textEditing();
-                    int position = line.find(oldElement);
-                    if (position != string::npos) {
-                        line.replace(position, oldElement.length(), newElement);
-                    }
-                    found = true;
-                }
-                lines.push_back(line);
-            }
-
-            inputFile.close();
-            if (!found) {
-                cout << "writer not found.\n";
-                return;
-            }
-
-            fstream outputFile("Temp.csv", ios::out | ios::trunc);
-            for (const string &l: lines) {
-                outputFile << l << '\n';
-            }
-            outputFile.close();
-            remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-            rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-            cout << "writer updated successfully.\n";
-        }
-    }
-    else if (choice == 3) {
-        cout << "Please enter the element: ";
-        string oldElement;
-        oldElement = DateEditing();
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool found = false;
-            vector<string> lines;
-            string line, bookID, title, writer, category, publicationDate;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                getline(ss, bookID, ',');
-                getline(ss, title, ',');
-                getline(ss, writer, ',');
-                getline(ss, category, ',');
-                getline(ss, publicationDate, ',');
-                publicationDate.erase(remove(publicationDate.begin(), publicationDate.end(), ' '),
-                                      publicationDate.end());
-                publicationDate.erase(remove(publicationDate.begin(), publicationDate.end(), ','),
-                                      publicationDate.end());
-                if (!found && publicationDate == oldElement) {
-                    cout << "Found. Please enter the new element: ";
-                    string newElement = DateEditing();
-                    int position = line.find(oldElement);
-                    if (position != string::npos) {
-                        line.replace(position, oldElement.length(), newElement);
-                    }
-                    found = true;
-                }
-                lines.push_back(line);
-            }
-
-            inputFile.close();
-            if (!found) {
-                cout << "publicationDate not found.\n";
-                return;
-            }
-
-            fstream outputFile("Temp.csv", ios::out | ios::trunc);
-            for (const string &l: lines) {
-                outputFile << l << '\n';
-            }
-            outputFile.close();
-            remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-            rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-            cout << "publicationDate updated successfully.\n";
-        }
-    }
-    else if (choice == 4) {
-        cout << "Enter the old element: ";
-        string oldElement;
-        getline(cin, oldElement);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool found = false;
-            vector<string> lines;
-            string line, bookID, title, writer, category, publicationDate, pages;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                getline(ss, bookID, ',');
-                getline(ss, title, ',');
-                getline(ss, writer, ',');
-                getline(ss, category, ',');
-                getline(ss, publicationDate, ',');
-                getline(ss, pages, ',');
-                pages.erase(remove(pages.begin(), pages.end(), ' '), pages.end());
-                pages.erase(remove(pages.begin(), pages.end(), ','), pages.end());
-                if (!found && pages == oldElement) {
-                    cout << "Found. Please enter the new element: ";
-                    string newElement = numbersEditing();
-                    int position = line.find(oldElement);
-                    if (position != string::npos) {
-                        line.replace(position, oldElement.length(), newElement);
-                    }
-                    found = true;
-                }
-                lines.push_back(line);
-            }
-
-            inputFile.close();
-            if (!found) {
-                cout << "pages not found.\n";
-                return;
-            }
-
-            fstream outputFile("Temp.csv", ios::out | ios::trunc);
-            for (const string &l: lines) {
-                outputFile << l << '\n';
-            }
-            outputFile.close();
-            remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-            rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-            cout << "pages updated successfully.\n";
-        }
-    }
-    else if (choice == 5) {
-        cout << "Enter the old element: ";
-        string oldElement;
-        oldElement = trueOrFalseEditing();
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool found = false;
-            vector<string> lines;
-            string line, bookID, title, writer, category, publicationDate, pages, situation;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                getline(ss, bookID, ',');
-                getline(ss, title, ',');
-                getline(ss, writer, ',');
-                getline(ss, category, ',');
-                getline(ss, publicationDate, ',');
-                getline(ss, pages, ',');
-                getline(ss, situation, ',');
-                situation.erase(remove(situation.begin(), situation.end(), ' '), situation.end());
-                situation.erase(remove(situation.begin(), situation.end(), ','), situation.end());
-                if (!found && situation == oldElement) {
-                    cout << "Found. Please enter the new element: ";
-                    string newElement;
-                    newElement = trueOrFalseEditing();
-                    int position = line.find(oldElement);
-                    if (position != string::npos) {
-                        line.replace(position, oldElement.length(), newElement);
-                    }
-                    found = true;
-                }
-                lines.push_back(line);
-            }
-
-            inputFile.close();
-            if (!found) {
-                cout << "situation not found.\n";
-                return;
-            }
-
-            fstream outputFile("Temp.csv", ios::out | ios::trunc);
-            for (const string &l: lines) {
-                outputFile << l << '\n';
-            }
-            outputFile.close();
-            remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-            rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-            cout << "situation updated successfully.\n";
-        }
-    }
-    else if (choice == 6) {
-        cout << "Enter the old element: ";
-        string oldElement;
-        getline(cin, oldElement);
-
-        fstream inputFile("Library Management System/CSVs Files/Book/AddMagazine.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool found = false;
-            vector<string> lines;
-            string line, bookID, title, writer, category, publicationDate, pages, situation, issue;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                getline(ss, bookID, ',');
-                getline(ss, title, ',');
-                getline(ss, writer, ',');
-                getline(ss, category, ',');
-                getline(ss, publicationDate, ',');
-                getline(ss, pages, ',');
-                getline(ss, situation, ',');
-                getline(ss, issue, ',');
-                issue.erase(remove(issue.begin(), issue.end(), ' '), issue.end());
-                issue.erase(remove(issue.begin(), issue.end(), ','), issue.end());
-                if (!found && issue == oldElement) {
-                    cout << "Found. Please enter the new element: ";
-                    string newElement = numbersEditing();
-                    int position = line.find(oldElement);
-                    if (position != string::npos) {
-                        line.replace(position, oldElement.length(), newElement);
-                    }
-                    found = true;
-                }
-                lines.push_back(line);
-            }
-
-            inputFile.close();
-            if (!found) {
-                cout << "issue not found.\n";
-                return;
-            }
-
-            fstream outputFile("Temp.csv", ios::out | ios::trunc);
-            for (const string &l: lines) {
-                outputFile << l << '\n';
-            }
-            outputFile.close();
-            remove("Library Management System/CSVs Files/Book/AddMagazine.csv");
-            rename("Temp.csv", "Library Management System/CSVs Files/Book/AddMagazine.csv");
-            cout << "issue updated successfully.\n";
-        }
-    }
-}

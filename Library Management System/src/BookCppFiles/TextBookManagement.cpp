@@ -1,13 +1,16 @@
-#pragma once
 #include "include/Book_Management_Class.hpp"
+#include "ui_mainwindow.h"
+#include "Mainwindow_Class.hpp"
 #include <iostream>
 #include <string>
 #include <iomanip>
 #include <fstream>
+#include <algorithm>
 #include <vector>
 using namespace std;
 
-/*
+string cleanString(const string &s);
+
 int validNumbers(int min, int max) {
     while (true) {
         string input;
@@ -24,7 +27,7 @@ int validNumbers(int min, int max) {
         }
     }
 }
-
+/*
 string DateEditing() {
     bool check = true;
     int year, month, day;
@@ -98,75 +101,31 @@ string numbersEditing(){
 }
 */
 
-void TextBook::setCategory() {
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            this->category = trySetText(input);
-            break;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
 
-void TextBook::setLevel() {
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            this->level = trySetText(input);
-            break;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
+void TextBook::setLevel(const string& input) { this->level = input; }
 
-void TextBook::setMajor() {
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            this->major = trySetText(input);
-            break;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
+void TextBook::setMajor(const string& input) { this->major = input; }
 
-void TextBook::addBook() {
+bool TextBook::addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_level, const string& p_major) {
     Book::setBookID();
-    cout << "Enter Book Title: ";
-    setTitle();
-    cout << "Enter Book Writer: ";
-    setWriter();
-    cout << "Enter Book Category: ";
-    setCategory();
-    cout << "Enter Book Publication Date: ";
-    setPublicationDate();
-    cout << "Enter Book Pages: ";
-    setPages();
-    cout << "Enter Book Situation: ";
-    setSituation();
-    cout << "Enter Book Level: ";
-    setLevel();
-    cout << "Enter Book Major: ";
-    setMajor();
+    setTitle(p_title);
+    setWriter(p_writer);
+    setCategory(p_category);
+    setPublicationDate(p_pDate);
+    setPages(p_pages);
+    setSituation(p_situation);
+    setLevel(p_level);
+    setMajor(p_major);
 
-    fstream outputFile("Library Management System/CSVs Files/Book/AddTextBook.csv", ios::in);
+    fstream outputFile("CSVs Files/Book/AddTextBook.csv", ios::in);
     bool empty = (outputFile.peek() == ifstream::traits_type::eof());
     outputFile.close();
 
-    fstream outputFileAdd("Library Management System/CSVs Files/Book/AddTextBook.csv", ios::app);
+    fstream outputFileAdd("CSVs Files/Book/AddTextBook.csv", ios::app);
     if (outputFileAdd.is_open()) {
         if (empty) {
-            outputFileAdd << left << setw(10) << "Book ID"
+            outputFileAdd << left
+                          << setw(10) << "Book ID"
                           << setw(11) << "Title"
                           << setw(11) << "Writer"
                           << setw(15) << "Category"
@@ -179,232 +138,177 @@ void TextBook::addBook() {
                           << setw(10) << "Borrow" << '\n';
             outputFileAdd << string(133, '-') << '\n';
         }
-        outputFileAdd << left << setw(10) << (to_string(bookID) + ",")
+        outputFileAdd << left << setw(10) << (bookID + ",")
                       << setw(11) << (title + ",")
                       << setw(11) << (writer + ",")
                       << setw(15) << (category + ",")
                       << setw(20) << (publicationDate + ",")
                       << setw(10) << (pages + ",")
-                      << setw(15) << ((situation ? "True" : "False") + string(","))
+                      << setw(15) << ((situation ? "YES" : "NO") + string(","))
                       << setw(13) << (level + ",")
                       << setw(12) << (major + ",")
                       << setw(10) << (to_string(view) + ",")
                       << setw(10) << (to_string(borrow) + ",") << '\n';
         outputFileAdd.close();
-    }
-
-    cout << "Book added with below info : " << '\n';
-    cout << left << setw(10) << "Book ID"
-         << setw(11) << "Title"
-         << setw(11) << "Writer"
-         << setw(15) << "Category"
-         << setw(20) << "PublicationDate"
-         << setw(10) << "Pages"
-         << setw(15) << "Situation"
-         << setw(13) << "Level"
-         << setw(12) << "Major"
-         << setw(10) << "View"
-         << setw(10) << "Borrow" << '\n';
-
-    cout << string(133, '-') << '\n';
-
-    cout << left << setw(10) << (to_string(bookID) + ",")
-         << setw(11) << (title + ",")
-         << setw(11) << (writer + ",")
-         << setw(15) << (category + ",")
-         << setw(20) << (publicationDate + ",")
-         << setw(10) << (pages + ",")
-         << setw(15) << ((situation ? "True" : "False") + string(","))
-         << setw(13) << (level + ",")
-         << setw(12) << (major + ",")
-         << setw(10) << (to_string(view) + ",")
-         << setw(10) << (to_string(borrow) + ",") << '\n';
+        return true;
+    } else { return false; }
 }
 
-void TextBook::deleteBook() {
-    cout << "Please enter delete book through: \n"
-         << "1. BookID \n"
-         << "2. title \n";
-    int choice = validNumbers(1, 2);
-    if (choice == 1) {
-        bool check = true;
-        string BookID;
-        cout << "Enter Book ID to delete: ";
-        getline(cin, BookID);
+bool TextBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_Major, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Level, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow) {
 
-        fstream inputFile("Library Management System/CSVs Files/Book/AddTextBook.csv", ios::in);
-        fstream inputTempFile("Temp.csv", ios::app);
-        if (inputFile.is_open() && inputTempFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId;
+    bool pass = false;
 
-                if (isFirstLine) {
-                    inputTempFile << line << '\n';
-                    isFirstLine = false;
-                    continue;
-                }
+    std::fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", std::ios::in);
+    if (inputFile_TB.is_open()) {
+        bool isFirstLine = true;
+        std::string line;
+        while (getline(inputFile_TB, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
 
-                getline(ss, bookId, ',');
-                bookId.erase(remove(bookId.begin(), bookId.end(), ' '), bookId.end());
-                bookId.erase(remove(bookId.begin(), bookId.end(), ','), bookId.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ' '), BookID.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ','), BookID.end());
+            std::stringstream ss(line);
+            std::string id, title, writer, category, published, pages, situation,level, major,view, borrow;
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+            getline(ss, level,',' );
+            getline(ss, major,',' );
+            getline(ss, view,',' );
+            getline(ss, borrow,',' );
 
-
-                if (BookID == bookId) {
-                    cout << "TextBook with " + BookID + " ID deleted.";
-                    check = false;
-                    continue;
-                }
-                inputTempFile << line << "\n";
+            if (cleanString(BID) == cleanString(id)) {
+                pass = true;
+                P_BID->setText(QString::fromStdString(cleanString(id)));
+                P_Title->setText(QString::fromStdString(cleanString(title)));
+                P_Writer->setText(QString::fromStdString(cleanString(writer)));
+                P_Category->setText(QString::fromStdString(cleanString(category)));
+                P_Major->setText(QString::fromStdString(cleanString(major)));
+                P_PDate->setText(QString::fromStdString(cleanString(published)));
+                P_Pages->setText(QString::fromStdString(cleanString(pages)));
+                P_Level->setText(QString::fromStdString(cleanString(level)));
+                P_Exist->setText(QString::fromStdString(cleanString(situation)));
+                P_View->setText(QString::fromStdString(cleanString(view)));
+                P_Borrow->setText(QString::fromStdString(cleanString(borrow)));
             }
         }
-        inputFile.close();
-        inputTempFile.close();
-
-        remove("Library Management System/CSVs Files/Book/AddTextBook.csv");
-        rename("Temp.csv", "Library Management System/CSVs Files/Book/AddTextBook.csv");
-        if (check) {
-            cout << "TextBook with " + BookID + " title not found.";
-        }
+        inputFile_TB.close();
     }
-    else if (choice == 2) {
-        bool check = true;
-        string Title;
-        cout << "Enter Book Title to delete: ";
-        getline(cin, Title);
 
-        fstream inputFile("Library Management System/CSVs Files/Book/AddTextBook.csv", ios::in);
-        fstream inputTempFile("Temp.csv", ios::app);
-        if (inputFile.is_open() && inputTempFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId, title;
+    return pass;
+}
 
-                if (isFirstLine) {
-                    inputTempFile << line << '\n';
-                    isFirstLine = false;
-                    continue;
-                }
+void TextBook::searchBook(const string &input, QTableWidget *tableWidget_TB) {
+    tableWidget_TB->setColumnCount(9);
+    QStringList headers;
+    headers << "ID" << "Title" << "Writer" << "Category" << "Published"
+            << "Pages" << "Situation" << "Level" << "Major";
 
-                getline(ss, bookId, ',');
-                getline(ss, title, ',');
-                Title.erase(remove(Title.begin(), Title.end(), ' '), Title.end());
-                Title.erase(remove(Title.begin(), Title.end(), ','), Title.end());
-                title.erase(remove(title.begin(), title.end(), ' '), title.end());
-                title.erase(remove(title.begin(), title.end(), ','), title.end());
+    tableWidget_TB->setHorizontalHeaderLabels(headers);
+    tableWidget_TB->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-                if (Title == title) {
-                    check = false;
-                    cout << "TextBook with " + Title + " title deleted.";
-                    continue;
-                }
-                inputTempFile << line << "\n";
+    std::fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", std::ios::in);
+    if (inputFile_TB.is_open()) {
+        bool isFirstLine = true;
+        std::string line;
+        while (getline(inputFile_TB, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
+
+            std::stringstream ss(line);
+            std::string id, title, writer, category, published, pages, situation, level, major;
+            getline(ss, id, ',');         // Column 0: ID
+            getline(ss, title, ',');       // Column 1: Title
+            getline(ss, writer, ',');      // Column 2: Writer
+            getline(ss, category, ',');    // Column 3: Category
+            getline(ss, published, ',');   // Column 4: Published
+            getline(ss, pages, ',');       // Column 5: Pages
+            getline(ss, situation, ',');   // Column 6: Situation
+            getline(ss, level, ',');       // Column 7: Level
+            getline(ss, major, ',');       // Column 8: Major
+
+            if (cleanString(input) == cleanString(title)) {
+                int row = tableWidget_TB->rowCount();
+                tableWidget_TB->insertRow(row);
+                tableWidget_TB->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                tableWidget_TB->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                tableWidget_TB->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                tableWidget_TB->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                tableWidget_TB->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
+                tableWidget_TB->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
+                tableWidget_TB->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                tableWidget_TB->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(level))));
+                tableWidget_TB->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(major))));
             }
         }
-        inputFile.close();
-        inputTempFile.close();
-
-        remove("Library Management System/CSVs Files/Book/AddTextBook.csv");
-        rename("Temp.csv", "Library Management System/CSVs Files/Book/AddTextBook.csv");
-        if (check) {
-            cout << "TextBook with " + Title + " title not found.";
-        }
+        inputFile_TB.close();
     }
 }
 
-void TextBook::searchBook() {
-    cout << "Please enter search book through: \n"
-         << "1. BookID \n"
-         << "2. title \n";
-    int choice = validNumbers(1, 2);
-    if (choice == 1) {
-        bool check = true;
-        string BookID;
-        cout << "Enter Book ID to find: ";
-        getline(cin, BookID);
+bool TextBook::editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_level, const string& p_major, const string& p_view, const string& p_borrow) {
+    bool pass;
 
-        fstream inputFile("Library Management System/CSVs Files/Book/AddTextBook.csv", ios::in);
-        if (inputFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId;
+    Book::deleteBook(BookID, "1") ? pass = true : pass = false;
+    if(!pass) { return pass; }
+    setBookIDManual(BookID);
+    setTitle(p_title);
+    setWriter(p_writer);
+    setCategory(p_category);
+    setPublicationDate(p_pDate);
+    setPages(p_pages);
+    setSituation(p_situation);
+    setLevel(p_level);
+    setMajor(p_major);
+    setView(p_view);
+    setBorrow(p_borrow);
 
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
+    fstream outputFile("CSVs Files/Book/AddTextBook.csv", ios::in);
+    bool empty = (outputFile.peek() == ifstream::traits_type::eof());
+    outputFile.close();
 
-                getline(ss, bookId, ',');
-                bookId.erase(remove(bookId.begin(), bookId.end(), ' '), bookId.end());
-                bookId.erase(remove(bookId.begin(), bookId.end(), ','), bookId.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ' '), BookID.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ','), BookID.end());
-
-                if (BookID == bookId) {
-                    cout << "TextBook with " + BookID + " ID found.\n";
-                    cout << line;
-                    check = false;
-                    continue;
-                }
-            }
+    fstream outputFileAdd("CSVs Files/Book/AddTextBook.csv", ios::app);
+    if (outputFileAdd.is_open()) {
+        if (empty) {
+            outputFileAdd << left
+                          << setw(10) << "Book ID"
+                          << setw(11) << "Title"
+                          << setw(11) << "Writer"
+                          << setw(15) << "Category"
+                          << setw(20) << "PublicationDate"
+                          << setw(10) << "Pages"
+                          << setw(15) << "Situation"
+                          << setw(13) << "Level"
+                          << setw(12) << "Major"
+                          << setw(10) << "View"
+                          << setw(10) << "Borrow" << '\n';
+            outputFileAdd << string(133, '-') << '\n';
         }
-        inputFile.close();
-
-        if (check) {
-            cout << "TextBook with " + BookID + " title not found.";
-        }
-    }
-    else if (choice == 2) {
-        bool check = true;
-        string Title;
-        cout << "Enter Book Title to find: ";
-        getline(cin, Title);
-
-        fstream inputFile("\"Library Management System/CSVs Files/Book/AddTextBook.csv\"", ios::in);
-        if (inputFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId, title;
-
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
-
-                getline(ss, bookId, ',');
-                getline(ss, title, ',');
-                Title.erase(remove(Title.begin(), Title.end(), ' '), Title.end());
-                Title.erase(remove(Title.begin(), Title.end(), ','), Title.end());
-                title.erase(remove(title.begin(), title.end(), ' '), title.end());
-                title.erase(remove(title.begin(), title.end(), ','), title.end());
-
-                if (Title == title) {
-                    check = false;
-                    cout << "TextBook with " + Title + " title found.\n";
-                    cout << line;
-                    continue;
-                }
-            }
-        }
-        inputFile.close();
-
-        if (check) {
-            cout << "TextBook with " + Title + " title not found.";
-        }
-    }
+        outputFileAdd << left << setw(10) << (bookID + ",")
+                      << setw(11) << (title + ",")
+                      << setw(11) << (writer + ",")
+                      << setw(15) << (category + ",")
+                      << setw(20) << (publicationDate + ",")
+                      << setw(10) << (pages + ",")
+                      << setw(15) << ((situation ? "YES" : "NO") + string(","))
+                      << setw(13) << (level + ",")
+                      << setw(12) << (major + ",")
+                      << setw(10) << (to_string(view) + ",")
+                      << setw(10) << (to_string(borrow) + ",") << '\n';
+        outputFileAdd.close();
+        pass = true;
+    } else { pass = false; }
+    return pass;
 }
 
-void TextBook::sortBook() {
+
+/*void TextBook::sortBook() {
     cout << "Sort books by:\n"
          << "1. Title\n"
          << "2. Writer\n"
@@ -479,6 +383,7 @@ void TextBook::sortBook() {
 }
 
 void TextBook::editBook() {
+    int a;
     cout << "Please enter edit book element: \n"
          << "1. title \n"
          << "2. Writer \n"
@@ -824,4 +729,4 @@ void TextBook::editBook() {
             cout << "major updated successfully.\n";
         }
     }
-}
+}*/

@@ -84,7 +84,28 @@ QStackedWidget {
 #frame_signUp_librarian,
 #frame_signUp_regular,
 #signUp_success_librarian,
-#signUp_success_regular{
+#signUp_success_regular,
+#frame_5,
+#Addsuccess_text,
+#Addsuccess_text_2,
+#Addsuccess_text_3,
+#frame_11,
+#frame_9,
+#frame_13,
+#frame_16,
+#frame_17,
+#frame_30,
+#frame_28,
+#frame_19,
+#frame_20,
+#frame_23,
+#frame_24,
+#frame_37,
+#frame_38,
+#frame_41,
+#frame_42,
+#frame_44,
+#frame_26 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -141,7 +162,53 @@ QStackedWidget {
 #error_lastname_librarian,
 #error_Susername_librarian,
 #Swrong_pass_librarian,
-#attempts_librarian {
+#title_error,
+#writer_error,
+#major_error,
+#category_error,
+#pDate_error,
+#pages_error,
+#attempts_librarian,
+#error_notfound,
+#M_title_error,
+#M_writer_error,
+#M_category_error,
+#M_pDate_error,
+#M_pages_error,
+#R_title_error,
+#R_writer_error,
+#R_category_error,
+#R_pDate_error,
+#R_pages_error,
+#notFound,
+#t_error,
+#w_error,
+#c_error,
+#m_error,
+#pD_error,
+#l_error,
+#p_error,
+#edit_notFound,
+#edit_faild,
+#notFound_5,
+#t_error_5,
+#w_error_5,
+#c_error_5,
+#m_error_5,
+#pD_error_5,
+#i_error,
+#p_error_5,
+#edit_notFound_5,
+#edit_faild_5,
+#notFound_6,
+#t_error_6,
+#w_error_6,
+#c_error_6,
+#m_error_6,
+#pD_error_6,
+#p_error_6,
+#edit_notFound_6,
+#edit_faild_6 {
     color: red;
 }
 /*======================================================*/
@@ -269,5 +336,281 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #R_logout:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 9-> page 1*/
+#Add_New_Book,
+#remove_existing_book,
+#Back_P9 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#remove_existing_book:hover {
+background-color: #b3b6b7;
+}
+#Add_New_Book:hover {
+background-color: #b3b6b7;
+}
+#Back_P9:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 9-> page 1 -> textBook*/
+#TB_cancel,
+#TB_addBook,
+#TB_back,
+#MainMenu_textBook,
+#search_button,
+#Edit_book,
+#MainMenu_textBook_2,
+#MainMenu_textBook_3,
+#search_title,
+#search_bookID {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#TB_back:hover {
+background-color: #b3b6b7;
+}
+#TB_cancel:hover {
+background-color: #b3b6b7;
+}
+#TB_addBook:hover {
+background-color: #b3b6b7;
+}
+#frame_7,
+#frame_10,
+#frame_12,
+#frame_15 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #fdfdfd;
+}
+#search_button:hover {
+background-color: #b3b6b7;
+}
+#Edit_book:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_textBook:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_textBook_2:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_textBook_3:hover {
+background-color: #b3b6b7;
+}
+#search_bookID:hover {
+background-color: #b3b6b7;
+}
+#search_title:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 9-> page 1 -> magazine*/
+#M_cancel,
+#M_back,
+#M_addBook,
+#MainMenu_textBook_4 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#M_cancel:hover {
+background-color: #b3b6b7;
+}
+#M_back:hover {
+background-color: #b3b6b7;
+}
+#M_addBook:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_textBook_4:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 9-> page 1 -> refrenceBook*/
+#R_cancel,
+#R_back,
+#R_addBook,
+#MainMenu_textBook_5 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#R_cancel:hover {
+background-color: #b3b6b7;
+}
+#R_back:hover {
+background-color: #b3b6b7;
+}
+#R_addBook:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_textBook_5:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 9-> page 3*/
+#search_delete,
+#confirm_delete,
+#cancelDelete,
+#MainMenu_Delete,
+#OK_1,
+#OK_2,
+#Back_Delete,
+#Back_Search_ID,
+#Back_Search_Title,
+#search_Title_Delete,
+#search_title_2 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#search_delete:hover {
+background-color: #b3b6b7;
+}
+#confirm_delete:hover {
+background-color: #b3b6b7;
+}
+#cancelDelete:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_Delete:hover {
+background-color: #b3b6b7;
+}
+#OK_1:hover {
+background-color: #b3b6b7;
+}
+#Back_Delete:hover {
+background-color: #b3b6b7;
+}
+#OK_2:hover {
+background-color: #b3b6b7;
+}
+#Back_Search_ID:hover {
+background-color: #b3b6b7;
+}
+#Back_Search_Title:hover {
+background-color: #b3b6b7;
+}
+#search_Title_Delete:hover {
+background-color: #b3b6b7;
+}
+#search_title_2:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 9-> page 5*/
+#search_edit,
+#search_Title_Edit,
+#Back_Edit,
+#MainMenu_Edit,
+#confirm_edit,
+#cancelEdit,
+#OK_edit,
+#search_title_3,
+#search_Title_Edit_3,
+#Back_Edit_3,
+#MainMenu_Edit_3,
+#search_edit_5,
+#search_title_4,
+#confirm_edit_5,
+#cancelEdit_5,
+#OK_edit_9,
+#OK_edit_8,
+#search_Title_Edit_4,
+#Back_Edit_4,
+#MainMenu_Edit_4,
+#search_title_5,
+#search_edit_6,
+#confirm_edit_6,
+#cancelEdit_6,
+#OK_edit_10,
+#OK_edit_11 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#search_edit:hover {
+background-color: #b3b6b7;
+}
+#search_Title_Edit:hover {
+background-color: #b3b6b7;
+}
+#Back_Edit:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_Edit:hover {
+background-color: #b3b6b7;
+}
+#confirm_edit:hover {
+background-color: #b3b6b7;
+}
+#cancelEdit:hover {
+background-color: #b3b6b7;
+}
+#OK_edit:hover {
+background-color: #b3b6b7;
+}
+#search_title_3:hover {
+background-color: #b3b6b7;
+}
+#search_Title_Edit_3:hover {
+background-color: #b3b6b7;
+}
+#Back_Edit_3:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_Edit_3:hover {
+background-color: #b3b6b7;
+}
+#search_edit_5:hover {
+background-color: #b3b6b7;
+}
+#search_title_4:hover {
+background-color: #b3b6b7;
+}
+#confirm_edit_5:hover {
+background-color: #b3b6b7;
+}
+#cancelEdit_5:hover {
+background-color: #b3b6b7;
+}
+#OK_edit_9:hover {
+background-color: #b3b6b7;
+}
+#OK_edit_8:hover {
+background-color: #b3b6b7;
+}
+#search_Title_Edit_4:hover {
+background-color: #b3b6b7;
+}
+#Back_Edit_4:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_Edit_4:hover {
+background-color: #b3b6b7;
+}
+#search_title_5:hover {
+background-color: #b3b6b7;
+}
+#search_edit_6:hover {
+background-color: #b3b6b7;
+}
+#confirm_edit_6:hover {
+background-color: #b3b6b7;
+}
+#cancelEdit_6:hover {
+background-color: #b3b6b7;
+}
+#OK_edit_10:hover {
+background-color: #b3b6b7;
+}
+#OK_edit_11:hover {
 background-color: #b3b6b7;
 }

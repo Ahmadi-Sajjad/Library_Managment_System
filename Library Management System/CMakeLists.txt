@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(LibraryManagmentSystem VERSION 0.1 LANGUAGES CXX)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -21,6 +22,10 @@ set(PROJECT_SOURCES
     src/main.cpp
     src/Mainwindow_Class_Functions.cpp
     src/Validation_Class_Functions.cpp
+    src/BookCppFiles/TextBookManagement.cpp
+    src/BookCppFiles/BookManagement.cpp
+    src/BookCppFiles/MagazineManagement.cpp
+    src/BookCppFiles/ReferenceBookManagement.cpp
     include/Mainwindow_Class.hpp
     include/Validation_Class.hpp
     forms/mainwindow.ui   # AutoUic will now know to look in CMAKE_AUTOUIC_SEARCH_PATHS for this if triggered by an include
