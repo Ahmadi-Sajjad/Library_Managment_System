@@ -44,22 +44,19 @@ class Book {
         int borrow = 0;
         bool situation;
         string bookID;
+        static int BID;
     public:
 
+        static void setFirstBookID(const int& input) { BID = input; }
+
+        static int getLastBookID() { return BID; }
+
         string autoBookID() {
-            string numbers = "0123456789";
-            string bookID;
-            srand(time(nullptr));
-            for (int i = 1; i <= 6; i++) {
-                int index = rand() % numbers.size();
-                bookID += numbers[index];
-            }
-            return ("BI" + bookID);
+            string Book_ID = "BI" + to_string(BID++);
+            return Book_ID;
         }
 
-        void setBookID() {
-            bookID = autoBookID() ;
-        }
+        void setBookID() { this->bookID = autoBookID(); }
 
         const string getBookID() { return bookID; }
 

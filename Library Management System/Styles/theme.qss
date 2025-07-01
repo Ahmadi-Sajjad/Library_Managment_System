@@ -208,7 +208,8 @@ QStackedWidget {
 #pD_error_6,
 #p_error_6,
 #edit_notFound_6,
-#edit_faild_6 {
+#edit_faild_6,
+#label_138 {
     color: red;
 }
 /*======================================================*/
@@ -339,7 +340,7 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 /*======================================================*/
-/*page 9-> page 1*/
+/*page 9-> page 0*/
 #Add_New_Book,
 #remove_existing_book,
 #Back_P9 {
@@ -411,7 +412,7 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 /*======================================================*/
-/*page 9-> page 1 -> magazine*/
+/*page 9-> page 2 -> magazine*/
 #M_cancel,
 #M_back,
 #M_addBook,
@@ -433,7 +434,7 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 /*======================================================*/
-/*page 9-> page 1 -> refrenceBook*/
+/*page 9-> page 3 -> refrenceBook*/
 #R_cancel,
 #R_back,
 #R_addBook,
@@ -455,7 +456,7 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 /*======================================================*/
-/*page 9-> page 3*/
+/*page 9-> page 4*/
 #search_delete,
 #confirm_delete,
 #cancelDelete,
@@ -612,5 +613,57 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #OK_edit_11:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 9-> page 0*/
+#search_user,
+#remove_user,
+#Edit_user,
+#Back_P10 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#search_user:hover {
+background-color: #b3b6b7;
+}
+#remove_user:hover {
+background-color: #b3b6b7;
+}
+#Edit_user:hover {
+background-color: #b3b6b7;
+}
+#Back_P10:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 10 -> page 2*/
+#search_userID,
+#Back_Search_UID,
+#MainMenu_UID,
+#search_title_UID,
+#Back_Search_UID_1,
+#MainMenu_UID_1 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#search_userID:hover {
+background-color: #b3b6b7;
+}
+#Back_Search_UID:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_UID:hover {
+background-color: #b3b6b7;
+}
+#search_title_UID:hover {
+background-color: #b3b6b7;
+}
+#Back_Search_UID_1:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_UID_1:hover {
 background-color: #b3b6b7;
 }

@@ -2,181 +2,356 @@
 #include <string>
 #include "include/Book_Management_Class.hpp"
 #include "include/User_Managment_Class.hpp"
+#include "ui_mainwindow.h"
 
 using namespace std;
 
-void RegularUsers::setFirstName(const string &input) { this->firstName = input; }
+string cleanString(const string &s);
 
-void RegularUsers::setLastName(const string &input) { this->lastName = input; }
+/*======================================================================================*/
+// General
+int RegularUser::UID = 1000;
 
-void RegularUsers::setUserName(const string &input) { this->username = input; }
+void RegularUser::setFirstName(const string &input) { this->firstName = input; }
 
-void RegularUsers::setPassword(const string &input) { this->password = input;}
+void RegularUser::setLastName(const string &input) { this->lastName = input; }
 
-void RegularUsers::addGeneralUser(const int &choice) {
-    setFirstName("Input");
-    setLastName("Input");
-    setUserName("Input");
-    setPassword("Input");
-    if (choice == 1) {
-        fstream outputFile("CSVs Files/General/GeneralUsers.csv", ios::in);
-        bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-        outputFile.close();
+void RegularUser::setUserName(const string &input) { this->username = input; }
 
-        fstream outputFileAdd("CSVs Files/General/GeneralUsers.csv", ios::app);
-        if (outputFileAdd.is_open()) {
-            if (empty) {
-                outputFileAdd << left << setw(18) << "UserType"
-                              << setw(15) << "FirstName"
-                              << setw(14) << "LastName"
-                              << setw(14) << "UserName"
-                              << setw(15) << "Password"
-                              << "\n";
-                outputFileAdd << string(69, '-') << '\n';
-            }
-            outputFileAdd << left << setw(18) << "Regular User,"
-                          << setw(15) << (firstName + ",")
-                          << setw(14) << (lastName + ",")
-                          << setw(14) << (username + ",")
-                          << setw(15) << (password + ",")
-                          << "\n";
-            outputFileAdd.close();
-        }
-    }
-    else if (choice == 2) {
-        fstream outputFile("CSVs Files/General/GeneralUsers.csv", ios::in);
-        bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-        outputFile.close();
+void RegularUser::setPassword(const string &input) { this->password = input;}
 
-        fstream outputFileAdd("CSVs Files/General/GeneralUsers.csv", ios::app);
-        if (outputFileAdd.is_open()) {
-            if (empty) {
-                outputFileAdd << left << setw(18) << "UserType"
-                              << setw(15) << "FirstName"
-                              << setw(14) << "LastName"
-                              << setw(14) << "UserName"
-                              << setw(15) << "Password"
-                              << "\n";
-                outputFileAdd << string(69, '-') << '\n';
-            }
-            outputFileAdd << left << setw(18) << "Librarian,"
-                          << setw(15) << (firstName + ",")
-                          << setw(14) << (lastName + ",")
-                          << setw(14) << (username + ",")
-                          << setw(15) << (password + ",")
-                          << "\n";
-            outputFileAdd.close();
-        }
-    }
-}
+void RegularUser::setBalance(const double &input) { this->balance = input; }
 
-void RegularUsers::addPrivateUser(const int &choice) {
-    if (choice == 1) {
-        fstream outputFile("CSVs Files/Regular Users/" + username + ".csv", ios::in);
-        bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-        outputFile.close();
+void RegularUser::setFine(const double &input) { this->fine = input; }
 
-        fstream outputFileAdd("CSVs Files/Regular Users/" + username + ".csv", ios::app);
-        if (outputFileAdd.is_open()) {
-            if (empty) {
-                outputFileAdd << left << setw(15) << "FirstName"
-                              << setw(14) << "LastName"
-                              << setw(14) << "UserName"
-                              << setw(15) << "Password"
-                              << "\n";
-                outputFileAdd << string(51, '-') << '\n';
-            }
-            outputFileAdd << left << setw(15) << (firstName + ",")
-                          << setw(14) << (lastName + ",")
-                          << setw(14) << (username + ",")
-                          << setw(15) << (password + ",")
-                          << "\n";
-            outputFileAdd.close();
-        }
-    } else if (choice == 2) {
-        fstream outputFile("CSVs Files/Librarians/" + username + ".csv", ios::in);
-        bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-        outputFile.close();
-
-        fstream outputFileAdd("CSVs Files/Librarians/" + username + ".csv", ios::app);
-        if (outputFileAdd.is_open()) {
-            if (empty) {
-                outputFileAdd << left << setw(15) << "FirstName"
-                              << setw(14) << "LastName"
-                              << setw(14) << "UserName"
-                              << setw(15) << "Password"
-                              << "\n";
-                outputFileAdd << string(51, '-') << '\n';
-            }
-            outputFileAdd << left << setw(15) << (firstName + ",")
-                          << setw(14) << (lastName + ",")
-                          << setw(14) << (username + ",")
-                          << setw(15) << (password + ",")
-                          << "\n";
-            outputFileAdd.close();
-        }
-    }
-}
-
-bool RegularUsers::usernameExist(const string &usernameInput, const int &choice) {
+bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choice) {
     bool check = false;
-    short count = 0;
-    if (choice == 1) {
-        fstream inputFile("CSVs Files/General/GeneralUsers.csv", ios::in);
-        if (inputFile.is_open()) {
-            string line, type, first_name, last_name, user_name, pass_word;
-            vector<string> info;
-            while (getline(inputFile, line)) {
-                if (count == 0 || count == 1) {
-                    count++;
+    if(choice == 1) {
+        fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
+        if (inputFile_L.is_open()) {
+            bool isFirstLine = true;
+            string line,first_name, last_name, user_name, pass_word;
+            while (getline(inputFile_L, line)) {
+                if (isFirstLine) {
+                    isFirstLine = false;
                     continue;
                 }
+
                 stringstream ss(line);
-                getline(ss, type, ',');
+                getline(ss, id, ',');
                 getline(ss, first_name, ',');
                 getline(ss, last_name, ',');
                 getline(ss, user_name, ',');
                 getline(ss, pass_word, ',');
-                line.erase(remove(line.begin(), line.end(), ' '), line.end());
-                line.erase(remove(line.begin(), line.end(), ','), line.end());
-                user_name.erase(remove(user_name.begin(), user_name.end(), ' '), user_name.end());
-                user_name.erase(remove(user_name.begin(), user_name.end(), ','), user_name.end());
-                if (user_name == usernameInput) {
-                    info.push_back(line);
-                    check = true;
-                    break;
-                }
+
+                if (cleanString(user_name) == cleanString(usernameInput)) { check = true; }
             }
+            inputFile_L.close();
         }
-    }
-    else if (choice == 2) {
-        fstream inputFile("CSVs Files/General/GeneralUsers.csv", ios::in);
-        if (inputFile.is_open()) {
-            string line, type, first_name, last_name, user_name, pass_word;
-            vector<string> info;
-            while (getline(inputFile, line)) {
-                if (count == 0 || count == 1) {
-                    count++;
+    } else if(choice == 2) {
+        fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
+        if (inputFile_RU.is_open()) {
+            bool isFirstLine = true;
+            string line, first_name, last_name, user_name, pass_word;
+            while (getline(inputFile_RU, line)) {
+                if (isFirstLine) {
+                    isFirstLine = false;
                     continue;
                 }
+
                 stringstream ss(line);
-                getline(ss, type, ',');
+                getline(ss, id, ',');
                 getline(ss, first_name, ',');
                 getline(ss, last_name, ',');
                 getline(ss, user_name, ',');
                 getline(ss, pass_word, ',');
-                line.erase(remove(line.begin(), line.end(), ' '), line.end());
-                line.erase(remove(line.begin(), line.end(), ','), line.end());
-                user_name.erase(remove(user_name.begin(), user_name.end(), ' '), user_name.end());
-                user_name.erase(remove(user_name.begin(), user_name.end(), ','), user_name.end());
-                if (user_name == usernameInput) {
-                    info.push_back(line);
+
+                if (cleanString(user_name) == cleanString(usernameInput)) { check = true; }
+            }
+            inputFile_RU.close();
+        }
+    }
+    return check;
+}
+
+void RegularUser::searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget) {
+    tableWidget->setColumnCount(8);
+    QStringList headers;
+    headers << "User Type" << "ID" << "Name" << "Last Name" << "UserName" << "Password" << "Balance" << "Fines";
+    tableWidget->setHorizontalHeaderLabels(headers);
+    tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    tableWidget->setRowCount(0);
+
+    std::fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", std::ios::in);
+    if (inputFile_RU.is_open()) {
+        std::string line;
+        std::getline(inputFile_RU, line);
+        std::getline(inputFile_RU, line);
+
+        while (getline(inputFile_RU, line)) {
+            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
+                continue;
+            }
+            std::stringstream ss(line);
+            std::string id, name, lastName, userName, password, balance, fine;
+            getline(ss, id, ',');
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+            getline(ss, balance, ',');
+            getline(ss, fine, ',');
+
+            bool match = false;
+            if (input_choice == 1 && cleanString(input) == cleanString(id)) {
+                match = true;
+            } else if (input_choice == 2 && cleanString(input) == cleanString(name)) {
+                match = true;
+            }
+
+            if (match) {
+                int row = tableWidget->rowCount();
+                tableWidget->insertRow(row);
+                tableWidget->setItem(row, 0, new QTableWidgetItem("Regular User"));
+                tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
+                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
+                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
+                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
+                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(balance))));
+                tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(fine))));
+            }
+        }
+        inputFile_RU.close();
+    }
+
+    std::fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
+    if (inputFile_LU.is_open()) {
+        std::string line;
+        std::getline(inputFile_LU, line);
+        std::getline(inputFile_LU, line);
+
+        while (getline(inputFile_LU, line)) {
+            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
+                continue;
+            }
+            std::stringstream ss(line);
+            std::string id, name, lastName, userName, password;
+            getline(ss, id, ',');
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+
+            bool match = false;
+            if (input_choice == 1 && cleanString(input) == cleanString(id)) {
+                match = true;
+            } else if (input_choice == 2 && cleanString(input) == cleanString(name)) {
+                match = true;
+            }
+
+            if (match) {
+                int row = tableWidget->rowCount();
+                tableWidget->insertRow(row);
+                tableWidget->setItem(row, 0, new QTableWidgetItem("Librarian"));
+                tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
+                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
+                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
+                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
+                tableWidget->setItem(row, 6, new QTableWidgetItem("N/A"));
+                tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+            }
+        }
+        inputFile_LU.close();
+    }
+}
+
+void RegularUser::listAllUsers(QTableWidget *tableWidget) {
+    tableWidget->setColumnCount(8);
+    QStringList headers;
+    headers << "User Type" << "ID" << "Name" << "Last Name" << "UserName" << "Password" << "Balance" << "Fines";
+    tableWidget->setHorizontalHeaderLabels(headers);
+    tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    tableWidget->setRowCount(0);
+
+    std::fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", std::ios::in);
+    if (inputFile_RU.is_open()) {
+        std::string line;
+        std::getline(inputFile_RU, line);
+        std::getline(inputFile_RU, line);
+
+        while (getline(inputFile_RU, line)) {
+            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
+                continue;
+            }
+
+            std::stringstream ss(line);
+            std::string id, name, lastName, userName, password, balance, fine;
+            getline(ss, id, ',');
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+            getline(ss, balance, ',');
+            getline(ss, fine, ',');
+
+            int row = tableWidget->rowCount();
+            tableWidget->insertRow(row);
+            tableWidget->setItem(row, 0, new QTableWidgetItem("Regular User"));
+            tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+            tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
+            tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
+            tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
+            tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
+            tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(balance))));
+            tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(fine))));
+        }
+        inputFile_RU.close();
+    }
+
+    std::fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
+    if (inputFile_LU.is_open()) {
+        std::string line;
+        std::getline(inputFile_LU, line);
+        std::getline(inputFile_LU, line);
+
+        while (getline(inputFile_LU, line)) {
+            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
+                continue;
+            }
+
+            std::stringstream ss(line);
+            std::string id, name, lastName, userName, password;
+            getline(ss, id, ',');
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+
+            int row = tableWidget->rowCount();
+            tableWidget->insertRow(row);
+            tableWidget->setItem(row, 0, new QTableWidgetItem("Librarian"));
+            tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+            tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
+            tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
+            tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
+            tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
+            tableWidget->setItem(row, 6, new QTableWidgetItem("N/A")); // Balance
+            tableWidget->setItem(row, 7, new QTableWidgetItem("N/A")); // Fines
+        }
+        inputFile_LU.close();
+    }
+}
+
+/*======================================================================================*/
+// Regular user
+bool RegularUser::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) {
+    bool pass = false;
+    setUserID("UI");
+    setFirstName(p_name);
+    setLastName(p_lastName);
+    setUserName(p_userName);
+    setPassword(p_password);
+    setBalance(0);
+    setFine(0);
+
+    fstream outputFile_main("CSVs Files/General/RegularUsers.csv", ios::in);
+    bool empty_main = (outputFile_main.peek() == ifstream::traits_type::eof());
+    outputFile_main.close();
+
+    fstream outputFileAdd_main("CSVs Files/General/RegularUsers.csv", ios::app);
+    if (outputFileAdd_main.is_open()) {
+        if (empty_main) {
+            outputFileAdd_main << left
+                               << setw(10) << "User_ID"
+                               << setw(10) << "FirstName"
+                               << setw(10) << "LastName"
+                               << setw(10) << "UserName"
+                               << setw(10) << "Password"
+                               << setw(10) << "Balance"
+                               << setw(10) << "Fines"
+                               << "\n";
+            outputFileAdd_main << string(88, '-') << '\n';
+        }
+        outputFileAdd_main << left
+                      << (id + ",")
+                      << (firstName + ",")
+                      << (lastName + ",")
+                      << (username + ",")
+                      << (password + ",")
+                      << (to_string(balance) + ",")
+                      << (to_string(fine) + ",")
+                      << "\n";
+        outputFileAdd_main.close();
+        pass = true;
+    }
+
+    fstream outputFile("CSVs Files/Regular Users/" + id + ".csv", ios::in);
+    bool empty = (outputFile.peek() == ifstream::traits_type::eof());
+    outputFile.close();
+
+    fstream outputFileAdd("CSVs Files/Regular Users/" + id + ".csv", ios::app);
+    if (outputFileAdd.is_open()) {
+        if (empty) {
+            outputFileAdd << left
+                          << setw(10) << "User_ID"
+                          << setw(10) << "FirstName"
+                          << setw(10) << "LastName"
+                          << setw(10) << "UserName"
+                          << setw(10) << "Password"
+                          << setw(10) << "Balance"
+                          << setw(10) << "Fines"
+                          << "\n";
+            outputFileAdd << string(88, '-') << '\n';
+        }
+        outputFileAdd << left
+                      << (id + ",")
+                      << (firstName + ",")
+                      << (lastName + ",")
+                      << (username + ",")
+                      << (password + ",")
+                      << (to_string(balance) + ",")
+                      << (to_string(fine) + ",")
+                      << "\n";
+        outputFileAdd << string(88, '=') << '\n';
+        outputFileAdd.close();
+        pass = true;
+    }
+    return pass;
+}
+
+bool RegularUser::dosePasswordMatch(const string &usernameInput, const string &passwordInput) {
+    bool check = false;
+
+    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
+    if (inputFile_RU.is_open()) {
+        bool isFirstLine = true;
+        string line, id, first_name, last_name, user_name, pass_word;
+        while (getline(inputFile_RU, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
+
+            stringstream ss(line);
+            getline(ss, id, ',');
+            getline(ss, first_name, ',');
+            getline(ss, last_name, ',');
+            getline(ss, user_name, ',');
+            getline(ss, pass_word, ',');
+
+            if (cleanString(user_name) == cleanString(usernameInput)) {
+                if(cleanString(pass_word) == cleanString(passwordInput)) {
                     check = true;
-                    break;
                 }
             }
         }
+        inputFile_RU.close();
     }
+
     if (check) {
         return true;
     } else {
@@ -184,65 +359,102 @@ bool RegularUsers::usernameExist(const string &usernameInput, const int &choice)
     }
 }
 
-bool RegularUsers::passwordExist(const string &passwordInput, const int &choice) {
+/*======================================================================================*/
+// Librarian
+bool Librarian::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) {
+    bool pass = false;
+    setUserID("LI");
+    setFirstName(p_name);
+    setLastName(p_lastName);
+    setUserName(p_userName);
+    setPassword(p_password);
+
+    fstream outputFile_main("CSVs Files/General/Librarians.csv", ios::in);
+    bool empty_main = (outputFile_main.peek() == ifstream::traits_type::eof());
+    outputFile_main.close();
+
+    fstream outputFileAdd_main("CSVs Files/General/Librarians.csv", ios::app);
+    if (outputFileAdd_main.is_open()) {
+        if (empty_main) {
+            outputFileAdd_main << left
+                               << setw(15) << "User_ID"
+                               << setw(15) << "FirstName"
+                               << setw(14) << "LastName"
+                               << setw(14) << "UserName"
+                               << setw(15) << "Password"
+                               << "\n";
+            outputFileAdd_main << string(69, '-') << '\n';
+        }
+        outputFileAdd_main << left
+                           << (id + ",")
+                           << (firstName + ",")
+                           << (lastName + ",")
+                           << (username + ",")
+                           << (password + ",")
+                           << "\n";
+        outputFileAdd_main.close();
+        pass = true;
+    }
+
+    fstream outputFile("CSVs Files/Librarians/" + id + ".csv", ios::in);
+    bool empty = (outputFile.peek() == ifstream::traits_type::eof());
+    outputFile.close();
+
+    fstream outputFileAdd("CSVs Files/Librarians/" + id + ".csv", ios::app);
+    if (outputFileAdd.is_open()) {
+        if (empty) {
+            outputFileAdd << left
+                          << setw(15) << "User_ID"
+                          << setw(15) << "FirstName"
+                          << setw(14) << "LastName"
+                          << setw(14) << "UserName"
+                          << setw(15) << "Password"
+                          << "\n";
+            outputFileAdd << string(70, '-') << '\n';
+        }
+        outputFileAdd << left
+                      << (id + ",")
+                      << (firstName + ",")
+                      << (lastName + ",")
+                      << (username + ",")
+                      << (password + ",")
+                      << "\n";
+        outputFileAdd << string(70, '=') << '\n';
+        outputFileAdd.close();
+        pass = true;
+    }
+    return pass;
+}
+
+bool Librarian::dosePasswordMatch(const string &usernameInput, const string &passwordInput) {
     bool check = false;
-    short count = 0;
-    if (choice == 1) {
-        fstream inputFile("CSVs Files/General/GeneralUsers.csv", ios::in);
-        if (inputFile.is_open()) {
-            string line, type, first_name, last_name, user_name, pass_word;
-            vector<string> info;
-            while (getline(inputFile, line)) {
-                if (count == 0 || count == 1) {
-                    count++;
-                    continue;
-                }
-                stringstream ss(line);
-                getline(ss, type, ',');
-                getline(ss, first_name, ',');
-                getline(ss, last_name, ',');
-                getline(ss, user_name, ',');
-                getline(ss, pass_word, ',');
-                line.erase(remove(line.begin(), line.end(), ' '), line.end());
-                line.erase(remove(line.begin(), line.end(), ','), line.end());
-                pass_word.erase(remove(pass_word.begin(), pass_word.end(), ' '), pass_word.end());
-                pass_word.erase(remove(pass_word.begin(), pass_word.end(), ','), pass_word.end());
-                if (pass_word == passwordInput) {
-                    info.push_back(line);
+
+    fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
+    if (inputFile_L.is_open()) {
+        bool isFirstLine = true;
+        string line, id, first_name, last_name, user_name, pass_word;
+        while (getline(inputFile_L, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
+
+            stringstream ss(line);
+            getline(ss, id, ',');
+            getline(ss, first_name, ',');
+            getline(ss, last_name, ',');
+            getline(ss, user_name, ',');
+            getline(ss, pass_word, ',');
+
+            if (cleanString(user_name) == cleanString(usernameInput)) {
+                if(cleanString(pass_word) == cleanString(passwordInput)) {
                     check = true;
-                    break;
                 }
             }
         }
+        inputFile_L.close();
     }
-    else if (choice == 2) {
-        fstream inputFile("CSVs Files/General/GeneralUsers.csv", ios::in);
-        if (inputFile.is_open()) {
-            string line, type, first_name, last_name, user_name, pass_word;
-            vector<string> info;
-            while (getline(inputFile, line)) {
-                if (count == 0 || count == 1) {
-                    count++;
-                    continue;
-                }
-                stringstream ss(line);
-                getline(ss, type, ',');
-                getline(ss, first_name, ',');
-                getline(ss, last_name, ',');
-                getline(ss, user_name, ',');
-                getline(ss, pass_word, ',');
-                line.erase(remove(line.begin(), line.end(), ' '), line.end());
-                line.erase(remove(line.begin(), line.end(), ','), line.end());
-                pass_word.erase(remove(pass_word.begin(), pass_word.end(), ' '), pass_word.end());
-                pass_word.erase(remove(pass_word.begin(), pass_word.end(), ','), pass_word.end());
-                if (pass_word == passwordInput) {
-                    info.push_back(line);
-                    check = true;
-                    break;
-                }
-            }
-        }
-    }
+
     if (check) {
         return true;
     } else {
@@ -250,119 +462,11 @@ bool RegularUsers::passwordExist(const string &passwordInput, const int &choice)
     }
 }
 
-void listBook(string file) {
-    fstream inputFile("CSVs Files/Book/" + file, ios::in);
-    if (inputFile.is_open()) {
-        string line;
-        while (getline(inputFile, line)) {
-            cout << line << '\n';
-        }
-        cout << "\n";
-    }
-}
+/*======================================================================================*/
 
-void search(string file, string userName, const string &type) {
-    cout << "Please enter reserving book through: \n"
-         << "1. BookID \n"
-         << "2. Title \n";
-    int choice = validNumbers(1, 2);
-    if (choice == 1) {
-        bool check = true;
-        string BookID;
-        cout << "Enter Book ID to find: ";
-        getline(cin, BookID);
 
-        fstream inputFile("CSVs Files/Book/" + file, ios::in);
-        if (inputFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId;
 
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
 
-                getline(ss, bookId, ',');
-                bookId.erase(remove(bookId.begin(), bookId.end(), ' '), bookId.end());
-                bookId.erase(remove(bookId.begin(), bookId.end(), ','), bookId.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ' '), BookID.end());
-                BookID.erase(remove(BookID.begin(), BookID.end(), ','), BookID.end());
 
-                if (BookID == bookId) {
-                    check = false;
-                    cout << "TextBook with " + BookID + " ID added to " + userName + ".csv " + "\n";
-                    fstream outputFile("CSVs Files/" + type + "/" + userName + ".csv", ios::app);
-                    outputFile << line << '\n';
-                    continue;
-                }
-            }
-        }
-        inputFile.close();
 
-        if (check) {
-            cout << "TextBook with " + BookID + " title not found.";
-        }
-    }
-    else if (choice == 2) {
-        bool check = true;
-        string Title;
-        cout << "Enter Book Title to find: ";
-        getline(cin, Title);
 
-        fstream inputFile("CSVs Files/Book/" + file, ios::in);
-        if (inputFile.is_open()) {
-            bool isFirstLine = true;
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string bookId, title;
-
-                if (isFirstLine) {
-                    isFirstLine = false;
-                    continue;
-                }
-
-                getline(ss, bookId, ',');
-                getline(ss, title, ',');
-                Title.erase(remove(Title.begin(), Title.end(), ' '), Title.end());
-                Title.erase(remove(Title.begin(), Title.end(), ','), Title.end());
-                title.erase(remove(title.begin(), title.end(), ' '), title.end());
-                title.erase(remove(title.begin(), title.end(), ','), title.end());
-
-                if (Title == title) {
-                    check = false;
-                    cout << "TextBook with " + title + " added to " + userName + ".csv " + "\n";
-                    fstream outputFile("CSVs Files/" + type + "/" + userName + ".csv",ios::app);
-                    outputFile << line << '\n';
-                    continue;
-                }
-            }
-        }
-        inputFile.close();
-
-        if (check) {
-            cout << "TextBook with " + Title + " title not found.";
-        }
-    }
-}
-
-void RegularUsers::reserveBook(const string &userName, const string &type) {
-    cout << "Please enter the type of book: \n"
-         << "1. TextBook\n"
-         << "2. MagazineBook\n"
-         << "3. ReferenceBook\n";
-    int choice = validNumbers(1, 3);
-    if (choice == 1) {
-        listBook("AddTextBook.csv");
-        search("AddTextBook.csv", userName, type);
-    } else if (choice == 2) {
-        listBook("AddMagazine.csv");
-        search("AddMagazine.csv", userName, type);
-    } else if (choice == 3) {
-        listBook("AddReferenceBook.csv");
-        search("AddReferenceBook.csv", userName, type);
-    }
-}

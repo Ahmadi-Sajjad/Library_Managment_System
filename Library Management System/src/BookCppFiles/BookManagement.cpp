@@ -101,6 +101,8 @@ string numbersEditing(){
     }
 }*/
 
+int Book::BID = 1000;
+
 string cleanString(const string &s) {
     string result = s;
     result.erase(std::remove(result.begin(), result.end(), ' '), result.end());

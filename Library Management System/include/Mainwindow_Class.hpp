@@ -186,6 +186,30 @@ private slots:
 
     void clean();
 
+    void saveIDs();
+
+    void loadIDs();
+
+    void on_L_User_managment_clicked();
+
+    void on_Back_P10_clicked();
+
+    void on_search_user_clicked();
+
+    void on_Back_Search_UID_1_clicked();
+
+    void on_Back_Search_UID_clicked();
+
+    void on_MainMenu_UID_clicked();
+
+    void on_MainMenu_UID_1_clicked();
+
+    void on_search_userID_clicked();
+
+    void on_search_title_UID_clicked();
+
+    void on_tabWidget_4_currentChanged(int index);
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;

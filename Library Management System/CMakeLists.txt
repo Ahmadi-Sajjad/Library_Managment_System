@@ -26,8 +26,12 @@ set(PROJECT_SOURCES
     src/BookCppFiles/BookManagement.cpp
     src/BookCppFiles/MagazineManagement.cpp
     src/BookCppFiles/ReferenceBookManagement.cpp
+    src/UserManagment.cpp
+    src/MainWindowCppFiles/P9_BookManagment.cpp
     include/Mainwindow_Class.hpp
     include/Validation_Class.hpp
+    include/Book_Management_Class.hpp
+    include/User_Managment_Class.hpp
     forms/mainwindow.ui   # AutoUic will now know to look in CMAKE_AUTOUIC_SEARCH_PATHS for this if triggered by an include
     resources.qrc
     ${TS_FILES}

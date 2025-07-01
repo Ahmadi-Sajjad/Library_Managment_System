@@ -5,47 +5,76 @@
 
 using namespace std;
 
-class RegularUsers {
-protected:
-    string firstName;
-    string lastName;
-    string username;
-    string password;
-public:
-    void setFirstName(const string &input);
+class RegularUser {
+    protected:
+        string firstName;
+        string lastName;
+        string username;
+        string password;
+        string id;
+        double balance;
+        double fine;
+        static int UID;
+    public:
 
-    void setLastName(const string &input);
+        static void setFirstUserID(const int& input) { UID = input; }
 
-    void setUserName(const string &input);
+        static int getLastUserID() { return UID; }
 
-    void setPassword(const string &input);
+        string autoUserID(const string& prifix) {
+            string user_ID = prifix + to_string(UID++);
+            return user_ID;
+        }
 
-    void reserveBook(const string& userName, const string& type);
+        void setUserID(const string& input) { this->id = autoUserID(input); }
 
-    void borrowBook();
+        string getUserID() { return id; }
 
-    void returnBook();
+        void setBalance(const double &input);
 
-    void borrowHistory();
+        void setFine(const double &input);
 
-    void fineSituation();
+        void setFirstName(const string &input);
 
-    void addGeneralUser(const int& choice);
+        void setLastName(const string &input);
 
-    void addPrivateUser(const int &choice);
+        void setUserName(const string &input);
 
-    bool usernameExist(const string &usernameInput, const int &choice);
+        void setPassword(const string &input);
 
-    bool passwordExist(const string &passwordInput, const int &choice);
+        void reserveBook(const string& userName, const string& type);
 
+        void borrowBook();
+
+        void returnBook();
+
+        void borrowHistory();
+
+        void fineSituation();
+
+        virtual bool addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password);
+
+        void addPrivateUser(const int &choice);
+
+        bool doseUserNameExist(const string &usernameInput, const int& choice);
+
+        virtual bool dosePasswordMatch(const string &usernameInput, const string &passwordInput);
+
+        void searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget);
+
+        void listAllUsers(QTableWidget *tableWidget);
 };
 
-class Librarians : public RegularUsers, public TextBook, public Magazine, public ReferenceBook {
-public:
-    void userManagement();
+class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {
+    public:
+        void userManagement();
 
-    void fineManagement();
+        void fineManagement();
 
-    void logView();
+        bool addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password);
+
+        bool dosePasswordMatch(const string &usernameInput, const string &passwordInput) override;
+
+        void logView();
 
 };
