@@ -11,6 +11,8 @@ namespace fs = std::filesystem;
 int MainWindow::count = 1;
 int MainWindow::count_1 = 1;
 int MainWindow::count_2 = 1;
+int MainWindow::count_3 = 1;
+int MainWindow::count_4 = 1;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -52,6 +54,11 @@ MainWindow::MainWindow(QWidget *parent)
     ui->frame_43->hide();
     ui->frame_44->hide();
     ui->frame_26->hide();
+
+    ui->frame_47->hide();
+    ui->frame_48->hide();
+    ui->frame_49->hide();
+    ui->frame_51->hide();
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
@@ -540,6 +547,12 @@ void MainWindow::on_search_user_clicked() {
     }
 }
 
+void MainWindow::on_remove_user_clicked() {
+    if(ui->stackedWidget_2) {
+        ui->stackedWidget_2->setCurrentIndex(2);
+    }
+}
+
 // ==========================================================================
 // page 10 -> 2
 void MainWindow::on_Back_Search_UID_1_clicked() {
@@ -615,5 +628,156 @@ void MainWindow::on_tabWidget_4_currentChanged(int index) {
     }
 }
 
+void MainWindow::on_alluser_list_back_clicked() {
+    ui->UID_table_1->setRowCount(0);
+    ui->allUsers_table->setRowCount(0);
+    ui->userID_search->clear();
+    ui->tabWidget_4->setCurrentIndex(0);
+    if(ui->stackedWidget_2) {
+        ui->stackedWidget_2->setCurrentIndex(0);
+    }
+}
+
 // ==========================================================================
 // page 10 -> 3
+void MainWindow::on_search_delete_user_clicked() {
+    RegularUser user;
+    std::string id = ui->userID_search_delete->text().toStdString();
+    int found = user.deleteUserSearch(id, ui->UID_D_ID, ui->UID_D_name, ui->UID_D_lastName, ui->UID_D_userName, ui->UID_D_pass, ui->UID_D_balance, ui->UID_D_fine);
+
+    count_3 = 1;
+    ui->frame_51->hide();
+    ui->UID_table_3->setRowCount(0);
+
+    if(found == 1) {
+        ui->frame_47->show();
+        ui->frame_48->hide();
+        ui->frame_49->hide();
+        ui->UID_D_type->setText("Regular User");
+    } else if(found == 2) {
+        ui->frame_47->show();
+        ui->frame_48->hide();
+        ui->frame_49->hide();
+        ui->UID_D_type->setText("Librarian");
+    } else {
+        ui->UID_notFound->setText("User Not Found!");
+        ui->UID_notFound->show();
+        ui->UID_failed->hide();
+        ui->frame_47->hide();
+        ui->frame_48->show();
+    }
+    ui->userID_search_delete->setDisabled(true);
+    ui->search_delete_user->setDisabled(true);
+}
+
+void MainWindow::on_UID_OK_2_clicked() {
+    ui->frame_48->hide();
+    ui->UID_notFound->hide();
+    ui->UID_failed->hide();
+    ui->userID_search_delete->setEnabled(true);
+    ui->search_delete_user->setEnabled(true);
+}
+
+void MainWindow::on_UID_OK_clicked() {
+    ui->frame_49->hide();
+    ui->UID_notFound->hide();
+    ui->UID_failed->hide();
+    ui->userID_search_delete->setEnabled(true);
+    ui->search_delete_user->setEnabled(true);
+}
+
+void MainWindow::on_UID_cancelDelete_clicked() {
+    ui->frame_47->hide();
+    ui->UID_D_ID->clear();
+    ui->UID_D_name->clear();
+    ui->UID_D_lastName->clear();
+    ui->UID_D_userName->clear();
+    ui->UID_D_pass->clear();
+    ui->UID_D_balance->clear();
+    ui->UID_D_fine->clear();
+    ui->UID_D_type->clear();
+    ui->userID_search_delete->setEnabled(true);
+    ui->search_delete_user->setEnabled(true);
+}
+
+void MainWindow::on_UID_Back_Delete_clicked() {
+    ui->frame_47->hide();
+    ui->frame_48->hide();
+    ui->frame_49->hide();
+    ui->userID_search_delete->clear();
+    ui->userID_search_delete->setEnabled(true);
+    ui->search_delete_user->setEnabled(true);
+    if(ui->stackedWidget_2) {
+        ui->stackedWidget_2->setCurrentIndex(0);
+    }
+    count_3 = 1;
+    ui->frame_51->hide();
+}
+
+void MainWindow::on_UID_MainMenu_Delete_clicked() {
+    ui->frame_47->hide();
+    ui->frame_48->hide();
+    ui->frame_49->hide();
+    ui->userID_search_delete->clear();
+    ui->userID_search_delete->setEnabled(true);
+    ui->search_delete_user->setEnabled(true);
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(8);
+    }
+    if(ui->stackedWidget_2) {
+        ui->stackedWidget_2->setCurrentIndex(0);
+    }
+    count_3 = 1;
+    ui->frame_51->hide();
+}
+
+void MainWindow::on_search_Name_Delete_clicked() {
+    bool checked = count_3 % 2 == 0 ? false : true;
+    if(checked) {
+        ui->frame_51->show();
+    } else {
+        ui->frame_51->hide();
+        ui->UID_table_3->setRowCount(0);
+    }
+    count_3++;
+}
+
+void MainWindow::on_search_name_clicked() {
+    ui->UID_table_3->setRowCount(0);
+    RegularUser user;
+    std::string I_ID = ui->name_search->text().toStdString();
+
+    int input_choice = 2;
+    user.searchUser(input_choice, I_ID, ui->UID_table_3);
+}
+
+void MainWindow::on_UID_confirm_delete_clicked() {
+    RegularUser user;
+    bool flag;
+    std::string id = ui->userID_search_delete->text().toStdString();
+    std::string choice;
+    std::string str = id.substr(0,2);
+
+    if(str == "LI") {
+        choice = "2";
+    } else if(str == "UI") {
+        choice = "1";
+    }
+
+    if (!choice.empty()) {
+        flag = user.deleteUser(id, choice);
+    }
+
+    if(flag) {
+        ui->frame_47->hide();
+        ui->frame_48->hide();
+        ui->frame_49->show();
+    } else {
+        ui->UID_notFound->hide();
+        ui->frame_49->hide();
+        ui->UID_failed->setText("Couldn't Delete User Account, Try Again.");
+        ui->UID_failed->show();
+        ui->frame_48->show();
+    }
+}
+

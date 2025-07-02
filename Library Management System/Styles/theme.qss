@@ -105,7 +105,11 @@ QStackedWidget {
 #frame_41,
 #frame_42,
 #frame_44,
-#frame_26 {
+#frame_26,
+#frame_47,
+#frame_48,
+#frame_49,
+#frame_51 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -209,7 +213,9 @@ QStackedWidget {
 #p_error_6,
 #edit_notFound_6,
 #edit_faild_6,
-#label_138 {
+#label_138,
+#UID_notFound,
+#UID_failed {
     color: red;
 }
 /*======================================================*/
@@ -616,7 +622,7 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 /*======================================================*/
-/*page 9-> page 0*/
+/*page 10-> page 1*/
 #search_user,
 #remove_user,
 #Edit_user,
@@ -644,7 +650,8 @@ background-color: #b3b6b7;
 #MainMenu_UID,
 #search_title_UID,
 #Back_Search_UID_1,
-#MainMenu_UID_1 {
+#MainMenu_UID_1,
+#alluser_list_back {
 border: 1px solid #979a9a;
 border-radius: 6px;
 background-color: #f7f9f9;
@@ -665,5 +672,50 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #MainMenu_UID_1:hover {
+background-color: #b3b6b7;
+}
+#alluser_list_back:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 10 -> page 3*/
+#UID_MainMenu_Delete,
+#UID_Back_Delete,
+#search_Name_Delete,
+#search_delete_user,
+#UID_OK,
+#UID_OK_2,
+#UID_cancelDelete,
+#UID_confirm_delete,
+#search_name {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#UID_MainMenu_Delete:hover {
+background-color: #b3b6b7;
+}
+#UID_Back_Delete:hover {
+background-color: #b3b6b7;
+}
+#search_Name_Delete:hover {
+background-color: #b3b6b7;
+}
+#search_delete_user:hover {
+background-color: #b3b6b7;
+}
+#UID_OK:hover {
+background-color: #b3b6b7;
+}
+#UID_OK_2:hover {
+background-color: #b3b6b7;
+}
+#UID_cancelDelete:hover {
+background-color: #b3b6b7;
+}
+#UID_confirm_delete:hover {
+background-color: #b3b6b7;
+}
+#search_name:hover {
 background-color: #b3b6b7;
 }

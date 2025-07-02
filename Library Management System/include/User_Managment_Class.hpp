@@ -63,6 +63,10 @@ class RegularUser {
         void searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget);
 
         void listAllUsers(QTableWidget *tableWidget);
+
+        int deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name, QLabel *P_LastName, QLabel *P_UserName, QLabel *P_Password, QLabel *P_Balance, QLabel *P_Fine);
+
+        bool deleteUser(string& userID, const string& input);
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {

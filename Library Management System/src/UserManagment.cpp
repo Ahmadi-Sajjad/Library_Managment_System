@@ -2,8 +2,7 @@
 #include <string>
 #include "include/Book_Management_Class.hpp"
 #include "include/User_Managment_Class.hpp"
-#include "ui_mainwindow.h"
-
+#include <QHeaderView>
 using namespace std;
 
 string cleanString(const string &s);
@@ -244,6 +243,141 @@ void RegularUser::listAllUsers(QTableWidget *tableWidget) {
         }
         inputFile_LU.close();
     }
+}
+
+int RegularUser::deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name, QLabel *P_LastName, QLabel *P_UserName, QLabel *P_Password, QLabel *P_Balance, QLabel *P_Fine) {
+
+    std::fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", std::ios::in);
+    if (inputFile_RU.is_open()) {
+        bool isFirstLine = true;
+        std::string line;
+        while (getline(inputFile_RU, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
+
+            std::stringstream ss(line);
+            std::string id, name, lastName, userName, password, balance, fine;
+            getline(ss, id, ',');
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+            getline(ss, balance, ',');
+            getline(ss, fine, ',');
+
+            if (cleanString(UID) == cleanString(id)) {
+                P_ID->setText(QString::fromStdString(cleanString(id)));
+                P_Name->setText(QString::fromStdString(cleanString(name)));
+                P_LastName->setText(QString::fromStdString(cleanString(lastName)));
+                P_UserName->setText(QString::fromStdString(cleanString(userName)));
+                P_Password->setText(QString::fromStdString(cleanString(password)));
+                P_Balance->setText(QString::fromStdString(cleanString(balance)));
+                P_Fine->setText(QString::fromStdString(cleanString(fine)));
+                return 1;
+            }
+        }
+        inputFile_RU.close();
+    }
+
+    std::fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
+    if (inputFile_LU.is_open()) {
+        bool isFirstLine = true;
+        std::string line;
+        while (getline(inputFile_LU, line)) {
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
+
+            std::stringstream ss(line);
+            std::string id, name, lastName, userName, password, balance, fine;
+            getline(ss, id, ',');
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+            balance = "N/A";
+            fine = "N/A";
+
+            if (cleanString(UID) == cleanString(id)) {
+                P_ID->setText(QString::fromStdString(cleanString(id)));
+                P_Name->setText(QString::fromStdString(cleanString(name)));
+                P_LastName->setText(QString::fromStdString(cleanString(lastName)));
+                P_UserName->setText(QString::fromStdString(cleanString(userName)));
+                P_Password->setText(QString::fromStdString(cleanString(password)));
+                P_Balance->setText(QString::fromStdString(cleanString(balance)));
+                P_Fine->setText(QString::fromStdString(cleanString(fine)));
+                return 2;
+            }
+        }
+        inputFile_LU.close();
+    }
+    return 3;
+}
+
+bool RegularUser::deleteUser(string& userID, const string& input) {
+    bool check = false;
+    int choice = stoi(cleanString(input));
+
+switch (choice) {
+    case 1: {
+        fstream inputFile("CSVs Files/General/RegularUsers.csv", ios::in);
+        fstream tempFile("CSVs Files/General/Temp_RU.csv", ios::out);
+
+        if (inputFile.is_open() && tempFile.is_open()) {
+            string line;
+            while (getline(inputFile, line)) {
+                stringstream ss(line);
+                string currentUserId;
+                getline(ss, currentUserId, ',');
+
+                if (cleanString(userID) == cleanString(currentUserId)) {
+                    check = true;
+                    continue;
+                }
+                tempFile << line << "\n";
+            }
+            inputFile.close();
+            tempFile.close();
+
+            remove("CSVs Files/General/RegularUsers.csv");
+            rename("CSVs Files/General/Temp_RU.csv", "CSVs Files/General/RegularUsers.csv");
+            string userFilePath = "CSVs Files/Regular Users/" + cleanString(userID) + ".csv";
+            remove(userFilePath.c_str());
+        }
+        break;
+    }
+    case 2: {
+        fstream inputFile("CSVs Files/General/Librarians.csv", ios::in);
+        fstream tempFile("CSVs Files/General/Temp_L.csv", ios::out);
+
+        if (inputFile.is_open() && tempFile.is_open()) {
+            string line;
+            while (getline(inputFile, line)) {
+                stringstream ss(line);
+                string currentUserId;
+                getline(ss, currentUserId, ',');
+
+                if (cleanString(userID) == cleanString(currentUserId)) {
+                    check = true;
+                    continue;
+                }
+                tempFile << line << "\n";
+            }
+            inputFile.close();
+            tempFile.close();
+
+            remove("CSVs Files/General/Librarians.csv");
+            rename("CSVs Files/General/Temp_L.csv", "CSVs Files/General/Librarians.csv");
+            string librarianFilePath = "CSVs Files/Librarians/" + cleanString(userID) + ".csv";
+            remove(librarianFilePath.c_str());
+        }
+        break;
+    }
+    }
+    return check;
 }
 
 /*======================================================================================*/

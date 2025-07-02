@@ -1,5 +1,4 @@
 #include "include/Book_Management_Class.hpp"
-#include "ui_mainwindow.h"
 #include "Mainwindow_Class.hpp"
 #include <iostream>
 #include <string>
@@ -7,6 +6,8 @@
 #include <fstream>
 #include <algorithm>
 #include <vector>
+#include <QTableWidget>
+#include <QHeaderView>
 using namespace std;
 
 /*int validNumbers(int min, int max) {

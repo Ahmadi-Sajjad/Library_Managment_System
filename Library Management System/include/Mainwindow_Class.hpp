@@ -19,6 +19,8 @@ public:
     static int count;
     static int count_1;
     static int count_2;
+    static int count_3;
+    static int count_4;
 
 private slots:
 
@@ -209,6 +211,28 @@ private slots:
     void on_search_title_UID_clicked();
 
     void on_tabWidget_4_currentChanged(int index);
+
+    void on_search_delete_user_clicked();
+
+    void on_UID_OK_2_clicked();
+
+    void on_UID_cancelDelete_clicked();
+
+    void on_UID_Back_Delete_clicked();
+
+    void on_UID_MainMenu_Delete_clicked();
+
+    void on_remove_user_clicked();
+
+    void on_search_Name_Delete_clicked();
+
+    void on_search_name_clicked();
+
+    void on_UID_confirm_delete_clicked();
+
+    void on_UID_OK_clicked();
+
+    void on_alluser_list_back_clicked();
 
 private:
     Ui::MainWindow *ui;
