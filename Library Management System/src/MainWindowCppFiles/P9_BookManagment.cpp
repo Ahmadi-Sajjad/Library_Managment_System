@@ -81,7 +81,6 @@ void MainWindow::on_TB_addBook_clicked() {
     std::string m_major = qmajor.toStdString();
 
     bool s_situation = ui->TB_situation->isChecked();
-
     bool isTitleValid = Validation::isValidString(t_title);
     bool isWriterValid = Validation::isValidString(w_writer);
     bool isCategoryValid = Validation::isValidString(c_category);
@@ -93,64 +92,65 @@ void MainWindow::on_TB_addBook_clicked() {
     if(!isTitleValid) {
         ui->title_error->setText("It must be (a-z)/(A-Z).");
         ui->title_error->show();
-
     } else {
         ui->title_error->hide();
-        if(!isWriterValid) {
-            ui->writer_error->setText("It must be (a-z)/(A-Z).");
-            ui->writer_error->show();
-
-        } else {
-            ui->writer_error->hide();
-            if(!isMajorValid) {
-                ui->major_error->setText("It must be (a-z)/(A-Z).");
-                ui->major_error->show();
-
-            } else {
-                ui->major_error->hide();
-                if(!isCategoryValid) {
-                    ui->category_error->setText("It must be (a-z)/(A-Z).");
-                    ui->category_error->show();
-
-                } else {
-                    ui->category_error->hide();
-                    if(!isPDateValid) {
-                        ui->pDate_error->setText("Enter a past Date.");
-                        ui->pDate_error->show();
-
-                    } else {
-                        ui->pDate_error->hide();
-                        if(!isPagesValid) {
-                            ui->pages_error->setText("It must be an integer and > 0.");
-                            ui->pages_error->show();
-
-                        } else {
-                            ui->pages_error->hide();
-                            if(isLevelValid) {
-                                TextBook book;
-                                success = book.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation, l_level, m_major);
-                                id = book.getBookID();
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
-    if(success) {
-        ui->frame_5->hide();
-        ui->Addsuccess_text->show();
 
-        ui->S_ID->setText(QString::fromStdString(id));
-        ui->S_title->setText(QString::fromStdString(t_title));
-        ui->S_writer->setText(QString::fromStdString(w_writer));
-        ui->S_major->setText(QString::fromStdString(m_major));
-        ui->S_category->setText(QString::fromStdString(c_category));
-        ui->S_pDate->setText(QString::fromStdString(p_PDate));
-        ui->S_pages->setText(QString::fromStdString(to_string(pa_pages)));
-        ui->S_level->setText(QString::fromStdString(l_level));
-        s_situation ? ui->S_exist->setText("YES") : ui->S_exist->setText("NO");
-        MainWindow::clean();
+    if(!isWriterValid) {
+        ui->writer_error->setText("It must be (a-z)/(A-Z).");
+        ui->writer_error->show();
+    } else {
+        ui->writer_error->hide();
+    }
+
+    if(!isMajorValid) {
+        ui->major_error->setText("It must be (a-z)/(A-Z).");
+        ui->major_error->show();
+    } else {
+        ui->major_error->hide();
+    }
+
+    if(!isCategoryValid) {
+        ui->category_error->setText("It must be (a-z)/(A-Z).");
+        ui->category_error->show();
+    } else {
+        ui->category_error->hide();
+    }
+
+    if(!isPDateValid) {
+        ui->pDate_error->setText("Enter a past Date.");
+        ui->pDate_error->show();
+    } else {
+        ui->pDate_error->hide();
+    }
+
+    if(!isPagesValid) {
+        ui->pages_error->setText("It must be an integer and > 0.");
+        ui->pages_error->show();
+    } else {
+        ui->pages_error->hide();
+    }
+
+    if(isLevelValid && isTitleValid && isWriterValid && isMajorValid && isCategoryValid && isCategoryValid && isPDateValid && isPagesValid) {
+        TextBook book;
+        success = book.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation, l_level, m_major);
+        id = book.getBookID();
+
+        if(success) {
+            ui->frame_5->hide();
+            ui->Addsuccess_text->show();
+
+            ui->S_ID->setText(QString::fromStdString(id));
+            ui->S_title->setText(QString::fromStdString(t_title));
+            ui->S_writer->setText(QString::fromStdString(w_writer));
+            ui->S_major->setText(QString::fromStdString(m_major));
+            ui->S_category->setText(QString::fromStdString(c_category));
+            ui->S_pDate->setText(QString::fromStdString(p_PDate));
+            ui->S_pages->setText(QString::fromStdString(to_string(pa_pages)));
+            ui->S_level->setText(QString::fromStdString(l_level));
+            s_situation ? ui->S_exist->setText("YES") : ui->S_exist->setText("NO");
+            MainWindow::clean();
+        }
     }
 }
 
@@ -184,20 +184,14 @@ void MainWindow::on_M_cancel_clicked() {
 }
 
 void MainWindow::on_M_addBook_clicked() {
-    bool success;
-    string id;
-
     std::string t_title = ui->M_title->text().toStdString();
     std::string w_writer = ui->M_writer->text().toStdString();
     std::string c_category = ui->M_category->text().toStdString();
     std::string p_PDate = ui->M_pDate->date().toString("yyyy-MM-dd").toStdString();
-    QString qpages = ui->M_pages->text().trimmed();
-    bool ok = false;
-    int pa_pages = qpages.toInt(&ok);
 
-    ui->M_issue->setMinimum(1);
-    ui->M_issue->setMaximum(1000);
-    ui->M_issue->setSingleStep(1);
+    bool ok = false;
+    int pa_pages = ui->M_pages->text().trimmed().toInt(&ok);
+
     int q_issue = ui->M_issue->value();
     std::string i_issue = to_string(q_issue);
 
@@ -210,59 +204,60 @@ void MainWindow::on_M_addBook_clicked() {
     bool isPagesValid = ok && (pa_pages > 0);
     bool isIssueValid = Validation::isValidIssue(i_issue);
 
-    if(!isTitleValid) {
+    if (!isTitleValid) {
         ui->M_title_error->setText("It must be (a-z)/(A-Z).");
         ui->M_title_error->show();
-
     } else {
         ui->M_title_error->hide();
-        if(!isWriterValid) {
-            ui->M_writer_error->setText("It must be (a-z)/(A-Z).");
-            ui->M_writer_error->show();
-
-        } else {
-            ui->M_writer_error->hide();
-            if(!isCategoryValid) {
-                ui->M_category_error->setText("It must be (a-z)/(A-Z).");
-                ui->M_category_error->show();
-
-            } else {
-                ui->M_category_error->hide();
-                if(!isPDateValid) {
-                    ui->M_pDate_error->setText("Enter a past Date.");
-                    ui->M_pDate_error->show();
-
-                } else {
-                    ui->M_pDate_error->hide();
-                    if(!isPagesValid) {
-                        ui->M_pages_error->setText("It must be an integer and > 0.");
-                        ui->M_pages_error->show();
-
-                    } else {
-                        ui->M_pages_error->hide();
-                        if(isIssueValid) {
-                            Magazine newbook;
-                            success = newbook.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation, i_issue);
-                            id = newbook.getBookID();
-                        }
-                    }
-                }
-            }
-        }
     }
-    if(success) {
-        ui->frame_9->hide();
-        ui->Addsuccess_text_2->show();
 
-        ui->S_ID_2->setText(QString::fromStdString(id));
-        ui->S_title_2->setText(QString::fromStdString(t_title));
-        ui->S_writer_2->setText(QString::fromStdString(w_writer));
-        ui->S_category_2->setText(QString::fromStdString(c_category));
-        ui->S_pDate_2->setText(QString::fromStdString(p_PDate));
-        ui->S_pages_2->setText(QString::fromStdString(to_string(pa_pages)));
-        ui->S_Issue->setText(QString::fromStdString(i_issue));
-        s_situation ? ui->S_exist_2->setText("YES") : ui->S_exist_2->setText("NO");
-        MainWindow::clean();
+    if (!isWriterValid) {
+        ui->M_writer_error->setText("It must be (a-z)/(A-Z).");
+        ui->M_writer_error->show();
+    } else {
+        ui->M_writer_error->hide();
+    }
+
+    if (!isCategoryValid) {
+        ui->M_category_error->setText("It must be (a-z)/(A-Z).");
+        ui->M_category_error->show();
+    } else {
+        ui->M_category_error->hide();
+    }
+
+    if (!isPDateValid) {
+        ui->M_pDate_error->setText("Enter a past Date.");
+        ui->M_pDate_error->show();
+    } else {
+        ui->M_pDate_error->hide();
+    }
+
+    if (!isPagesValid) {
+        ui->M_pages_error->setText("It must be an integer and > 0.");
+        ui->M_pages_error->show();
+    } else {
+        ui->M_pages_error->hide();
+    }
+
+    if (isTitleValid && isWriterValid && isCategoryValid && isPDateValid && isPagesValid && isIssueValid) {
+        Magazine newbook;
+        bool success = newbook.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation, i_issue);
+        string id = newbook.getBookID();
+
+        if (success) {
+            ui->frame_9->hide();
+            ui->Addsuccess_text_2->show();
+
+            ui->S_ID_2->setText(QString::fromStdString(id));
+            ui->S_title_2->setText(QString::fromStdString(t_title));
+            ui->S_writer_2->setText(QString::fromStdString(w_writer));
+            ui->S_category_2->setText(QString::fromStdString(c_category));
+            ui->S_pDate_2->setText(QString::fromStdString(p_PDate));
+            ui->S_pages_2->setText(QString::fromStdString(to_string(pa_pages)));
+            ui->S_Issue->setText(QString::fromStdString(i_issue));
+            s_situation ? ui->S_exist_2->setText("YES") : ui->S_exist_2->setText("NO");
+            MainWindow::clean();
+        }
     }
 }
 
@@ -296,9 +291,6 @@ void MainWindow::on_R_back_clicked() {
 }
 
 void MainWindow::on_R_addBook_clicked() {
-    bool success;
-    string id;
-
     std::string t_title = ui->R_title->text().toStdString();
     std::string w_writer = ui->R_writer->text().toStdString();
     std::string c_category = ui->R_category->text().toStdString();
@@ -313,58 +305,59 @@ void MainWindow::on_R_addBook_clicked() {
     bool isPDateValid = Validation::isValidDate(p_PDate);
     bool isPagesValid = ok && (pa_pages > 0);
 
-    if(!isTitleValid) {
+    if (!isTitleValid) {
         ui->R_title_error->setText("It must be (a-z)/(A-Z).");
         ui->R_title_error->show();
-
     } else {
         ui->R_title_error->hide();
-        if(!isWriterValid) {
-            ui->R_writer_error->setText("It must be (a-z)/(A-Z).");
-            ui->R_writer_error->show();
-
-        } else {
-            ui->R_writer_error->hide();
-            if(!isCategoryValid) {
-                ui->R_category_error->setText("It must be (a-z)/(A-Z).");
-                ui->R_category_error->show();
-
-            } else {
-                ui->R_category_error->hide();
-                if(!isPDateValid) {
-                    ui->R_pDate_error->setText("Enter a past Date.");
-                    ui->R_pDate_error->show();
-
-                } else {
-                    ui->R_pDate_error->hide();
-                    if(!isPagesValid) {
-                        ui->R_pages_error->setText("It must be an integer and > 0.");
-                        ui->R_pages_error->show();
-
-                    } else {
-                        ui->M_pages_error->hide();
-
-                        ReferenceBook newbook;
-                        success = newbook.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation);
-                        id = newbook.getBookID();
-
-                    }
-                }
-            }
-        }
     }
-    if(success) {
-        ui->frame_11->hide();
-        ui->Addsuccess_text_3->show();
 
-        ui->S_ID_3->setText(QString::fromStdString(id));
-        ui->S_title_3->setText(QString::fromStdString(t_title));
-        ui->S_writer_3->setText(QString::fromStdString(w_writer));
-        ui->S_category_3->setText(QString::fromStdString(c_category));
-        ui->S_pDate_3->setText(QString::fromStdString(p_PDate));
-        ui->S_pages_3->setText(QString::fromStdString(to_string(pa_pages)));
-        s_situation ? ui->S_exist_3->setText("YES") : ui->S_exist_3->setText("NO");
-        MainWindow::clean();
+    if (!isWriterValid) {
+        ui->R_writer_error->setText("It must be (a-z)/(A-Z).");
+        ui->R_writer_error->show();
+    } else {
+        ui->R_writer_error->hide();
+    }
+
+    if (!isCategoryValid) {
+        ui->R_category_error->setText("It must be (a-z)/(A-Z).");
+        ui->R_category_error->show();
+    } else {
+        ui->R_category_error->hide();
+    }
+
+    if (!isPDateValid) {
+        ui->R_pDate_error->setText("Enter a past Date.");
+        ui->R_pDate_error->show();
+    } else {
+        ui->R_pDate_error->hide();
+    }
+
+    if (!isPagesValid) {
+        ui->R_pages_error->setText("It must be an integer and > 0.");
+        ui->R_pages_error->show();
+    } else {
+        ui->R_pages_error->hide();
+    }
+
+    if (isTitleValid && isWriterValid && isCategoryValid && isPDateValid && isPagesValid) {
+        ReferenceBook newbook;
+        bool success = newbook.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation);
+        string id = newbook.getBookID();
+
+        if (success) {
+            ui->frame_11->hide();
+            ui->Addsuccess_text_3->show();
+
+            ui->S_ID_3->setText(QString::fromStdString(id));
+            ui->S_title_3->setText(QString::fromStdString(t_title));
+            ui->S_writer_3->setText(QString::fromStdString(w_writer));
+            ui->S_category_3->setText(QString::fromStdString(c_category));
+            ui->S_pDate_3->setText(QString::fromStdString(p_PDate));
+            ui->S_pages_3->setText(QString::fromStdString(to_string(pa_pages)));
+            s_situation ? ui->S_exist_3->setText("YES") : ui->S_exist_3->setText("NO");
+            MainWindow::clean();
+        }
     }
 }
 
@@ -506,6 +499,37 @@ void MainWindow::on_Back_Search_Title_clicked() {
     ui->S_table_6->setRowCount(0);
     ui->S_table_6->clearContents();
     ui->bookID_search->clear();
+}
+
+void MainWindow::on_tabWidget_2_currentChanged(int index) {
+    if(index == 0) {
+        ui->S_table_2->setRowCount(0);
+        ui->S_table_5->setRowCount(0);
+        ui->S_table_6->setRowCount(0);
+        ui->allBook_1->setRowCount(0);
+        ui->allBook_2->setRowCount(0);
+        ui->allBook_3->setRowCount(0);
+        ui->title_search->clear();
+    } else if(index == 1) {
+        ui->S_table->setRowCount(0);
+        ui->S_table_3->setRowCount(0);
+        ui->S_table_4->setRowCount(0);
+        ui->allBook_1->setRowCount(0);
+        ui->allBook_2->setRowCount(0);
+        ui->allBook_3->setRowCount(0);
+        ui->bookID_search->clear();
+    } else if(index == 2) {
+        ui->S_table_2->setRowCount(0);
+        ui->S_table_5->setRowCount(0);
+        ui->S_table_6->setRowCount(0);
+        ui->title_search->clear();
+        ui->S_table->setRowCount(0);
+        ui->S_table_3->setRowCount(0);
+        ui->S_table_4->setRowCount(0);
+        ui->bookID_search->clear();
+        Book temp;
+        temp.listAllBooks(ui->allBook_1, ui->allBook_2, ui->allBook_3);
+    }
 }
 
 // ==========================================================================

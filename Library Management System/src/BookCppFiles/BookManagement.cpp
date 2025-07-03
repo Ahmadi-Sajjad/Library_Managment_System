@@ -500,6 +500,147 @@ bool Book::deleteBook(string& BookID, const string& input) {
     return check;
 }
 
+void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable, QTableWidget* referenceBookTable) {
+
+    {
+        textBookTable->setColumnCount(11);
+        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Level", "Major", "Views", "Borrows"};
+        textBookTable->setHorizontalHeaderLabels(headers);
+        textBookTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        textBookTable->setRowCount(0);
+
+        std::fstream inputFile("CSVs Files/Book/AddTextBook.csv", std::ios::in);
+        if (inputFile.is_open()) {
+            std::string line;
+            std::getline(inputFile, line);
+            std::getline(inputFile, line);
+
+            while (getline(inputFile, line)) {
+                if (line.find("---") != std::string::npos) continue;
+
+                std::stringstream ss(line);
+                std::string id, title, writer, category, pDate, pages, situation, level, major, view, borrow;
+                getline(ss, id, ',');
+                getline(ss, title, ',');
+                getline(ss, writer, ',');
+                getline(ss, category, ',');
+                getline(ss, pDate, ',');
+                getline(ss, pages, ',');
+                getline(ss, situation, ',');
+                getline(ss, level, ',');
+                getline(ss, major, ',');
+                getline(ss, view, ',');
+                getline(ss, borrow, ',');
+
+                int row = textBookTable->rowCount();
+                textBookTable->insertRow(row);
+                textBookTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                textBookTable->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                textBookTable->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                textBookTable->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                textBookTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(pDate))));
+                textBookTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
+                textBookTable->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                textBookTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(level))));
+                textBookTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(major))));
+                textBookTable->setItem(row, 9, new QTableWidgetItem(QString::fromStdString(cleanString(view))));
+                textBookTable->setItem(row, 10, new QTableWidgetItem(QString::fromStdString(cleanString(borrow))));
+            }
+            inputFile.close();
+        }
+    }
+
+    {
+        magazineTable->setColumnCount(10);
+        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Issue", "Views", "Borrows"};
+        magazineTable->setHorizontalHeaderLabels(headers);
+        magazineTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        magazineTable->setRowCount(0);
+
+        std::fstream inputFile("CSVs Files/Book/AddMagazine.csv", std::ios::in);
+        if (inputFile.is_open()) {
+            std::string line;
+            std::getline(inputFile, line);
+            std::getline(inputFile, line);
+
+            while (getline(inputFile, line)) {
+                if (line.find("---") != std::string::npos) continue;
+
+                std::stringstream ss(line);
+                std::string id, title, writer, category, pDate, pages, situation, issue, view, borrow;
+                getline(ss, id, ',');
+                getline(ss, title, ',');
+                getline(ss, writer, ',');
+                getline(ss, category, ',');
+                getline(ss, pDate, ',');
+                getline(ss, pages, ',');
+                getline(ss, situation, ',');
+                getline(ss, issue, ',');
+                getline(ss, view, ',');
+                getline(ss, borrow, ',');
+
+                int row = magazineTable->rowCount();
+                magazineTable->insertRow(row);
+                magazineTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                magazineTable->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                magazineTable->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                magazineTable->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                magazineTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(pDate))));
+                magazineTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
+                magazineTable->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                magazineTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(issue))));
+                magazineTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(view))));
+                magazineTable->setItem(row, 9, new QTableWidgetItem(QString::fromStdString(cleanString(borrow))));
+            }
+            inputFile.close();
+        }
+    }
+
+    {
+        referenceBookTable->setColumnCount(9);
+        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Views", "Borrows"};
+        referenceBookTable->setHorizontalHeaderLabels(headers);
+        referenceBookTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+        referenceBookTable->setRowCount(0);
+
+        std::fstream inputFile("CSVs Files/Book/AddReferenceBook.csv", std::ios::in);
+        if (inputFile.is_open()) {
+            std::string line;
+            std::getline(inputFile, line);
+            std::getline(inputFile, line);
+
+            while (getline(inputFile, line)) {
+                if (line.find("---") != std::string::npos) continue;
+
+                std::stringstream ss(line);
+                std::string id, title, writer, category, pDate, pages, situation, view, borrow;
+                getline(ss, id, ',');
+                getline(ss, title, ',');
+                getline(ss, writer, ',');
+                getline(ss, category, ',');
+                getline(ss, pDate, ',');
+                getline(ss, pages, ',');
+                getline(ss, situation, ',');
+                getline(ss, view, ',');
+                getline(ss, borrow, ',');
+
+                int row = referenceBookTable->rowCount();
+                referenceBookTable->insertRow(row);
+                referenceBookTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                referenceBookTable->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                referenceBookTable->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                referenceBookTable->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                referenceBookTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(pDate))));
+                referenceBookTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
+                referenceBookTable->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                referenceBookTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(view))));
+                referenceBookTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(borrow))));
+            }
+            inputFile.close();
+        }
+    }
+}
+
 void Book::setCategory(const string& input) { this->category = input; }
 
 void Book::setTitle(const string& input) { this->title = input;}

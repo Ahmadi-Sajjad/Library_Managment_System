@@ -254,6 +254,8 @@ private slots:
 
     void on_Edit_user_clicked();
 
+    void on_tabWidget_2_currentChanged(int index);
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;

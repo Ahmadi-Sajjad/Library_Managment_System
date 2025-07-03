@@ -1,5 +1,4 @@
 #include "include/Book_Management_Class.hpp"
-#include "ui_mainwindow.h"
 #include "Mainwindow_Class.hpp"
 #include <iostream>
 #include <string>
@@ -8,6 +7,7 @@
 #include <algorithm>
 #include <vector>
 #include <QLineEdit>
+#include <QHeaderView>
 using namespace std;
 
 string cleanString(const string &s);
@@ -116,40 +116,33 @@ bool Magazine::addBook(const string& p_title, const string& p_writer, const stri
     setSituation(p_situation);
     setIssue(i_issue);
 
-    fstream outputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
-    bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-    outputFile.close();
+    fstream inputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
+    bool empty = (inputFile.peek() == ifstream::traits_type::eof());
+    inputFile.close();
 
     fstream outputFileAdd("CSVs Files/Book/AddMagazine.csv", ios::app);
     if (outputFileAdd.is_open()) {
         if (empty) {
-            outputFileAdd << left
-                          << setw(10) << "Book ID"
-                          << setw(11) << "Title"
-                          << setw(11) << "Writer"
-                          << setw(15) << "Category"
-                          << setw(20) << "PublicationDate"
-                          << setw(10) << "Pages"
-                          << setw(15) << "Available"
-                          << setw(12) << "Issue"
-                          << setw(10) << "View"
-                          << setw(10) << "Borrow" << '\n';
-            outputFileAdd << string(120, '-') << '\n';
+            outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,Issue,View,Borrow\n";
+            outputFileAdd << string(96, '-') << '\n';
         }
-        outputFileAdd << left << setw(10) << (bookID + ",")
-                      << setw(11) << (title + ",")
-                      << setw(11) << (writer + ",")
-                      << setw(15) << (category + ",")
-                      << setw(20) << (publicationDate + ",")
-                      << setw(10) << (pages + ",")
-                      << setw(15) << ((situation ? "YES" : "NO") + string(","))
-                      << setw(12) << (issue + ",")
-                      << setw(10) << (to_string(view) + ",")
-                      << setw(10) << (to_string(borrow) + ",")
-                      << '\n';
+
+        outputFileAdd << bookID << ","
+                      << title << ","
+                      << writer << ","
+                      << category << ","
+                      << (publicationDate + ",")
+                      << pages << ","
+                      << (situation ? "YES" : "NO") << ","
+                      << issue << ","
+                      << to_string(view) << ","
+                      << to_string(borrow) << "\n";
+
         outputFileAdd.close();
         return true;
-    } else { return false; }
+    } else {
+        return false;
+    }
 }
 
 void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
@@ -248,10 +241,8 @@ bool Magazine::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineE
 }
 
 bool Magazine::editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_issue, const string& p_view, const string& p_borrow) {
-    bool pass;
-
-    Book::deleteBook(BookID, "2") ? pass = true : pass = false;
-    if(!pass) { return pass; }
+    bool deletion_succeeded = Book::deleteBook(BookID, "2");
+    if (!deletion_succeeded) { return false; }
     setBookIDManual(BookID);
     setTitle(p_title);
     setWriter(p_writer);
@@ -263,41 +254,33 @@ bool Magazine::editBook(string& BookID, const string& p_title, const string& p_w
     setView(p_view);
     setBorrow(p_borrow);
 
-    fstream outputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
-    bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-    outputFile.close();
+    fstream inputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
+    bool empty = (inputFile.peek() == ifstream::traits_type::eof());
+    inputFile.close();
 
     fstream outputFileAdd("CSVs Files/Book/AddMagazine.csv", ios::app);
     if (outputFileAdd.is_open()) {
         if (empty) {
-            outputFileAdd << left
-                          << setw(10) << "Book ID"
-                          << setw(11) << "Title"
-                          << setw(11) << "Writer"
-                          << setw(15) << "Category"
-                          << setw(20) << "PublicationDate"
-                          << setw(10) << "Pages"
-                          << setw(15) << "Available"
-                          << setw(12) << "Issue"
-                          << setw(10) << "View"
-                          << setw(10) << "Borrow" << '\n';
-            outputFileAdd << string(120, '-') << '\n';
+            outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,Issue,View,Borrow\n";
+            outputFileAdd << string(96, '-') << '\n';
         }
-        outputFileAdd << left << setw(10) << (bookID + ",")
-                      << setw(11) << (title + ",")
-                      << setw(11) << (writer + ",")
-                      << setw(15) << (category + ",")
-                      << setw(20) << (publicationDate + ",")
-                      << setw(10) << (pages + ",")
-                      << setw(15) << ((situation ? "YES" : "NO") + string(","))
-                      << setw(12) << (issue + ",")
-                      << setw(10) << (to_string(view) + ",")
-                      << setw(10) << (to_string(borrow) + ",")
-                      << '\n';
+
+        outputFileAdd << bookID << ","
+                      << title << ","
+                      << writer << ","
+                      << category << ","
+                      << (publicationDate + ",")
+                      << pages << ","
+                      << (situation ? "YES" : "NO") << ","
+                      << issue << ","
+                      << to_string(view) << ","
+                      << to_string(borrow) << "\n";
+
         outputFileAdd.close();
-        pass = true;
-    } else { pass = false; }
-    return pass;
+        return true;
+    } else {
+        return false;
+    }
 }
 
 

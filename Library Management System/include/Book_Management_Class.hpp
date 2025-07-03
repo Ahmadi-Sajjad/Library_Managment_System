@@ -22,17 +22,6 @@ public:
     }
 };
 
-// int autoBookID() {
-//     string numbers = "0123456789";
-//     string bookID;
-//     srand(time(nullptr));
-//     for (int i = 1; i <= 6; i++) {
-//         int index = rand() % numbers.size();
-//         bookID += numbers[index];
-//     }
-//     return stoi(bookID);
-// }
-
 class Book {
     protected:
         string title;
@@ -84,9 +73,9 @@ class Book {
 
         bool deleteBook(string& BookID, const string& input);
 
-        // virtual void sortBook() = 0;
+        void listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable, QTableWidget* referenceBookTable);
 
-        // virtual void editBook() = 0;
+        // virtual void sortBook() = 0;
 };
 
 class TextBook : public Book {
