@@ -26,6 +26,8 @@ class RegularUser {
             return user_ID;
         }
 
+        void setUserIDManual(const string& input) { this->id = input; }
+
         void setUserID(const string& input) { this->id = autoUserID(input); }
 
         string getUserID() { return id; }
@@ -60,18 +62,11 @@ class RegularUser {
 
         virtual bool dosePasswordMatch(const string &usernameInput, const string &passwordInput);
 
-        void searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget);
 
-        void listAllUsers(QTableWidget *tableWidget);
-
-        int deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name, QLabel *P_LastName, QLabel *P_UserName, QLabel *P_Password, QLabel *P_Balance, QLabel *P_Fine);
-
-        bool deleteUser(string& userID, const string& input);
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {
     public:
-        void userManagement();
 
         void fineManagement();
 
@@ -81,4 +76,15 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
 
         void logView();
 
+        void searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget);
+
+        void listAllUsers(QTableWidget *tableWidget);
+
+        int deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name, QLabel *P_LastName, QLabel *P_UserName, QLabel *P_Password, QLabel *P_Balance, QLabel *P_Fine);
+
+        bool deleteUser(string& userID, const string& input);
+
+        bool search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_Name, QLineEdit *P_LastName, QLineEdit *P_UserName, QLineEdit *P_Password, QLineEdit *P_Balance, QLineEdit *P_Fine, QLabel *P_UserType);
+
+        bool editUser(string& p_uid, const string& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine);
 };

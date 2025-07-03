@@ -234,6 +234,26 @@ private slots:
 
     void on_alluser_list_back_clicked();
 
+    void on_UID_Back_edit_clicked();
+
+    void on_UID_MainMenu_edit_clicked();
+
+    void on_search_Name_edit_clicked();
+
+    void on_UID_cancelEdit_clicked();
+
+    void on_UID_OK_4_clicked();
+
+    void on_UID_OK_3_clicked();
+
+    void on_search_name_2_clicked();
+
+    void on_search_edit_user_clicked();
+
+    void on_UID_confirm_edit_clicked();
+
+    void on_Edit_user_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;

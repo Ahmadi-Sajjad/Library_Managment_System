@@ -11,4 +11,5 @@ class Validation {
         static bool isValidLevel(const string& l_level);
         static bool isValidIssue(const string& issue);
         static bool isValidPages(const string& page);
+        static bool isValidDouble(const string& str_to_check);
 };

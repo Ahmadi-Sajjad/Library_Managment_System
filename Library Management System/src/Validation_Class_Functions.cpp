@@ -8,7 +8,7 @@ bool Validation::isValidString(const string& str) {
 }
 
 bool Validation::isValidUserName(const string& username) {
-    regex pattern("^.{8,16}$");
+    regex pattern("^.{5,16}$");
     return regex_match(username, pattern);
 }
 
@@ -65,4 +65,9 @@ bool Validation::isValidIssue(const string& issue) {
 bool Validation::isValidPages(const string& page) {
     regex pattern(R"(^\d+$)");
     return regex_match(page, pattern);
+}
+
+bool Validation::isValidDouble(const string& str_to_check) {
+    regex pattern(R"(^\+?(\d+(\.\d*)?|\.\d+)$)");
+    return regex_match(str_to_check, pattern);
 }

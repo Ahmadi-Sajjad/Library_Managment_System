@@ -60,6 +60,16 @@ MainWindow::MainWindow(QWidget *parent)
     ui->frame_49->hide();
     ui->frame_51->hide();
 
+    ui->frame_53->hide();
+    ui->frame_55->hide();
+    ui->frame_56->hide();
+    ui->frame_57->hide();
+
+    ui->error_name->hide();
+    ui->error_lastName->hide();
+    ui->error_userName->hide();
+    ui->error_password->hide();
+
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/General");
@@ -107,8 +117,8 @@ void MainWindow::loadIDs() {
             try {
                 int last_BID = std::stoi(last_BID_str);
                 int last_UID = std::stoi(last_UID_str);
-                Book::setFirstBookID(last_BID + 1);
-                RegularUser::setFirstUserID(last_UID + 1);
+                Book::setFirstBookID(last_BID);
+                RegularUser::setFirstUserID(last_UID);
             } catch (const std::invalid_argument& ia) {
 
                 Book::setFirstBookID(1000);
@@ -214,17 +224,12 @@ void MainWindow::on_login_librarian_login_clicked() {
     if (!isUsernameValid) {
         ui->error_login_librarian->setText("Username does not exist.");
         ui->error_login_librarian->show();
-        ui->username_librarian->clear();
-        ui->password_librarian->clear();
     } else {
         ui->error_login_librarian->hide();
 
         if (isPasswordValid) {
             ui->wrong_pass_librarian->hide();
             ui->attempts_librarian->hide();
-
-            ui->username_librarian->clear();
-            ui->password_librarian->clear();
 
             m_librarianLoginAttempts = 3;
 
@@ -343,52 +348,45 @@ void MainWindow::on_signUp_regular_clicked() {
     if(!isNameValid) {
         ui->error_name_regular->setText("It must be (a-z)/(A-Z).");
         ui->error_name_regular->show();
-        ui->Sname_regular->clear();
 
-    } else {
-        ui->error_name_regular->hide();
-        if(!islastNameValid) {
-            ui->error_lastname_regular->setText("It must be (a-z)/(A-Z).");
-            ui->error_lastname_regular->show();
-            ui->Slastname_regular->clear();
+    } else { ui->error_name_regular->hide(); }
 
+    if(!islastNameValid) {
+        ui->error_lastname_regular->setText("It must be (a-z)/(A-Z).");
+        ui->error_lastname_regular->show();
+
+    } else { ui->error_lastname_regular->hide(); }
+
+    if(!isUsernameValid) {
+        ui->error_Susername_regular->setText("It must be 5 to 16 digits.");
+        ui->error_Susername_regular->show();
+
+    } else if(user.doseUserNameExist(userName, 2)) {
+        ui->error_Susername_regular->setText("UserName already Taken.");
+        ui->error_Susername_regular->show();
+
+    } else { ui->error_Susername_regular->hide(); }
+
+    if(!isPasswordValid) {
+        ui->Swrong_pass_regular->setText("It must be at least 5 digit.");
+        ui->Swrong_pass_regular->show();
+
+    } else { ui->Swrong_pass_regular->hide(); }
+
+    if(isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 1)) {
+        ui->frame_signUp_regular->hide();
+        ui->signUp_success_regular->show();
+        success = user.addUser(name, lastName, userName, password);
+
+        if(success) {
+            ui->label_8->show();
+            ui->label_138->hide();
         } else {
-            ui->error_lastname_regular->hide();
-            if(!isUsernameValid) {
-                ui->error_Susername_regular->setText("It must be 8 to 16 digits.");
-                ui->error_Susername_regular->show();
-                ui->Susername_regular->clear();
-            } else {
-                if(user.doseUserNameExist(userName, 2)) {
-                    ui->error_Susername_regular->setText("UserName already Taken.");
-                    ui->error_Susername_regular->show();
-
-                } else {
-                    ui->error_Susername_regular->hide();
-                    if(!isPasswordValid) {
-                        ui->Swrong_pass_regular->setText("It must be at least 5 digit.");
-                        ui->Swrong_pass_regular->show();
-                        ui->Spassword_regular->clear();
-
-                    } else {
-                        ui->Swrong_pass_regular->hide();
-                        ui->frame_signUp_regular->hide();
-                        ui->signUp_success_regular->show();
-                        success = user.addUser(name, lastName, userName, password);
-
-                        if(success) {
-                            ui->label_8->show();
-                            ui->label_138->hide();
-                        } else {
-                            ui->label_8->hide();
-                            ui->label_138->setText("Error Signing Up, Please Try again.");
-                            ui->label_138->show();
-                        }
-                        ui->signUp_success_regular->show();
-                    }
-                }
-            }
+            ui->label_8->hide();
+            ui->label_138->setText("Error Signing Up, Please Try again.");
+            ui->label_138->show();
         }
+        ui->signUp_success_regular->show();
     }
 }
 
@@ -431,55 +429,53 @@ void MainWindow::on_signUp_librarian_clicked() {
     bool isUsernameValid = Validation::isValidUserName(userName);
     bool isPasswordValid = Validation::isValidPassword(password);
 
-    if(!isNameValid) {
+    if (!isNameValid) {
         ui->error_name_librarian->setText("It must be (a-z)/(A-Z).");
         ui->error_name_librarian->show();
         ui->Sname_librarian->clear();
-
     } else {
         ui->error_name_librarian->hide();
-        if(!islastNameValid) {
-            ui->error_lastname_librarian->setText("It must be (a-z)/(A-Z).");
-            ui->error_lastname_librarian->show();
-            ui->Slastname_librarian->clear();
+    }
 
+    if (!islastNameValid) {
+        ui->error_lastname_librarian->setText("It must be (a-z)/(A-Z).");
+        ui->error_lastname_librarian->show();
+        ui->Slastname_librarian->clear();
+    } else {
+        ui->error_lastname_librarian->hide();
+    }
+
+    if (!isUsernameValid) {
+        ui->error_Susername_librarian->setText("It must be 5 to 16 digits.");
+        ui->error_Susername_librarian->show();
+
+    } else if (user.doseUserNameExist(userName, 1)) {
+        ui->error_Susername_librarian->setText("UserName already Taken.");
+        ui->error_Susername_librarian->show();
+    } else {
+        ui->error_Susername_librarian->hide();
+    }
+
+    if (!isPasswordValid) {
+        ui->Swrong_pass_librarian->setText("It must be at least 5 digit.");
+        ui->Swrong_pass_librarian->show();
+    } else {
+        ui->Swrong_pass_librarian->hide();
+    }
+
+    if (isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 1)) {
+        ui->frame_signUp_librarian->hide();
+        success = user.addUser(name, lastName, userName, password);
+
+        if (success) {
+            ui->label_25->show();
+            ui->label_139->hide();
         } else {
-            ui->error_lastname_librarian->hide();
-            if(!isUsernameValid) {
-                ui->error_Susername_librarian->setText("It must be 8 to 16 digits.");
-                ui->error_Susername_librarian->show();
-                ui->Susername_librarian->clear();
-
-            } else {
-                if(user.doseUserNameExist(userName, 1)) {
-                    ui->error_Susername_librarian->setText("UserName already Taken.");
-                    ui->error_Susername_librarian->show();
-
-                } else {
-                    ui->error_Susername_librarian->hide();
-                    if(!isPasswordValid) {
-                        ui->Swrong_pass_librarian->setText("It must be at least 5 digit.");
-                        ui->Swrong_pass_librarian->show();
-                        ui->Spassword_librarian->clear();
-
-                    } else {
-                        ui->Swrong_pass_librarian->hide();
-                        ui->frame_signUp_librarian->hide();
-
-                        success = user.addUser(name, lastName, userName, password);
-                        if(success) {
-                            ui->label_25->show();
-                            ui->label_139->hide();
-                        } else {
-                            ui->label_25->hide();
-                            ui->label_139->setText("Error Signing Up, Please Try again.");
-                            ui->label_139->show();
-                        }
-                        ui->signUp_success_librarian->show();
-                    }
-                }
-            }
+            ui->label_25->hide();
+            ui->label_139->setText("Error Signing Up, Please Try again.");
+            ui->label_139->show();
         }
+        ui->signUp_success_librarian->show();
     }
 }
 
@@ -504,6 +500,7 @@ void MainWindow::on_R_logout_clicked()
         ui->stackedWidget->setCurrentIndex(1);
     }
     ui->username_regular->clear();
+    ui->password_regular->clear();
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
@@ -513,6 +510,8 @@ void MainWindow::on_L_logout_clicked()
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(2);
     }
+    ui->username_librarian->clear();
+    ui->password_librarian->clear();
 }
 
 void MainWindow::on_L_add_book_clicked() {
@@ -550,6 +549,12 @@ void MainWindow::on_search_user_clicked() {
 void MainWindow::on_remove_user_clicked() {
     if(ui->stackedWidget_2) {
         ui->stackedWidget_2->setCurrentIndex(2);
+    }
+}
+
+void MainWindow::on_Edit_user_clicked() {
+    if(ui->stackedWidget_2) {
+        ui->stackedWidget_2->setCurrentIndex(3);
     }
 }
 
@@ -595,7 +600,7 @@ void MainWindow::on_MainMenu_UID_1_clicked() {
 
 void MainWindow::on_search_userID_clicked() {
     ui->UID_table_1->setRowCount(0);
-    RegularUser user;
+    Librarian user;
     std::string I_ID = ui->userID_search->text().toStdString();
     int input_choice = 1;
     user.searchUser(input_choice, I_ID, ui->UID_table_1);
@@ -603,7 +608,7 @@ void MainWindow::on_search_userID_clicked() {
 
 void MainWindow::on_search_title_UID_clicked() {
     ui->UID_table_2->setRowCount(0);
-    RegularUser user;
+    Librarian user;
     std::string I_ID = ui->title_search_UID->text().toStdString();
     int input_choice = 2;
     user.searchUser(input_choice, I_ID, ui->UID_table_2);
@@ -623,7 +628,7 @@ void MainWindow::on_tabWidget_4_currentChanged(int index) {
         ui->userID_search->clear();
         ui->UID_table_2->setRowCount(0);
         ui->title_search_UID->clear();
-        RegularUser user;
+        Librarian user;
         user.listAllUsers(ui->allUsers_table);
     }
 }
@@ -641,7 +646,7 @@ void MainWindow::on_alluser_list_back_clicked() {
 // ==========================================================================
 // page 10 -> 3
 void MainWindow::on_search_delete_user_clicked() {
-    RegularUser user;
+    Librarian user;
     std::string id = ui->userID_search_delete->text().toStdString();
     int found = user.deleteUserSearch(id, ui->UID_D_ID, ui->UID_D_name, ui->UID_D_lastName, ui->UID_D_userName, ui->UID_D_pass, ui->UID_D_balance, ui->UID_D_fine);
 
@@ -744,7 +749,7 @@ void MainWindow::on_search_Name_Delete_clicked() {
 
 void MainWindow::on_search_name_clicked() {
     ui->UID_table_3->setRowCount(0);
-    RegularUser user;
+    Librarian user;
     std::string I_ID = ui->name_search->text().toStdString();
 
     int input_choice = 2;
@@ -752,7 +757,7 @@ void MainWindow::on_search_name_clicked() {
 }
 
 void MainWindow::on_UID_confirm_delete_clicked() {
-    RegularUser user;
+    Librarian user;
     bool flag;
     std::string id = ui->userID_search_delete->text().toStdString();
     std::string choice;
@@ -781,3 +786,212 @@ void MainWindow::on_UID_confirm_delete_clicked() {
     }
 }
 
+// ==========================================================================
+// page 10 -> 4
+void MainWindow::on_UID_Back_edit_clicked() {
+    ui->frame_53->hide();
+    ui->frame_55->hide();
+    ui->frame_56->hide();
+    ui->userID_search_edit->clear();
+    ui->userID_search_edit->setEnabled(true);
+    ui->search_edit_user->setEnabled(true);
+    if(ui->stackedWidget_2) {
+        ui->stackedWidget_2->setCurrentIndex(0);
+    }
+    count_4 = 1;
+    ui->frame_57->hide();
+    ui->error_name->hide();
+    ui->error_lastName->hide();
+    ui->error_userName->hide();
+    ui->error_password->hide();
+    ui->name_search_2->clear();
+    ui->error_balance->hide();
+    ui->error_fine->hide();
+}
+
+void MainWindow::on_UID_MainMenu_edit_clicked() {
+    ui->frame_53->hide();
+    ui->frame_55->hide();
+    ui->frame_56->hide();
+    ui->userID_search_edit->clear();
+    ui->userID_search_edit->setEnabled(true);
+    ui->search_edit_user->setEnabled(true);
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(8);
+    }
+    if(ui->stackedWidget_2) {
+        ui->stackedWidget_2->setCurrentIndex(0);
+    }
+    count_4 = 1;
+    ui->frame_57->hide();
+    ui->error_name->hide();
+    ui->error_lastName->hide();
+    ui->error_userName->hide();
+    ui->error_password->hide();
+    ui->name_search_2->clear();
+    ui->error_balance->hide();
+    ui->error_fine->hide();
+}
+
+void MainWindow::on_search_Name_edit_clicked() {
+    bool checked = count_4 % 2 == 0 ? false : true;
+    if(checked) {
+        ui->frame_57->show();
+    } else {
+        ui->frame_57->hide();
+        ui->UID_table_4->setRowCount(0);
+    }
+    count_4++;
+}
+
+void MainWindow::on_UID_cancelEdit_clicked() {
+    ui->frame_55->hide();
+    ui->edit->clear();
+    ui->edit_2->clear();
+    ui->edit_3->clear();
+    ui->edit_4->clear();
+    ui->edit_5->clear();
+    ui->edit_6->clear();
+    ui->edit_7->clear();
+    ui->edit_8->clear();
+    ui->userID_search_edit->setEnabled(true);
+    ui->search_edit_user->setEnabled(true);
+    ui->error_name->hide();
+    ui->error_lastName->hide();
+    ui->error_userName->hide();
+    ui->error_password->hide();
+}
+
+void MainWindow::on_UID_OK_4_clicked() {
+    ui->frame_56->hide();
+    ui->UID_notFound_edit->hide();
+    ui->UID_failed_edit->hide();
+    ui->userID_search_edit->setEnabled(true);
+    ui->search_edit_user->setEnabled(true);
+}
+
+void MainWindow::on_UID_OK_3_clicked() {
+    ui->frame_53->hide();
+    ui->UID_notFound_edit->hide();
+    ui->UID_failed_edit->hide();
+    ui->userID_search_edit->setEnabled(true);
+    ui->search_edit_user->setEnabled(true);
+}
+
+void MainWindow::on_search_name_2_clicked() {
+    ui->UID_table_4->setRowCount(0);
+    Librarian user;
+    std::string I_ID = ui->name_search_2->text().toStdString();
+
+    int input_choice = 2;
+    user.searchUser(input_choice, I_ID, ui->UID_table_4);
+}
+
+void MainWindow::on_search_edit_user_clicked() {
+    Librarian user;
+    std::string id = ui->userID_search_edit->text().toStdString();
+    bool found = user.search_edit_user(id, ui->edit, ui->edit_6, ui->edit_2, ui->edit_3, ui->edit_7, ui->edit_4, ui->edit_8, ui->edit_5);
+
+    ui->frame_57->hide();
+    count_4 = 1;
+    ui->UID_table_4->setRowCount(0);
+
+    if (found) {
+        ui->frame_55->show();
+        ui->frame_53->hide();
+        ui->frame_56->hide();
+    } else {
+        ui->UID_notFound_edit->setText("User Not Found!");
+        ui->UID_notFound_edit->show();
+        ui->UID_failed_edit->hide();
+        ui->frame_55->hide();
+        ui->frame_53->show();
+    }
+    ui->userID_search_edit->setEnabled(true);
+    ui->search_edit_user->setEnabled(true);
+}
+
+void MainWindow::on_UID_confirm_edit_clicked() {
+    Librarian user;
+    bool flag;
+    std::string id = ui->userID_search_edit->text().toStdString();
+    std::string choice;
+    std::string str = id.substr(0,2);
+
+    std::string name = ui->edit_6->text().toStdString();
+    std::string lastName = ui->edit_2->text().toStdString();
+    std::string userName = ui->edit_3->text().toStdString();
+    std::string pass = ui->edit_7->text().toStdString();
+    std::string balance = ui->edit_4->text().toStdString();
+    std::string fine = ui->edit_8->text().toStdString();
+
+    if(str == "LI") {
+        choice = "2";
+    } else if(str == "UI") {
+        choice = "1";
+    }
+
+    bool isValidName = Validation::isValidString(name);
+    bool isValidLastName = Validation::isValidString(lastName);
+    bool isValiduserName = Validation::isValidUserName(userName);
+    bool isValidPassword = Validation::isValidPassword(pass);
+    bool isValidBalance;
+    bool isValidFine;
+
+    if(choice == "1") {
+        isValidBalance = Validation::isValidDouble(balance);
+        isValidFine = Validation::isValidDouble(fine);
+    } else {
+        isValidBalance = true;
+        isValidFine = true;
+    }
+
+    if(!isValidName) {
+        ui->error_name->show();
+        ui->error_name->setText("It must be (a-z)/(A-Z).");
+    } else { ui->error_name->hide(); }
+
+    if(!isValidLastName) {
+        ui->error_lastName->show();
+        ui->error_lastName->setText("It must be (a-z)/(A-Z).");
+    } else { ui->error_lastName->hide(); }
+
+    if(!isValiduserName) {
+        ui->error_userName->show();
+        ui->error_userName->setText("It must be 5 to 16 digits.");
+    } else { ui->error_userName->hide(); }
+
+    if(!isValidPassword) {
+        ui->error_password->show();
+        ui->error_password->setText("It must be at least 5 digit.");
+    } else { ui->error_password->hide(); }
+
+    if(!isValidBalance) {
+        ui->error_balance->show();
+        ui->error_balance->setText("It must be positive.");
+    } else { ui->error_balance->hide(); }
+
+    if(!isValidFine) {
+        ui->error_fine->show();
+        ui->error_fine->setText("It must be positive.");
+    } else { ui->error_fine->hide(); }
+
+    if (!choice.empty() && isValidName && isValidLastName && isValiduserName && isValidPassword && isValidBalance && isValidFine) {
+        flag = user.editUser(id, choice, name, lastName, userName, pass, balance, fine);
+
+        if(flag) {
+            ui->frame_55->hide();
+            ui->frame_53->hide();
+            ui->frame_56->show();
+            ui->name_search_2->clear();
+        } else {
+            ui->UID_notFound_edit->hide();
+            ui->frame_56->hide();
+            ui->UID_failed_edit->setText("Couldn't Edit User's Info, Try Again.");
+            ui->UID_failed_edit->show();
+            ui->frame_53->show();
+        }
+    }
+}
+
+/* -------------------------------------------------------------------------------------------------------*/
