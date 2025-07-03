@@ -28,6 +28,7 @@ set(PROJECT_SOURCES
     src/BookCppFiles/ReferenceBookManagement.cpp
     src/UserManagment.cpp
     src/MainWindowCppFiles/P9_BookManagment.cpp
+    src/MainWindowCppFiles/P10_UserManagment.cpp
     include/Mainwindow_Class.hpp
     include/Validation_Class.hpp
     include/Book_Management_Class.hpp

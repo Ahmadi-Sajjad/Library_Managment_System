@@ -1,5 +1,11 @@
-<!DOCTYPE RCC><RCC version="1.0">
-<qresource prefix="/styles">
-    <file alias="theme.qss">Styles/theme.qss</file>
-</qresource>
+<RCC>
+    <qresource prefix="/styles">
+        <file alias="theme.qss">Styles/theme.qss</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file alias="main_icon.png">Styles/icons/main_icon.png</file>
+    </qresource>
+    <qresource prefix="/icons">
+        <file alias="mode_toggl.png">Styles/icons/mode_toggl.png</file>
+    </qresource>
 </RCC>
