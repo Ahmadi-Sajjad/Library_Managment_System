@@ -1,5 +1,6 @@
 #include "include/Validation_Class.hpp"
 #include <regex>
+#include <sstream>
 using namespace std;
 
 bool Validation::isValidString(const string& str) {

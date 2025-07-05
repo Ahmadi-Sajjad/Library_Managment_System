@@ -1,6 +1,9 @@
 <RCC>
     <qresource prefix="/styles">
-        <file alias="theme.qss">Styles/theme.qss</file>
+        <file alias="light_theme.qss">Styles/light_theme.qss</file>
+    </qresource>
+    <qresource prefix="/styles">
+        <file alias="dark_theme.qss">Styles/dark_theme.qss</file>
     </qresource>
     <qresource prefix="/icons">
         <file alias="main_icon.png">Styles/icons/main_icon.png</file>

@@ -21,6 +21,7 @@ public:
     static int count_2;
     static int count_3;
     static int count_4;
+    static bool isLightTheme;
 
 private slots:
 
@@ -283,6 +284,10 @@ private slots:
     void on_BreserveBook_clicked();
 
     void on_MainMenu_6_clicked();
+
+    void on_themeToggle_clicked();
+
+    void loadStyleSheet(const QString &sheetName);
 
 private:
     Ui::MainWindow *ui;

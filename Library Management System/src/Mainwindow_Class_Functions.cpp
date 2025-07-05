@@ -6,6 +6,8 @@
 #include <filesystem>
 #include <QIcon>
 #include <QTableView>
+#include <QFile>
+#include <QTextStream>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -15,6 +17,7 @@ int MainWindow::count_1 = 1;
 int MainWindow::count_2 = 1;
 int MainWindow::count_3 = 1;
 int MainWindow::count_4 = 1;
+bool MainWindow::isLightTheme = true;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -165,6 +168,28 @@ void MainWindow::on_librariansButton_clicked()
     m_librarianLoginAttempts = 3;
     ui->login_librarian_login->setEnabled(true);
     ui->attempts_librarian->hide();
+}
+
+void MainWindow::on_themeToggle_clicked() {
+    if (isLightTheme) {
+        loadStyleSheet(":/styles/dark_theme.qss");
+        // You could also change the button's icon here
+        // ui->toggleThemeButton->setIcon(QIcon(":/icons/moon.png"));
+    } else {
+        loadStyleSheet(":/styles/light_theme.qss");
+        // ui->toggleThemeButton->setIcon(QIcon(":/icons/sun.png"));
+    }
+    isLightTheme = !isLightTheme;
+}
+
+void MainWindow::loadStyleSheet(const QString &sheetName) {
+    QFile file(sheetName);
+    if (file.open(QFile::ReadOnly | QFile::Text)) {
+        QTextStream stream(&file);
+        QString styleSheet = stream.readAll();
+        qApp->setStyleSheet(styleSheet);
+        file.close();
+    }
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
