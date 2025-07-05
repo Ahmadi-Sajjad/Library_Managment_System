@@ -109,19 +109,66 @@ bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choi
     return check;
 }
 
+string RegularUser::getUserID(const string& user_Name) {
+    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
+    if (inputFile_RU.is_open()) {
+        string line;
+        getline(inputFile_RU, line);
+
+        while (getline(inputFile_RU, line)) {
+            stringstream ss(line);
+            string current_id, first_name, last_name, current_user_name, pass_word;
+
+            getline(ss, current_id, ',');
+            getline(ss, first_name, ',');
+            getline(ss, last_name, ',');
+            getline(ss, current_user_name, ',');
+
+            if (cleanString(current_user_name) == cleanString(user_Name)) {
+                inputFile_RU.close();
+                return cleanString(current_id);
+            }
+        }
+        inputFile_RU.close();
+    }
+
+    fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
+    if (inputFile_L.is_open()) {
+        string line;
+        getline(inputFile_L, line);
+
+        while (getline(inputFile_L, line)) {
+            stringstream ss(line);
+            string current_id, first_name, last_name, current_user_name, pass_word;
+
+            getline(ss, current_id, ',');
+            getline(ss, first_name, ',');
+            getline(ss, last_name, ',');
+            getline(ss, current_user_name, ',');
+
+            if (cleanString(current_user_name) == cleanString(user_Name)) {
+                inputFile_L.close();
+                return cleanString(current_id);
+            }
+        }
+        inputFile_L.close();
+    }
+
+    return "";
+}
+
 //========================================================
 // borrow and reservation section
 bool RegularUser::reserveBook(const string& BID, const string& UID) {
     string infoLine = UID + "," + get_timestamp();
     string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
-    cout << infoLine << endl;
-    cout << BID << endl;
+
     fstream inputFile(bookFilePath, ios::in);
-    if (!inputFile.is_open()) { return false; cout << "1"<< endl; }
+    if (!inputFile.is_open()) { return false;}
     inputFile.close();
 
     fstream outputFile(bookFilePath, ios::app);
-    if (!outputFile.is_open()) { return false;  cout << "2"<< endl; }
+    if (!outputFile.is_open()) { return false;}
     outputFile << infoLine << "\n";
     outputFile.close();
 
@@ -228,14 +275,58 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
     }
 
     BookStatus availability = Book::change_return_Availiblity(1, BID);
-    cout << availability << endl;
 
-    if (!this->reserve_queue.empty()) {
-        if (this->reserve_queue.front() != UID) {
-            return RESERVED_NOT_YOUR_TURN;
-        }
-    } else if (availability != AVAILABLE) {
+    if (availability != AVAILABLE) {
         return UNAVAILABLE;
+    }
+
+    if(!this->reserve_queue.empty()) {
+        if(availability == AVAILABLE && this->reserve_queue.front() == UID) {
+            string userFilePath;
+            if (UID.rfind("UI", 0) == 0) {
+                userFilePath = "CSVs Files/Regular Users/" + UID + ".csv";
+            } else if (UID.rfind("LI", 0) == 0) {
+                userFilePath = "CSVs Files/Librarians/" + UID + ".csv";
+            }
+
+            fstream userFile(userFilePath, ios::app);
+            if (!userFile.is_open()) { return FILE_ERROR; }
+
+            string bookInfo = Book::getBookInfo(BID);
+            if (bookInfo.empty()) {
+                userFile.close();
+                return FILE_ERROR;
+            }
+
+            userFile << get_timestamp() << "," << bookInfo << "\n";
+            userFile.close();
+
+            Book::change_return_Availiblity(2, BID, false);
+
+            if (!this->reserve_queue.empty()) {
+                this->updateReservationFileAfterBorrow(BID);
+            }
+
+            return SUCCESS;
+        } else {
+            if (availability == AVAILABLE && this->reserve_queue.front() != UID) {
+                queue<string> temp_queue = this->reserve_queue;
+                bool user_in_queue = false;
+                while (!temp_queue.empty()) {
+                    if (temp_queue.front() == UID) {
+                        user_in_queue = true;
+                        break;
+                    }
+                    temp_queue.pop();
+                }
+
+                if (user_in_queue) {
+                    return RESERVED_NOT_YOUR_TURN;
+                } else {
+                    return UNAVAILABLE;
+                }
+            }
+        }
     }
 
     string userFilePath;

@@ -42,7 +42,7 @@ class RegularUser {
 
         void setUserID(const string& input) { this->id = autoUserID(input); }
 
-        string getUserID() { return id; }
+        string getUserID(const string& user_Name);
 
         void setBalance(const double &input);
 

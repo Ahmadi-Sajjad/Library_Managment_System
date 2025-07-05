@@ -250,7 +250,7 @@ void MainWindow::on_login_librarian_login_clicked() {
                 ui->stackedWidget->setCurrentIndex(8);
             }
             ui->librarian_userName->setText(QString::fromStdString(userName));
-            ui->userID_librarian->setText(QString::fromStdString(user.getUserID()));
+            ui->userID_librarian->setText(QString::fromStdString(user.getUserID(userName)));
 
         } else {
             m_librarianLoginAttempts--;
@@ -310,7 +310,8 @@ void MainWindow::on_login_regular_login_clicked() {
                 ui->stackedWidget->setCurrentIndex(7);
             }
             ui->regular_userName->setText(QString::fromStdString(userName));
-            ui->userID_regular->setText(QString::fromStdString(user.getUserID()));
+            ui->userID_regular->clear();
+            ui->userID_regular->setText(QString::fromStdString(user.getUserID(userName)));
 
         } else {
             m_regularLoginAttempts--;
@@ -781,7 +782,6 @@ void MainWindow::on_BreserveBook_clicked() {
     string uid = ui->userID_regular->text().toStdString();
     bid = cleanString(bid);
     if(uid.empty()) { return;}
-    cout << bid << endl;
 
     RegularUser user;
     bool result = user.reserveBook(bid,uid);
