@@ -276,10 +276,6 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
 
     BookStatus availability = Book::change_return_Availiblity(1, BID);
 
-    if (availability != AVAILABLE) {
-        return UNAVAILABLE;
-    }
-
     if(!this->reserve_queue.empty()) {
         if(availability == AVAILABLE && this->reserve_queue.front() == UID) {
             string userFilePath;
@@ -306,27 +302,37 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
             if (!this->reserve_queue.empty()) {
                 this->updateReservationFileAfterBorrow(BID);
             }
-
             return SUCCESS;
-        } else {
-            if (availability == AVAILABLE && this->reserve_queue.front() != UID) {
-                queue<string> temp_queue = this->reserve_queue;
-                bool user_in_queue = false;
-                while (!temp_queue.empty()) {
-                    if (temp_queue.front() == UID) {
-                        user_in_queue = true;
-                        break;
-                    }
-                    temp_queue.pop();
-                }
 
-                if (user_in_queue) {
-                    return RESERVED_NOT_YOUR_TURN;
-                } else {
-                    return UNAVAILABLE;
+        } else if(availability != AVAILABLE && this->reserve_queue.front() == UID) {
+            return RESERVED_NOT_YOUR_TURN;
+
+        } else if(this->reserve_queue.front() != UID){
+
+            queue<string> temp_queue = this->reserve_queue;
+            bool user_in_queue = false;
+            while (!temp_queue.empty()) {
+                if (temp_queue.front() == UID) {
+                    user_in_queue = true;
+                    break;
                 }
+                temp_queue.pop();
             }
+
+            if (user_in_queue) {
+                return RESERVED_NOT_YOUR_TURN;
+            } else {
+                return UNAVAILABLE;
+            }
+        } else if(false) {
+            // the user that priveisly borrowd the book
+            // it must return a new enum type
+            // condition should be: search the users own file and see if it exsits in it
         }
+    }
+
+    if (availability != AVAILABLE) {
+        return UNAVAILABLE;
     }
 
     string userFilePath;
