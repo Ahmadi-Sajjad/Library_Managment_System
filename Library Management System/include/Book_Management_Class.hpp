@@ -22,6 +22,15 @@ public:
     }
 };
 
+enum BookStatus {
+    SUCCESS,
+    UNAVAILABLE,
+    RESERVED_NOT_YOUR_TURN,
+    FILE_ERROR,
+    GENERAL_ERROR,
+    AVAILABLE
+};
+
 class Book {
     protected:
         string title;
@@ -75,7 +84,13 @@ class Book {
 
         void listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable, QTableWidget* referenceBookTable);
 
+        void searchByTitle(const std::string& searchInput, QTableWidget *tableWidget);
         // virtual void sortBook() = 0;
+        static BookStatus change_return_Availiblity(const int& choice, const string& bid, const bool& makeAvailable = true);
+
+        static string findFileForBID(const string& bid);
+
+        static string getBookInfo(const string& bid);
 };
 
 class TextBook : public Book {

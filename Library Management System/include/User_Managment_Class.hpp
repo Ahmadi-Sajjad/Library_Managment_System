@@ -2,6 +2,8 @@
 
 #include <iostream>
 #include <string>
+#include <queue>
+#include "Book_Management_Class.hpp"
 
 using namespace std;
 
@@ -15,16 +17,26 @@ class RegularUser {
         double balance;
         double fine;
         static int UID;
+        queue<string> reserve_queue;
     public:
 
-        static void setFirstUserID(const int& input) { UID = input; }
+        queue<string>& getReserveQueue() {
+            return reserve_queue;
+        }
 
-        static int getLastUserID() { return UID; }
+        void setReserveQueue(const queue<string>& newQueue) {
+            reserve_queue = newQueue;
+        }
 
         string autoUserID(const string& prifix) {
             string user_ID = prifix + to_string(UID++);
             return user_ID;
         }
+
+        static void setFirstUserID(const int& input) { UID = input; }
+
+        static int getLastUserID() { return UID; }
+
 
         void setUserIDManual(const string& input) { this->id = input; }
 
@@ -44,9 +56,13 @@ class RegularUser {
 
         void setPassword(const string &input);
 
-        void reserveBook(const string& userName, const string& type);
+        bool reserveBook(const string& BID, const string& UID);
 
-        void borrowBook();
+        bool loadReservations(const string& BID);
+
+        void updateReservationFileAfterBorrow(const string& BID);
+
+        BookStatus borrowBook(const string& UID, const string& BID);
 
         void returnBook();
 

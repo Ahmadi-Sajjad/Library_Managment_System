@@ -31,7 +31,6 @@ bool ReferenceBook::addBook(const string& p_title, const string& p_writer, const
             outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,View,Borrow\n";
             outputFileAdd << string(116, '-') << '\n';
         }
-
         outputFileAdd << bookID << ","
                       << title << ","
                       << writer << ","
@@ -41,12 +40,28 @@ bool ReferenceBook::addBook(const string& p_title, const string& p_writer, const
                       << (situation ? "YES" : "NO") << ","
                       << to_string(view) << ","
                       << to_string(borrow) << "\n";
-
         outputFileAdd.close();
-        return true;
     } else {
         return false;
     }
+
+    string IDFilePath = "CSVs Files/Book/BIDs/" + bookID + ".csv";
+    fstream outputFileIndividual(IDFilePath, ios::out);
+    if (outputFileIndividual.is_open()) {
+        outputFileIndividual << "ReferenceBook,"
+                             << bookID << ","
+                             << title << ","
+                             << writer << ","
+                             << category << ","
+                             << (publicationDate + ",")
+                             << pages << ","
+                             << "\n";
+        outputFileIndividual << string(116, '-') << '\n';
+        outputFileIndividual.close();
+    } else {
+        return false;
+    }
+    return true;
 }
 
 bool ReferenceBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow) {

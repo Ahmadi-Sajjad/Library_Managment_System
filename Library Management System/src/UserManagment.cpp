@@ -1,10 +1,45 @@
-#include <iostream>
-#include <string>
 #include "include/Book_Management_Class.hpp"
 #include "include/User_Managment_Class.hpp"
+#include <iostream>
+#include <string>
+#include <chrono>
+#include <ctime>
+#include <sstream>
+#include <iomanip>
 #include <QHeaderView>
 #include <QLineEdit>
+
 using namespace std;
+
+string get_timestamp() {
+
+    auto now = chrono::system_clock::now();
+    time_t now_time = chrono::system_clock::to_time_t(now);
+
+    tm buf;
+    localtime_s(&buf, &now_time);
+
+    stringstream ss;
+    ss << put_time(&buf, "%Y-%m-%d_%H-%M-%S");
+
+    return ss.str();
+}
+
+double timeDiff(const string& past_timestamp) {
+    tm tm = {};
+    stringstream ss(past_timestamp);
+    ss >> get_time(&tm, "%Y-%m-%d_%H-%M-%S");
+
+    auto past_time_point = chrono::system_clock::from_time_t(mktime(&tm));
+    auto now = chrono::system_clock::now();
+
+    chrono::duration<double> difference_in_seconds = now - past_time_point;
+
+    // Convert the difference from seconds to hours
+    double difference_in_hours = difference_in_seconds.count() / 3600.0;
+
+    return difference_in_hours;
+}
 
 string cleanString(const string &s);
 
@@ -72,6 +107,163 @@ bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choi
         }
     }
     return check;
+}
+
+//========================================================
+// borrow and reservation section
+bool RegularUser::reserveBook(const string& BID, const string& UID) {
+    string infoLine = UID + "," + get_timestamp();
+    string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
+    cout << infoLine << endl;
+    cout << BID << endl;
+    fstream inputFile(bookFilePath, ios::in);
+    if (!inputFile.is_open()) { return false; cout << "1"<< endl; }
+    inputFile.close();
+
+    fstream outputFile(bookFilePath, ios::app);
+    if (!outputFile.is_open()) { return false;  cout << "2"<< endl; }
+    outputFile << infoLine << "\n";
+    outputFile.close();
+
+    return true;
+}
+
+bool RegularUser::loadReservations(const string& BID) {
+    string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
+    string header1, header2;
+    vector<string> reservations;
+
+    fstream inputFile(bookFilePath, ios::in);
+    if (!inputFile.is_open()) { return false; }
+
+    getline(inputFile, header1);
+    getline(inputFile, header2);
+    string line;
+    while (getline(inputFile, line)) {
+        if (!line.empty()) {
+            reservations.push_back(line);
+        }
+    }
+    inputFile.close();
+
+    if (!reservations.empty()) {
+        stringstream ss(reservations.front());
+        string id, timestamp;
+        getline(ss, id, ',');
+        getline(ss, timestamp);
+
+        if (timeDiff(timestamp) > 24) {
+            reservations.erase(reservations.begin());
+
+            for (int i = 0; i < reservations.size(); ++i) {
+                stringstream line_ss(reservations[i]);
+                string current_id;
+                getline(line_ss, current_id, ',');
+                reservations[i] = current_id + "," + get_timestamp();
+            }
+            if (reservations.empty()) {
+                Book::change_return_Availiblity(2,BID, true);
+            }
+        }
+    }
+    while(!this->reserve_queue.empty()) { this->reserve_queue.pop();}
+
+    fstream outputFile(bookFilePath, ios::out);
+    if (!outputFile.is_open()) { return false; }
+
+    outputFile << header1 << "\n";
+    outputFile << header2 << "\n";
+    for (const auto& reservationLine : reservations) {
+        outputFile << reservationLine << "\n";
+        stringstream ss(reservationLine);
+        string id;
+        getline(ss, id, ',');
+        this->reserve_queue.push(id);
+    }
+    outputFile.close();
+
+    return true;
+}
+
+void RegularUser::updateReservationFileAfterBorrow(const string& BID) {
+    string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
+    string header1, header2;
+    vector<string> reservations;
+    fstream inputFile(bookFilePath, ios::in);
+    if (!inputFile.is_open()) { return; }
+    getline(inputFile, header1);
+    getline(inputFile, header2);
+    string line;
+    while (getline(inputFile, line)) {
+        if (!line.empty()) {
+            reservations.push_back(line);
+        }
+    }
+    inputFile.close();
+
+    if (!reservations.empty()) {
+        reservations.erase(reservations.begin());
+    }
+    for (size_t i = 0; i < reservations.size(); ++i) {
+        stringstream line_ss(reservations[i]);
+        string current_id;
+        getline(line_ss, current_id, ',');
+        reservations[i] = current_id + "," + get_timestamp();
+    }
+
+    fstream outputFile(bookFilePath, ios::out);
+    if (!outputFile.is_open()) { return; }
+
+    outputFile << header1 << "\n";
+    outputFile << header2 << "\n";
+    for (const auto& reservationLine : reservations) {
+        outputFile << reservationLine << "\n";
+    }
+    outputFile.close();
+}
+
+BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
+    if (!this->loadReservations(BID)) {
+        return FILE_ERROR;
+    }
+
+    BookStatus availability = Book::change_return_Availiblity(1, BID);
+    cout << availability << endl;
+
+    if (!this->reserve_queue.empty()) {
+        if (this->reserve_queue.front() != UID) {
+            return RESERVED_NOT_YOUR_TURN;
+        }
+    } else if (availability != AVAILABLE) {
+        return UNAVAILABLE;
+    }
+
+    string userFilePath;
+    if (UID.rfind("UI", 0) == 0) {
+        userFilePath = "CSVs Files/Regular Users/" + UID + ".csv";
+    } else if (UID.rfind("LI", 0) == 0) {
+        userFilePath = "CSVs Files/Librarians/" + UID + ".csv";
+    }
+
+    fstream userFile(userFilePath, ios::app);
+    if (!userFile.is_open()) { return FILE_ERROR; }
+
+    string bookInfo = Book::getBookInfo(BID);
+    if (bookInfo.empty()) {
+        userFile.close();
+        return FILE_ERROR;
+    }
+
+    userFile << get_timestamp() << "," << bookInfo << "\n";
+    userFile.close();
+
+    Book::change_return_Availiblity(2, BID, false);
+
+    if (!this->reserve_queue.empty()) {
+        this->updateReservationFileAfterBorrow(BID);
+    }
+
+    return SUCCESS;
 }
 
 /*======================================================================================*/
@@ -614,8 +806,7 @@ bool Librarian::search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_N
         }
         inputFile_RU.close();
     }
-
-    std::fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
+    fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
     if (inputFile_LU.is_open()) {
         std::string line;
         getline(inputFile_LU, line);

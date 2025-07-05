@@ -5,6 +5,7 @@
 #include "include/User_Managment_Class.hpp"
 #include <filesystem>
 #include <QIcon>
+#include <QTableView>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -44,6 +45,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->frame_19->hide();
     ui->frame_29->hide();
     ui->frame_20->hide();
+    ui->dump->hide();
+    ui->dump_1->hide();
 
     ui->frame_23->hide();
     ui->frame_24->hide();
@@ -71,12 +74,20 @@ MainWindow::MainWindow(QWidget *parent)
     ui->error_lastName->hide();
     ui->error_userName->hide();
     ui->error_password->hide();
+    ui->bookBorrowed->hide();
+    ui->bookUnavailable->hide();
+    ui->bookUnavailable_2->hide();
+    ui->error_fileSystem->hide();
+    ui->reserveSuccess->hide();
+
+    ui->Bnext->setDisabled(true);
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/General");
     fs::create_directories("CSVs Files/Librarians");
     fs::create_directories("CSVs Files/Regular Users");
+    fs::create_directories("CSVs Files/Book/BIDs");
 
     MainWindow::loadIDs();
 
@@ -375,7 +386,7 @@ void MainWindow::on_signUp_regular_clicked() {
 
     } else { ui->Swrong_pass_regular->hide(); }
 
-    if(isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 1)) {
+    if(isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 2)) {
         ui->frame_signUp_regular->hide();
         ui->signUp_success_regular->show();
         success = user.addUser(name, lastName, userName, password);
@@ -505,6 +516,19 @@ void MainWindow::on_R_logout_clicked()
     ui->password_regular->clear();
 }
 
+void MainWindow::on_R_borrow_clicked() {
+    ui->Btable->setColumnCount(8);
+    QStringList headers;
+    headers << "ID" << "Type" << "Title" << "Writer" << "Category" << "Published" << "Available" << "Issue";
+    ui->Btable->setHorizontalHeaderLabels(headers);
+    ui->Btable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->Btable->setRowCount(0);
+
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(11);
+    }
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 7
 void MainWindow::on_L_logout_clicked()
@@ -535,4 +559,239 @@ void MainWindow::on_L_User_managment_clicked() {
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
+// page 11
+void MainWindow::on_Back_button_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+}
 
+void MainWindow::on_Borrow_button_clicked() {
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(1);
+    }
+}
+
+// ==========================================================================
+// page 11 -> 2
+void MainWindow::on_Bsearch_clicked() {
+    Book book;
+    std::string title = ui->BsearchInput->text().toStdString();
+    book.searchByTitle(title, ui->Btable);
+}
+
+void MainWindow::on_Bback_clicked() {
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->Btable->setRowCount(0);
+    ui->BsearchInput->clear();
+    ui->BbookID_input->clear();
+    ui->Btitle_line->clear();
+    ui->Bwriter_line->clear();
+    ui->Bcategory_line->clear();
+    ui->Bpublished_line->clear();
+    ui->Bmajor_line->clear();
+    ui->Bpages_line->clear();
+    ui->Bissue_line->clear();
+    ui->Blevel_line->clear();
+    ui->Bnext->setDisabled(true);
+    ui->Bsubmit->setEnabled(true);
+}
+
+void MainWindow::on_Bcancel_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->Btable->setRowCount(0);
+    ui->BsearchInput->clear();
+    ui->BbookID_input->clear();
+    ui->Btitle_line->clear();
+    ui->Bwriter_line->clear();
+    ui->Bcategory_line->clear();
+    ui->Bpublished_line->clear();
+    ui->Bmajor_line->clear();
+    ui->Bpages_line->clear();
+    ui->Bissue_line->clear();
+    ui->Blevel_line->clear();
+    ui->Bnext->setDisabled(true);
+    ui->Bsubmit->setEnabled(true);
+}
+
+void MainWindow::on_Bsubmit_clicked() {
+    bool found = false;
+    std::string id = ui->BbookID_input->text().toStdString();
+    string input = Book::findFileForBID(id);
+
+    if(input == "CSVs Files/Book/AddTextBook.csv") {
+        TextBook book;
+        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line, ui->Bmajor_line, ui->Bpublished_line, ui->Bpages_line, ui->Blevel_line, ui->dump_1, ui->dump, ui->dump);
+        ui->Bissue_line->setDisabled(true);
+    } else if(input == "CSVs Files/Book/AddMagazine.csv") {
+        Magazine book;
+        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line,  ui->Bpublished_line, ui->Bpages_line, ui->Bissue_line, ui->dump_1, ui->dump, ui->dump);
+        ui->Blevel_line->setDisabled(true);
+        ui->Bmajor_line->setDisabled(true);
+    } else if(input == "CSVs Files/Book/AddReferenceBook.csv") {
+        ReferenceBook book;
+        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line,  ui->Bpublished_line, ui->Bpages_line, ui->dump_1, ui->dump, ui->dump);
+        ui->Bissue_line->setDisabled(true);
+        ui->Blevel_line->setDisabled(true);
+        ui->Bmajor_line->setDisabled(true);
+    }
+
+    if(!found) {
+        ui->Btitle_line->clear();
+        ui->Bwriter_line->clear();
+        ui->Bcategory_line->clear();
+        ui->Bpublished_line->clear();
+        ui->Bmajor_line->clear();
+        ui->Bpages_line->clear();
+        ui->Bissue_line->clear();
+        ui->Blevel_line->clear();
+        ui->Bnext->setDisabled(true);
+        ui->Bsubmit->setEnabled(true);
+    } else {
+        ui->Bnext->setEnabled(true);
+        ui->Bsubmit->setDisabled(true);
+    }
+}
+
+void MainWindow::on_Bnext_clicked() {
+    string bid = ui->BbookID_input->text().toStdString();
+    string uid = ui->userID_regular->text().toStdString();
+    if(uid.empty()) { return;}
+
+    RegularUser user;
+    BookStatus result = user.borrowBook(uid, bid);
+
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(2);
+    }
+
+    switch(result) {
+        case SUCCESS: {
+            ui->bookBorrowed->show();
+            ui->bookUnavailable->hide();
+            ui->bookUnavailable_2->hide();
+            break;
+        }
+        case UNAVAILABLE: {
+            ui->bookBorrowed->hide();
+            ui->bookUnavailable->show();
+            ui->bookUnavailable_2->hide();
+            break;
+        }
+        case RESERVED_NOT_YOUR_TURN: {
+            ui->bookBorrowed->hide();
+            ui->bookUnavailable->hide();
+            ui->bookUnavailable_2->show();
+            break;
+        }
+        case FILE_ERROR:
+        case GENERAL_ERROR: {
+            ui->bookBorrowed->hide();
+            ui->bookUnavailable->hide();
+            ui->bookUnavailable_2->hide();
+            ui->error_fileSystem->show();
+            break;
+        }
+        default: {
+            ui->bookBorrowed->hide();
+            ui->bookUnavailable->hide();
+            ui->bookUnavailable_2->hide();
+            ui->error_fileSystem->show();
+            break;
+        }
+    }
+    if(result != UNAVAILABLE) {
+        ui->Btable->setRowCount(0);
+        ui->BsearchInput->clear();
+        ui->BbookID_input->clear();
+        ui->Btitle_line->clear();
+        ui->Bwriter_line->clear();
+        ui->Bcategory_line->clear();
+        ui->Bpublished_line->clear();
+        ui->Bmajor_line->clear();
+        ui->Bpages_line->clear();
+        ui->Bissue_line->clear();
+        ui->Blevel_line->clear();
+        ui->Bnext->setDisabled(true);
+        ui->Bsubmit->setEnabled(true);
+    }
+}
+
+// ==========================================================================
+// page 11 -> 3
+void MainWindow::on_MainMenu_1_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->bookBorrowed->hide();
+}
+
+void MainWindow::on_MainMenu_2_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->bookUnavailable->hide();
+}
+
+void MainWindow::on_MainMenu_3_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->bookUnavailable_2->hide();
+}
+
+void MainWindow::on_MainMenu_4_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->error_fileSystem->hide();
+}
+
+void MainWindow::on_MainMenu_6_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->reserveSuccess->hide();
+}
+
+void MainWindow::on_BreserveBook_clicked() {
+    string bid = ui->BbookID_input->text().toStdString();
+    string uid = ui->userID_regular->text().toStdString();
+    bid = cleanString(bid);
+    if(uid.empty()) { return;}
+    cout << bid << endl;
+
+    RegularUser user;
+    bool result = user.reserveBook(bid,uid);
+
+    ui->bookUnavailable->hide();
+    if(result) {
+        ui->label_209->setText("Reservation Successfull");
+        ui->reserveSuccess->show();
+    } else {
+        ui->label_209->setText("Unexpected Error!!!");
+        ui->reserveSuccess->show();
+    }
+}

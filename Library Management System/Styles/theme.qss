@@ -113,7 +113,12 @@ QStackedWidget {
 #frame_53,
 #frame_55,
 #frame_56,
-#frame_57{
+#frame_57,
+#bookBorrowed,
+#bookUnavailable,
+#bookUnavailable_2,
+#error_fileSystem,
+#reserveSuccess {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -227,7 +232,8 @@ QStackedWidget {
 #error_userName,
 #error_password,
 #error_fine,
-#error_balance {
+#error_balance,
+#label_203 {
     color: red;
 }
 /*======================================================*/
@@ -334,7 +340,8 @@ background-color: #b3b6b7;
 #R_loan_history,
 #R_fines_status,
 #R_popular_books,
-#R_logout {
+#R_logout,
+#bookShelf {
 border: 1px solid #979a9a;
 border-radius: 6px;
 background-color: #f7f9f9;
@@ -355,6 +362,9 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #R_logout:hover {
+background-color: #b3b6b7;
+}
+#bookShelf:hover {
 background-color: #b3b6b7;
 }
 /*======================================================*/
@@ -771,5 +781,87 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #UID_OK_3:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 11*/
+#Borrow_button,
+#Return_button,
+#Reserve_button,
+#Back_button {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#Borrow_button:hover {
+background-color: #b3b6b7;
+}
+#Return_button:hover {
+background-color: #b3b6b7;
+}
+#Reserve_button:hover {
+background-color: #b3b6b7;
+}
+#Back_button:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 11 -> page 2*/
+#Bsearch,
+#Bback,
+#Bsubmit,
+#Bnext,
+#Bcancel {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#Bsearch:hover {
+background-color: #b3b6b7;
+}
+#Bback:hover {
+background-color: #b3b6b7;
+}
+#Bsubmit:hover {
+background-color: #b3b6b7;
+}
+#Bnext:hover {
+background-color: #b3b6b7;
+}
+#Bcancel:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 11 -> page 3*/
+#MainMenu_1,
+#MainMenu_2,
+#MainMenu_3,
+#MainMenu_4,
+#MainMenu_6,
+#BBookShelf,
+#BreserveBook {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#MainMenu_1:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_2:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_3:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_4:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_6:hover {
+background-color: #b3b6b7;
+}
+#BBookShelf:hover {
+background-color: #b3b6b7;
+}
+#BreserveBook:hover {
 background-color: #b3b6b7;
 }

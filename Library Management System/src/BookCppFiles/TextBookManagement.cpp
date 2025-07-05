@@ -51,10 +51,30 @@ bool TextBook::addBook(const string& p_title, const string& p_writer, const stri
                       << to_string(borrow) << "\n";
 
         outputFileAdd.close();
-        return true;
+    }  else {
+        return false;
+    }
+
+    string IDFilePath = "CSVs Files/Book/BIDs/" + bookID + ".csv";
+    fstream outputFileIndividual(IDFilePath, ios::out);
+
+    if (outputFileIndividual.is_open()) {
+        outputFileIndividual << "TextBook,"
+                             << bookID << ","
+                             << title << ","
+                             << writer << ","
+                             << category << ","
+                             << (publicationDate + ",")
+                             << pages << ","
+                             << "\n";
+
+        outputFileIndividual << string(140, '-') << '\n';
+
+        outputFileIndividual.close();
     } else {
         return false;
     }
+return true;
 }
 
 bool TextBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_Major, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Level, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow) {

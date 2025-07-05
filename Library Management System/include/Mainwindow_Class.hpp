@@ -256,6 +256,34 @@ private slots:
 
     void on_tabWidget_2_currentChanged(int index);
 
+    void on_Bsearch_clicked();
+
+    void on_Bback_clicked();
+
+    void on_R_borrow_clicked();
+
+    void on_Bsubmit_clicked();
+
+    void on_Back_button_clicked();
+
+    void on_Borrow_button_clicked();
+
+    void on_Bnext_clicked();
+
+    void on_Bcancel_clicked();
+
+    void on_MainMenu_1_clicked();
+
+    void on_MainMenu_3_clicked();
+
+    void on_MainMenu_2_clicked();
+
+    void on_MainMenu_4_clicked();
+
+    void on_BreserveBook_clicked();
+
+    void on_MainMenu_6_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;

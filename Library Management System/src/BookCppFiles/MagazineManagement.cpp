@@ -12,98 +12,6 @@ using namespace std;
 
 string cleanString(const string &s);
 
-/*
-int validNumbers(int min, int max) {
-    while (true) {
-        string input;
-        getline(cin, input);
-        stringstream ss(input);
-        int number;
-        if (ss >> number && !(ss >> input)) {
-            if (number >= min && number <= max)
-                return number;
-            else
-                cout << "Number out of valid range. Try again: ";
-        } else {
-            cout << "Invalid input. Please enter a number: ";
-        }
-    }
-}
-
-string DateEditing() {
-    bool check = true;
-    int year, month, day;
-    while (check) {
-        string date;
-        getline(cin, date);
-        stringstream ss(date);
-        if (!(ss >> year >> month >> day)) {
-            cout << ("Invalid format. Please enter like this: YYYY MM DD\n");
-            continue;
-        } else if (month > 12 || month < 1) {
-            cout << ("Invalid month. Please enter like a number between 1 to 12\n");
-            continue;
-        } else if (day > 30 || day < 1) {
-            cout << ("Invalid day. Please enter like a number between 1 to 30\n");
-            continue;
-        }
-        check = false;
-    }
-    stringstream formatted;
-    formatted << setfill('0') << setw(4) << year << '/' << setw(2) << month << '/' << setw(2) << day;
-    return formatted.str();
-}
-
-string trueOrFalseEditing() {
-    bool check = true;
-    while (check) {
-        string result;
-        getline(cin, result);
-        result[0] = toupper(result[0]);
-        for (int i = 1; i < result.length(); i++) {
-            result[i] = tolower(result[i]);
-        }
-        if (result != "True" && result != "False") {
-            cout << ("Invalid input. Please enter only True or False");
-            continue;
-        }
-        if (result == "True") {
-            return "True";
-        } else
-            return "False";
-    }
-}
-
-string textEditing(){
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            input = trySetText(input);
-            return input;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
-
-string numbersEditing(){
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            input = trySetNumbers(input);
-            return input;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
-*/
-
-
 void Magazine::setIssue(const string& input) { this->issue = input; }
 
 bool Magazine::addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& i_issue) {
@@ -126,7 +34,6 @@ bool Magazine::addBook(const string& p_title, const string& p_writer, const stri
             outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,Issue,View,Borrow\n";
             outputFileAdd << string(96, '-') << '\n';
         }
-
         outputFileAdd << bookID << ","
                       << title << ","
                       << writer << ","
@@ -137,12 +44,28 @@ bool Magazine::addBook(const string& p_title, const string& p_writer, const stri
                       << issue << ","
                       << to_string(view) << ","
                       << to_string(borrow) << "\n";
-
         outputFileAdd.close();
-        return true;
     } else {
         return false;
     }
+
+    string IDFilePath = "CSVs Files/Book/BIDs/" + bookID + ".csv";
+    fstream outputFileIndividual(IDFilePath, ios::out);
+    if (outputFileIndividual.is_open()) {
+        outputFileIndividual << "Magazine"
+                             << bookID << ","
+                             << title << ","
+                             << writer << ","
+                             << category << ","
+                             << (publicationDate + ",")
+                             << pages << ","
+                             << "\n";
+        outputFileIndividual << string(96, '-') << '\n';
+        outputFileIndividual.close();
+    } else {
+        return false;
+    }
+    return true;
 }
 
 void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
@@ -192,8 +115,7 @@ void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
     }
 }
 
-bool Magazine::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate,
-                           QLineEdit *P_Pages,QLineEdit *P_Issue, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow) {
+bool Magazine::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Issue, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow) {
 
     bool pass = false;
 

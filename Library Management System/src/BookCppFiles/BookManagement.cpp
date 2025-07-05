@@ -113,6 +113,17 @@ string cleanString(const string &s) {
     return result;
 }
 
+bool containsCaseInsensitive(const string& t_title, const string& search) {
+    if (search.empty()) {
+        return true;
+    }
+    std::string lowerTitle = t_title;
+    std::string lowerSearch = search;
+    std::transform(lowerTitle.begin(), lowerTitle.end(), lowerTitle.begin(), ::tolower);
+    std::transform(lowerSearch.begin(), lowerSearch.end(), lowerSearch.begin(), ::tolower);
+    return lowerTitle.find(lowerSearch) != std::string::npos;
+}
+
 void Book::searchBook(const int& input_choice, const string& input, QTableWidget *tableWidget_TB, QTableWidget *tableWidget_M, QTableWidget *tableWidget_R) {
     tableWidget_TB->setColumnCount(9);
     QStringList headers;
@@ -402,7 +413,7 @@ bool Book::deleteBook(string& BookID, const string& input) {
     switch(choice) {
         case 1:{
             fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", ios::in);
-            fstream inputTempFile_TB("CSVs Files/Book/Temp_TB.csv", ios::app);
+            fstream inputTempFile_TB("CSVs Files/Book/Temp_TB.csv", ios::out);
             if (inputFile_TB.is_open() && inputTempFile_TB.is_open()) {
                 bool isFirstLine = true;
                 string line;
@@ -422,6 +433,8 @@ bool Book::deleteBook(string& BookID, const string& input) {
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
+                        string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
+                        remove(individualFilePath.c_str());
                         continue;
                     }
                     inputTempFile_TB << line << "\n";
@@ -431,10 +444,11 @@ bool Book::deleteBook(string& BookID, const string& input) {
             }
             remove("CSVs Files/Book/AddTextBook.csv");
             rename("CSVs Files/Book/Temp_TB.csv", "CSVs Files/Book/AddTextBook.csv");
+            break;
         }
         case 2:{
             fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", ios::in);
-            fstream inputTempFile_M("CSVs Files/Book/Temp_M.csv", ios::app);
+            fstream inputTempFile_M("CSVs Files/Book/Temp_M.csv", ios::out);
             if (inputFile_M.is_open() && inputTempFile_M.is_open()) {
                 bool isFirstLine = true;
                 string line;
@@ -454,6 +468,8 @@ bool Book::deleteBook(string& BookID, const string& input) {
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
+                        string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
+                        remove(individualFilePath.c_str());
                         continue;
                     }
                     inputTempFile_M << line << "\n";
@@ -463,19 +479,20 @@ bool Book::deleteBook(string& BookID, const string& input) {
             }
             remove("CSVs Files/Book/AddMagazine.csv");
             rename("CSVs Files/Book/Temp_M.csv", "CSVs Files/Book/AddMagazine.csv");
+            break;
         }
         case 3:{
-            fstream inputFile_M("CSVs Files/Book/AddReferenceBook.csv", ios::in);
-            fstream inputTempFile_M("CSVs Files/Book/Temp_M.csv", ios::app);
-            if (inputFile_M.is_open() && inputTempFile_M.is_open()) {
+            fstream inputFile_R("CSVs Files/Book/AddReferenceBook.csv", ios::in);
+            fstream inputTempFile_R("CSVs Files/Book/Temp_R.csv", ios::out);
+            if (inputFile_R.is_open() && inputTempFile_R.is_open()) {
                 bool isFirstLine = true;
                 string line;
-                while (getline(inputFile_M, line)) {
+                while (getline(inputFile_R, line)) {
                     stringstream ss(line);
                     string bookId;
 
                     if (isFirstLine) {
-                        inputTempFile_M << line << '\n';
+                        inputTempFile_R << line << '\n';
                         isFirstLine = false;
                         continue;
                     }
@@ -486,15 +503,18 @@ bool Book::deleteBook(string& BookID, const string& input) {
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
+                        string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
+                        remove(individualFilePath.c_str());
                         continue;
                     }
-                    inputTempFile_M << line << "\n";
+                    inputTempFile_R << line << "\n";
                 }
-                inputFile_M.close();
-                inputTempFile_M.close();
+                inputFile_R.close();
+                inputTempFile_R.close();
             }
             remove("CSVs Files/Book/AddReferenceBook.csv");
-            rename("CSVs Files/Book/Temp_M.csv", "CSVs Files/Book/AddReferenceBook.csv");
+            rename("CSVs Files/Book/Temp_R.csv", "CSVs Files/Book/AddReferenceBook.csv");
+            break;
         }
     }
     return check;
@@ -640,6 +660,234 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
         }
     }
 }
+
+void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidget) {
+
+    tableWidget->setColumnCount(8);
+    QStringList headers;
+    headers << "ID" << "Type" << "Title" << "Writer" << "Category" << "Published" << "Available" << "Issue";
+    tableWidget->setHorizontalHeaderLabels(headers);
+    tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    tableWidget->setRowCount(0);
+
+    std::fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", std::ios::in);
+    if (inputFile_TB.is_open()) {
+        std::string line;
+        getline(inputFile_TB, line);
+
+        while (getline(inputFile_TB, line)) {
+            if (line.find("---") != std::string::npos) continue;
+
+            std::stringstream ss(line);
+            std::string id, title, writer, category, published, pages, situation;
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+
+            if (containsCaseInsensitive(cleanString(title), searchInput)) {
+                int row = tableWidget->rowCount();
+                tableWidget->insertRow(row);
+                tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                tableWidget->setItem(row, 1, new QTableWidgetItem("TextBook"));
+                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
+                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+            }
+        }
+        inputFile_TB.close();
+    }
+
+    std::fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", std::ios::in);
+    if (inputFile_M.is_open()) {
+        std::string line;
+        getline(inputFile_M, line);
+
+        while (getline(inputFile_M, line)) {
+            if (line.find("---") != std::string::npos) continue;
+
+            std::stringstream ss(line);
+            std::string id, title, writer, category, published, pages, situation, issue;
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+            getline(ss, issue, ',');
+
+            if (containsCaseInsensitive(cleanString(title), searchInput)) {
+                int row = tableWidget->rowCount();
+                tableWidget->insertRow(row);
+                tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                tableWidget->setItem(row, 1, new QTableWidgetItem("Magazine"));
+                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
+                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(issue))));
+            }
+        }
+        inputFile_M.close();
+    }
+
+    std::fstream inputFile_R("CSVs Files/Book/AddReferenceBook.csv", std::ios::in);
+    if (inputFile_R.is_open()) {
+        std::string line;
+        getline(inputFile_R, line);
+
+        while (getline(inputFile_R, line)) {
+            if (line.find("---") != std::string::npos) continue;
+
+            std::stringstream ss(line);
+            std::string id, title, writer, category, published, pages, situation;
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+
+            if (containsCaseInsensitive(cleanString(title), searchInput)) {
+                int row = tableWidget->rowCount();
+                tableWidget->insertRow(row);
+                tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+                tableWidget->setItem(row, 1, new QTableWidgetItem("Reference"));
+                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
+                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+            }
+        }
+        inputFile_R.close();
+    }
+}
+
+BookStatus Book::change_return_Availiblity(const int& choice, const string& bid, const bool& makeAvailable) {
+
+    string path = findFileForBID(bid);
+    if (path.empty()) {
+        return GENERAL_ERROR;
+    }
+
+    switch(choice) {
+    case 1: {
+        fstream mainFile(path, ios::in);
+        if (!mainFile.is_open()) { return FILE_ERROR; }
+        string line;
+        while(getline(mainFile, line)) {
+            if (line.rfind(bid, 0) == 0) {
+                stringstream ss(line);
+                vector<string> parts;
+                string part;
+                while(getline(ss, part, ',')) { parts.push_back(part); }
+                mainFile.close();
+                if (parts.size() > 6) {
+                    return (parts[6] == "YES") ? AVAILABLE : UNAVAILABLE;
+                }
+            }
+        }
+        mainFile.close();
+        return GENERAL_ERROR;
+    }
+    case 2: {
+        string tempPath = "CSVs Files/Book/temp_status_change.csv";
+        fstream mainFile(path, ios::in);
+        fstream tempFile(tempPath, ios::out);
+        if (!mainFile.is_open() || !tempFile.is_open()) { return FILE_ERROR; }
+
+        string status = makeAvailable ? "YES" : "NO";
+        string line;
+        bool found = false;
+        while(getline(mainFile, line)) {
+            if (line.rfind(bid, 0) == 0) {
+                found = true;
+                stringstream line_ss(line);
+                vector<string> parts;
+                string part;
+                while(getline(line_ss, part, ',')) { parts.push_back(part); }
+                if (parts.size() > 6) { parts[6] = status; }
+                for (size_t i = 0; i < parts.size(); ++i) {
+                    tempFile << parts[i] << (i == parts.size() - 1 ? "" : ",");
+                }
+                tempFile << "\n";
+            } else {
+                tempFile << line << "\n";
+            }
+        }
+        mainFile.close();
+        tempFile.close();
+
+        if (found) {
+            remove(path.c_str());
+            rename(tempPath.c_str(), path.c_str());
+            return SUCCESS;
+        } else {
+            remove(tempPath.c_str());
+            return FILE_ERROR;
+        }
+    }
+    default: {
+        return GENERAL_ERROR;
+    }
+    }
+}
+
+string Book::findFileForBID(const string& bid) {
+    const vector<string> files = {
+        "CSVs Files/Book/AddTextBook.csv",
+        "CSVs Files/Book/AddMagazine.csv",
+        "CSVs Files/Book/AddReferenceBook.csv"
+    };
+
+    for (const auto& file : files) {
+        fstream inputFile(file, ios::in);
+        if (inputFile.is_open()) {
+            string line;
+            while (getline(inputFile, line)) {
+                if (line.rfind(bid, 0) == 0) {
+                    inputFile.close();
+                    return file;
+                }
+            }
+            inputFile.close();
+        }
+    }
+    return "";
+}
+
+string Book::getBookInfo(const string& bid) {
+    string path = Book::findFileForBID(bid);
+    if (path.empty()) { return ""; }
+
+    fstream inputFile(path, ios::in);
+    if(inputFile.is_open()) {
+        string line;
+        while(getline(inputFile, line)) {
+            if (line.rfind(bid, 0) == 0) {
+                inputFile.close();
+                return line;
+            }
+        }
+        inputFile.close();
+    }
+    return "";
+}
+
+
+
+
 
 void Book::setCategory(const string& input) { this->category = input; }
 
