@@ -11,7 +11,7 @@ int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
-    QFile styleFile(":/styles/theme.qss");
+    QFile styleFile(":/styles/light_theme.qss");
     if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
         QTextStream stream(&styleFile);
         QString styleSheetContent = stream.readAll();

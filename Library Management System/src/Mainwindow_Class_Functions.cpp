@@ -82,15 +82,21 @@ MainWindow::MainWindow(QWidget *parent)
     ui->bookUnavailable_2->hide();
     ui->error_fileSystem->hide();
     ui->reserveSuccess->hide();
+    ui->alreadyInInventory->hide();
 
     ui->Bnext->setDisabled(true);
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
+    fs::create_directories("CSVs Files/Book/BIDs");
     fs::create_directories("CSVs Files/General");
     fs::create_directories("CSVs Files/Librarians");
+    fs::create_directories("CSVs Files/Librarians/Reserve");
+    fs::create_directories("CSVs Files/Librarians/Borrow");
     fs::create_directories("CSVs Files/Regular Users");
-    fs::create_directories("CSVs Files/Book/BIDs");
+    fs::create_directories("CSVs Files/Regular Users/Reserve");
+    fs::create_directories("CSVs Files/Regular Users/Borrow");
+
 
     MainWindow::loadIDs();
 
@@ -689,51 +695,43 @@ void MainWindow::on_Bsubmit_clicked() {
 void MainWindow::on_Bnext_clicked() {
     string bid = ui->BbookID_input->text().toStdString();
     string uid = ui->userID_regular->text().toStdString();
-    if(uid.empty()) { return;}
+    if (uid.empty()) { return; }
 
     RegularUser user;
     BookStatus result = user.borrowBook(uid, bid);
 
-    if(ui->stackedWidget_3) {
+    if (ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(2);
     }
 
-    switch(result) {
-        case SUCCESS: {
-            ui->bookBorrowed->show();
-            ui->bookUnavailable->hide();
-            ui->bookUnavailable_2->hide();
-            break;
-        }
-        case UNAVAILABLE: {
-            ui->bookBorrowed->hide();
-            ui->bookUnavailable->show();
-            ui->bookUnavailable_2->hide();
-            break;
-        }
-        case RESERVED_NOT_YOUR_TURN: {
-            ui->bookBorrowed->hide();
-            ui->bookUnavailable->hide();
-            ui->bookUnavailable_2->show();
-            break;
-        }
-        case FILE_ERROR:
-        case GENERAL_ERROR: {
-            ui->bookBorrowed->hide();
-            ui->bookUnavailable->hide();
-            ui->bookUnavailable_2->hide();
-            ui->error_fileSystem->show();
-            break;
-        }
-        default: {
-            ui->bookBorrowed->hide();
-            ui->bookUnavailable->hide();
-            ui->bookUnavailable_2->hide();
-            ui->error_fileSystem->show();
-            break;
-        }
+    ui->bookBorrowed->hide();
+    ui->bookUnavailable->hide();
+    ui->bookUnavailable_2->hide();
+    ui->alreadyInInventory->hide();
+    ui->error_fileSystem->hide();
+
+    switch (result) {
+    case SUCCESS:
+        ui->bookBorrowed->show();
+        break;
+    case UNAVAILABLE:
+        ui->bookUnavailable->show();
+        break;
+    case RESERVED_NOT_YOUR_TURN:
+        ui->bookUnavailable_2->show();
+        break;
+    case INBORROW:
+        ui->alreadyInInventory->show();
+        break;
+    case FILE_ERROR:
+    case GENERAL_ERROR:
+        ui->error_fileSystem->show();
+        break;
+    default:
+        break;
     }
-    if(result != UNAVAILABLE) {
+
+    if (result != UNAVAILABLE) {
         ui->Btable->setRowCount(0);
         ui->BsearchInput->clear();
         ui->BbookID_input->clear();
@@ -770,6 +768,19 @@ void MainWindow::on_MainMenu_2_clicked() {
         ui->stackedWidget_3->setCurrentIndex(0);
     }
     ui->bookUnavailable->hide();
+    ui->Btable->setRowCount(0);
+    ui->BsearchInput->clear();
+    ui->BbookID_input->clear();
+    ui->Btitle_line->clear();
+    ui->Bwriter_line->clear();
+    ui->Bcategory_line->clear();
+    ui->Bpublished_line->clear();
+    ui->Bmajor_line->clear();
+    ui->Bpages_line->clear();
+    ui->Bissue_line->clear();
+    ui->Blevel_line->clear();
+    ui->Bnext->setDisabled(true);
+    ui->Bsubmit->setEnabled(true);
 }
 
 void MainWindow::on_MainMenu_3_clicked() {
@@ -800,6 +811,29 @@ void MainWindow::on_MainMenu_6_clicked() {
         ui->stackedWidget_3->setCurrentIndex(0);
     }
     ui->reserveSuccess->hide();
+    ui->Btable->setRowCount(0);
+    ui->BsearchInput->clear();
+    ui->BbookID_input->clear();
+    ui->Btitle_line->clear();
+    ui->Bwriter_line->clear();
+    ui->Bcategory_line->clear();
+    ui->Bpublished_line->clear();
+    ui->Bmajor_line->clear();
+    ui->Bpages_line->clear();
+    ui->Bissue_line->clear();
+    ui->Blevel_line->clear();
+    ui->Bnext->setDisabled(true);
+    ui->Bsubmit->setEnabled(true);
+}
+
+void MainWindow::on_MainMenu_7_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->alreadyInInventory->hide();
 }
 
 void MainWindow::on_BreserveBook_clicked() {

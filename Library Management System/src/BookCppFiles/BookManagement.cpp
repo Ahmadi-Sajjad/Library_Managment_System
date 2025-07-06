@@ -869,22 +869,42 @@ string Book::findFileForBID(const string& bid) {
 
 string Book::getBookInfo(const string& bid) {
     string path = Book::findFileForBID(bid);
-    if (path.empty()) { return ""; }
+    if (path.empty()) {
+        return "";
+    }
 
     fstream inputFile(path, ios::in);
-    if(inputFile.is_open()) {
+    if (inputFile.is_open()) {
         string line;
-        while(getline(inputFile, line)) {
+        while (getline(inputFile, line)) {
             if (line.rfind(bid, 0) == 0) {
                 inputFile.close();
-                return line;
+
+                stringstream ss(line);
+                string part;
+                vector<string> parts;
+                while (getline(ss, part, ',')) {
+                    parts.push_back(part);
+                }
+
+                if (parts.size() > 6) {
+                    parts.erase(parts.begin() + 6);
+                }
+
+                string result;
+                for (size_t i = 0; i < parts.size(); ++i) {
+                    result += parts[i];
+                    if (i < parts.size() - 1) {
+                        result += ",";
+                    }
+                }
+                return result;
             }
         }
         inputFile.close();
     }
     return "";
 }
-
 
 
 

@@ -118,7 +118,8 @@ QStackedWidget {
 #bookUnavailable,
 #bookUnavailable_2,
 #error_fileSystem,
-#reserveSuccess {
+#reserveSuccess,
+#alreadyInInventory {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -839,7 +840,8 @@ background-color: #b3b6b7;
 #MainMenu_4,
 #MainMenu_6,
 #BBookShelf,
-#BreserveBook {
+#BreserveBook,
+#MainMenu_7 {
 border: 1px solid #979a9a;
 border-radius: 6px;
 background-color: #f7f9f9;
@@ -863,5 +865,8 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #BreserveBook:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_7:hover {
 background-color: #b3b6b7;
 }

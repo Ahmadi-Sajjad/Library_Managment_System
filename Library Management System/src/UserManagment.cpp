@@ -43,6 +43,16 @@ double timeDiff(const string& past_timestamp) {
 
 string cleanString(const string &s);
 
+string getUserPathFile(const string &uid) {
+    string userFilePath;
+    if (uid.rfind("UI", 0) == 0) {
+        userFilePath = "CSVs Files/Regular Users/Borrow/" + uid + ".csv";
+    } else if (uid.rfind("LI", 0) == 0) {
+        userFilePath = "CSVs Files/Librarians/Borrow/" + uid + ".csv";
+    }
+    return userFilePath;
+}
+
 /*======================================================================================*/
 // General
 int RegularUser::UID = 1000;
@@ -160,22 +170,45 @@ string RegularUser::getUserID(const string& user_Name) {
 //========================================================
 // borrow and reservation section
 bool RegularUser::reserveBook(const string& BID, const string& UID) {
+
+    if (UID.rfind("UI", 0) != 0 && UID.rfind("LI", 0) != 0) { return false; }
+
     string infoLine = UID + "," + get_timestamp();
     string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
+    string userFilePath;
 
-    fstream inputFile(bookFilePath, ios::in);
-    if (!inputFile.is_open()) { return false;}
-    inputFile.close();
+    if (UID.rfind("UI", 0) == 0) {
+        userFilePath = "CSVs Files/Regular Users/Reserve/" + UID + ".csv";
+    } else {
+        userFilePath = "CSVs Files/Librarians/Reserve/" + UID + ".csv";
+    }
 
-    fstream outputFile(bookFilePath, ios::app);
-    if (!outputFile.is_open()) { return false;}
-    outputFile << infoLine << "\n";
-    outputFile.close();
+    ifstream bookCheck(bookFilePath);
+    if (!bookCheck.is_open()) { return false; }
+    bookCheck.close();
 
+    ifstream userCheck(userFilePath);
+    if (!userCheck.is_open()) { return false; }
+    userCheck.close();
+
+    ofstream bookFile(bookFilePath, ios::app);
+    if (!bookFile.is_open()) { return false; }
+
+    ofstream userFile(userFilePath, ios::app);
+    if (!userFile.is_open()) {
+        bookFile.close();
+        return false;
+    }
+
+    bookFile << infoLine << "\n";
+    userFile << infoLine << "\n";
+
+    bookFile.close();
+    userFile.close();
     return true;
 }
 
-bool RegularUser::loadReservations(const string& BID) {
+bool RegularUser::loadReservations(const string& BID, const string& UID) {
     string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
     string header1, header2;
     vector<string> reservations;
@@ -229,85 +262,196 @@ bool RegularUser::loadReservations(const string& BID) {
     }
     outputFile.close();
 
+
+    string userFilePath;
+
+    if (UID.rfind("UI", 0) == 0) {
+        userFilePath = "CSVs Files/Regular Users/Reserve/" + UID + ".csv";
+    } else {
+        userFilePath = "CSVs Files/Librarians/Reserve/" + UID + ".csv";
+    }
+    string header_user_1, header_user_2;
+    vector<string> reservations_user;
+
+    fstream inputFile_user(userFilePath, ios::in);
+    if (!inputFile_user.is_open()) { return false; }
+
+    getline(inputFile_user, header_user_1);
+    getline(inputFile_user, header_user_2);
+    string line_user;
+    while (getline(inputFile_user, line_user)) {
+        if (!line_user.empty()) {
+            reservations_user.push_back(line_user);
+        }
+    }
+    inputFile_user.close();
+
+    if (!reservations_user.empty()) {
+        stringstream ss(reservations_user.front());
+        string id, timestamp;
+        getline(ss, id, ',');
+        getline(ss, timestamp);
+
+        if (timeDiff(timestamp) > 24) {
+            reservations_user.erase(reservations_user.begin());
+
+            for (int i = 0; i < reservations_user.size(); ++i) {
+                stringstream line_ss(reservations_user[i]);
+                string current_id;
+                getline(line_ss, current_id, ',');
+                reservations_user[i] = current_id + "," + get_timestamp();
+            }
+        }
+    }
+
+    fstream outputFile_user(userFilePath, ios::out);
+    if (!outputFile_user.is_open()) { return false; }
+
+    outputFile_user << header_user_1 << "\n";
+    outputFile_user << header_user_2 << "\n";
+    for (const auto& reservationLine : reservations_user) {
+        outputFile_user << reservationLine << "\n";
+    }
+    outputFile_user.close();
+
     return true;
 }
 
-void RegularUser::updateReservationFileAfterBorrow(const string& BID) {
+void RegularUser::updateReservationFileAfterBorrow(const string& BID, const string& UID) {
+
     string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
-    string header1, header2;
-    vector<string> reservations;
-    fstream inputFile(bookFilePath, ios::in);
-    if (!inputFile.is_open()) { return; }
-    getline(inputFile, header1);
-    getline(inputFile, header2);
-    string line;
-    while (getline(inputFile, line)) {
-        if (!line.empty()) {
-            reservations.push_back(line);
+    string header_book_1, header_book_2;
+    vector<string> reservations_book;
+    fstream inputFile_book(bookFilePath, ios::in);
+    if (!inputFile_book.is_open()) { return; }
+    getline(inputFile_book, header_book_1);
+    getline(inputFile_book, header_book_2);
+    string line_book;
+    while (getline(inputFile_book, line_book)) {
+        if (!line_book.empty()) {
+            reservations_book.push_back(line_book);
         }
     }
-    inputFile.close();
+    inputFile_book.close();
 
-    if (!reservations.empty()) {
-        reservations.erase(reservations.begin());
+    if (!reservations_book.empty()) {
+        reservations_book.erase(reservations_book.begin());
     }
-    for (size_t i = 0; i < reservations.size(); ++i) {
-        stringstream line_ss(reservations[i]);
+    for (size_t i = 0; i < reservations_book.size(); ++i) {
+        stringstream line_ss(reservations_book[i]);
         string current_id;
         getline(line_ss, current_id, ',');
-        reservations[i] = current_id + "," + get_timestamp();
+        reservations_book[i] = current_id + "," + get_timestamp();
     }
 
-    fstream outputFile(bookFilePath, ios::out);
-    if (!outputFile.is_open()) { return; }
+    fstream outputFile_book(bookFilePath, ios::out);
+    if (!outputFile_book.is_open()) { return; }
 
-    outputFile << header1 << "\n";
-    outputFile << header2 << "\n";
-    for (const auto& reservationLine : reservations) {
-        outputFile << reservationLine << "\n";
+    outputFile_book << header_book_1 << "\n";
+    outputFile_book << header_book_2 << "\n";
+    for (const auto& reservationLine : reservations_book) {
+        outputFile_book << reservationLine << "\n";
     }
-    outputFile.close();
+    outputFile_book.close();
+
+
+    string userFilePath;
+
+    if (UID.rfind("UI", 0) == 0) {
+        userFilePath = "CSVs Files/Regular Users/Reserve/" + UID + ".csv";
+    } else {
+        userFilePath = "CSVs Files/Librarians/Reserve/" + UID + ".csv";
+    }
+    string header_user_1, header_user_2;
+    vector<string> reservations_user;
+    fstream inputFile_user(userFilePath, ios::in);
+    if (!inputFile_user.is_open()) { return; }
+    getline(inputFile_user, header_user_1);
+    getline(inputFile_user, header_user_2);
+    string line_user;
+    while (getline(inputFile_user, line_user)) {
+        if (!line_user.empty()) {
+            reservations_user.push_back(line_user);
+        }
+    }
+    inputFile_user.close();
+
+    if (!reservations_user.empty()) {
+        reservations_user.erase(reservations_user.begin());
+    }
+    for (size_t i = 0; i < reservations_user.size(); ++i) {
+        stringstream line_ss(reservations_user[i]);
+        string current_id;
+        getline(line_ss, current_id, ',');
+        reservations_user[i] = current_id + "," + get_timestamp();
+    }
+
+    fstream outputFile_user(userFilePath, ios::out);
+    if (!outputFile_user.is_open()) { return; }
+
+    outputFile_user << header_user_1 << "\n";
+    outputFile_user << header_user_2 << "\n";
+    for (const auto& reservationLine : reservations_user) {
+        outputFile_user << reservationLine << "\n";
+    }
+    outputFile_user.close();
 }
 
 BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
-    if (!this->loadReservations(BID)) {
-        return FILE_ERROR;
+
+    auto borrow = [&](const string& uid, const string& bid) -> BookStatus {
+        string userFilePath = getUserPathFile(uid);
+        fstream userFile(userFilePath, ios::app);
+        if (!userFile.is_open()) { return FILE_ERROR; }
+
+        string bookInfo = Book::getBookInfo(bid);
+        if (bookInfo.empty()) {
+            userFile.close();
+            cout << "b\n";
+            return FILE_ERROR;
+        }
+
+        userFile << get_timestamp() << "," << bookInfo << "\n";
+        userFile.close();
+
+        Book::change_return_Availiblity(2, bid, false);
+
+        if (!this->reserve_queue.empty()) {
+            this->updateReservationFileAfterBorrow(bid, uid);
+        }
+        return SUCCESS;
+    };
+
+    string userFilePath = getUserPathFile(UID);
+    fstream inputFile(userFilePath, ios::in);
+    if (inputFile.is_open()) {
+        string line;
+        getline(inputFile, line);
+        getline(inputFile, line);
+
+        while (getline(inputFile, line)) {
+            if (line.find(BID) != string::npos) {
+                inputFile.close();
+                cout << "c\n";
+                return INBORROW;
+            }
+        }
+        inputFile.close();
     }
+
+    if (!this->loadReservations(BID, UID)) { return FILE_ERROR; cout << "a\n"; }
 
     BookStatus availability = Book::change_return_Availiblity(1, BID);
 
     if(!this->reserve_queue.empty()) {
         if(availability == AVAILABLE && this->reserve_queue.front() == UID) {
-            string userFilePath;
-            if (UID.rfind("UI", 0) == 0) {
-                userFilePath = "CSVs Files/Regular Users/" + UID + ".csv";
-            } else if (UID.rfind("LI", 0) == 0) {
-                userFilePath = "CSVs Files/Librarians/" + UID + ".csv";
-            }
 
-            fstream userFile(userFilePath, ios::app);
-            if (!userFile.is_open()) { return FILE_ERROR; }
-
-            string bookInfo = Book::getBookInfo(BID);
-            if (bookInfo.empty()) {
-                userFile.close();
-                return FILE_ERROR;
-            }
-
-            userFile << get_timestamp() << "," << bookInfo << "\n";
-            userFile.close();
-
-            Book::change_return_Availiblity(2, BID, false);
-
-            if (!this->reserve_queue.empty()) {
-                this->updateReservationFileAfterBorrow(BID);
-            }
-            return SUCCESS;
+            return borrow(UID,BID);
 
         } else if(availability != AVAILABLE && this->reserve_queue.front() == UID) {
             return RESERVED_NOT_YOUR_TURN;
 
-        } else if(this->reserve_queue.front() != UID){
+        } else if(this->reserve_queue.front() != UID) {
 
             queue<string> temp_queue = this->reserve_queue;
             bool user_in_queue = false;
@@ -324,10 +468,6 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
             } else {
                 return UNAVAILABLE;
             }
-        } else if(false) {
-            // the user that priveisly borrowd the book
-            // it must return a new enum type
-            // condition should be: search the users own file and see if it exsits in it
         }
     }
 
@@ -335,32 +475,7 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         return UNAVAILABLE;
     }
 
-    string userFilePath;
-    if (UID.rfind("UI", 0) == 0) {
-        userFilePath = "CSVs Files/Regular Users/" + UID + ".csv";
-    } else if (UID.rfind("LI", 0) == 0) {
-        userFilePath = "CSVs Files/Librarians/" + UID + ".csv";
-    }
-
-    fstream userFile(userFilePath, ios::app);
-    if (!userFile.is_open()) { return FILE_ERROR; }
-
-    string bookInfo = Book::getBookInfo(BID);
-    if (bookInfo.empty()) {
-        userFile.close();
-        return FILE_ERROR;
-    }
-
-    userFile << get_timestamp() << "," << bookInfo << "\n";
-    userFile.close();
-
-    Book::change_return_Availiblity(2, BID, false);
-
-    if (!this->reserve_queue.empty()) {
-        this->updateReservationFileAfterBorrow(BID);
-    }
-
-    return SUCCESS;
+    return borrow(UID,BID);
 }
 
 /*======================================================================================*/
@@ -368,6 +483,7 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
 bool RegularUser::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) {
     bool pass = false;
     bool pass_1 = false;
+    bool pass_2 = false;
     setUserID("UI");
     setFirstName(p_name);
     setLastName(p_lastName);
@@ -398,29 +514,35 @@ bool RegularUser::addUser(const string& p_name, const string& p_lastName, const 
         pass = true;
     }
 
-    fstream outputFile("CSVs Files/Regular Users/" + id + ".csv", ios::in);
-    bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-    outputFile.close();
+    fstream outputFileAdd_B("CSVs Files/Regular Users/Borrow/" + id + ".csv", ios::app);
+    if (outputFileAdd_B.is_open()) {
 
-    fstream outputFileAdd("CSVs Files/Regular Users/" + id + ".csv", ios::app);
-    if (outputFileAdd.is_open()) {
-        if (empty) {
-            outputFileAdd << "User_ID,FirstName,LastName,UserName,Password,Balance,Fines\n";
-            outputFileAdd << string(89, '-') << '\n';
-        }
-        outputFileAdd << id << ","
+        outputFileAdd_B << id << ","
                       << firstName << ","
                       << lastName << ","
                       << username << ","
-                      << password << ","
-                      << to_string(balance) << ","
-                      << to_string(fine) << "\n";
+                      << password << "\n";
 
-        outputFileAdd << string(64, '=') << '\n';
-        outputFileAdd.close();
+        outputFileAdd_B << string(64, '-') << '\n';
+        outputFileAdd_B.close();
         pass_1 = true;
     }
-    if(pass && pass_1) {
+
+    fstream outputFileAdd_R("CSVs Files/Regular Users/Reserve/" + id + ".csv", ios::app);
+    if (outputFileAdd_R.is_open()) {
+
+        outputFileAdd_R << id << ","
+                      << firstName << ","
+                      << lastName << ","
+                      << username << ","
+                      << password << "\n";
+        outputFileAdd_R << string(64, '-') << '\n';
+
+        outputFileAdd_R.close();
+        pass_2 = true;
+    }
+
+    if(pass && pass_1 && pass_2) {
         return true;
     } else { return false; }
 }
@@ -465,7 +587,8 @@ bool RegularUser::dosePasswordMatch(const string &usernameInput, const string &p
 // Librarian
 bool Librarian::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) {
     bool pass_main = false;
-    bool pass_user_file = false;
+    bool pass_user_file_B = false;
+    bool pass_user_file_R = false;
     setUserID("LI");
     setFirstName(p_name);
     setLastName(p_lastName);
@@ -492,27 +615,34 @@ bool Librarian::addUser(const string& p_name, const string& p_lastName, const st
         pass_main = true;
     }
 
-    fstream inputFile_user("CSVs Files/Librarians/" + id + ".csv", ios::in);
-    bool empty_user_file = (inputFile_user.peek() == ifstream::traits_type::eof());
-    inputFile_user.close();
-
-    fstream outputFileAdd_user("CSVs Files/Librarians/" + id + ".csv", ios::app);
-    if (outputFileAdd_user.is_open()) {
-        if (empty_user_file) {
-            outputFileAdd_user << "User_ID,FirstName,LastName,UserName,Password\n";
-            outputFileAdd_user << string(64, '-') << '\n';
-        }
-        outputFileAdd_user << id << ","
+    fstream outputFileAdd_user_B("CSVs Files/Librarians/Borrow/" + id + ".csv", ios::app);
+    if (outputFileAdd_user_B.is_open()) {
+        outputFileAdd_user_B << id << ","
                            << firstName << ","
                            << lastName << ","
                            << username << ","
                            << password << "\n";
 
-        outputFileAdd_user << string(46, '=') << '\n';
-        outputFileAdd_user.close();
-        pass_user_file = true;
+        outputFileAdd_user_B << string(64, '-') << '\n';
+        outputFileAdd_user_B.close();
+        pass_user_file_B = true;
     }
-    if (pass_main && pass_user_file) {
+
+    fstream outputFileAdd_user_R("CSVs Files/Librarians/Reserve/" + id + ".csv", ios::app);
+    if (outputFileAdd_user_R.is_open()) {
+
+        outputFileAdd_user_R << id << ","
+                           << firstName << ","
+                           << lastName << ","
+                           << username << ","
+                           << password << "\n";
+
+        outputFileAdd_user_R << string(64, '-') << '\n';
+        outputFileAdd_user_R.close();
+        pass_user_file_R = true;
+    }
+
+    if (pass_main && pass_user_file_B && pass_user_file_R) {
         return true;
     } else {
         return false;

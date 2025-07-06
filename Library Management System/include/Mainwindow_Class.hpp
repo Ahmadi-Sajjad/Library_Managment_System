@@ -289,6 +289,8 @@ private slots:
 
     void loadStyleSheet(const QString &sheetName);
 
+    void on_MainMenu_7_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;

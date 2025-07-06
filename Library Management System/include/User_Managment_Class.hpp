@@ -58,9 +58,9 @@ class RegularUser {
 
         bool reserveBook(const string& BID, const string& UID);
 
-        bool loadReservations(const string& BID);
+        bool loadReservations(const string& BID, const string& UID);
 
-        void updateReservationFileAfterBorrow(const string& BID);
+        void updateReservationFileAfterBorrow(const string& BID, const string& UID);
 
         BookStatus borrowBook(const string& UID, const string& BID);
 

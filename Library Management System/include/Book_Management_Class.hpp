@@ -28,7 +28,8 @@ enum BookStatus {
     RESERVED_NOT_YOUR_TURN,
     FILE_ERROR,
     GENERAL_ERROR,
-    AVAILABLE
+    AVAILABLE,
+    INBORROW
 };
 
 class Book {
