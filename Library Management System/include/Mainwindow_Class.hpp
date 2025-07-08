@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "include/Book_Management_Class.hpp"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -22,6 +23,7 @@ public:
     static int count_3;
     static int count_4;
     static bool isLightTheme;
+    BookStatus rate;
 
 private slots:
 
@@ -290,6 +292,47 @@ private slots:
     void loadStyleSheet(const QString &sheetName);
 
     void on_MainMenu_7_clicked();
+
+    void on_bookShelf_clicked();
+
+    void on_BackBookShelf_clicked();
+
+    void on_BBookShelf_clicked();
+
+    void on_BBookShelf_2_clicked();
+
+    void on_Reserve_button_clicked();
+
+    void on_Return_button_clicked();
+
+    void on_Rback_clicked();
+
+    void on_Rcancel_clicked();
+
+    void on_Rsubmit_clicked();
+
+    void on_MainMenu_R1_clicked();
+
+    void on_MainMenu_R3_clicked();
+
+    void on_MainMenu_R2_clicked();
+
+    void on_rate_submit_clicked();
+
+    void on_star1_clicked();
+
+    void on_star2_clicked();
+
+    void on_star3_clicked();
+
+    void on_star4_clicked();
+
+    void on_star5_clicked();
+
+    void on_Rnext_clicked();
+
+
+    void on_BBookShelf_5_clicked();
 
 private:
     Ui::MainWindow *ui;

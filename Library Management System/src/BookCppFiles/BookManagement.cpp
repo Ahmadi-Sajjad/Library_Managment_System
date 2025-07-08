@@ -103,6 +103,10 @@ string numbersEditing(){
 }*/
 
 int Book::BID = 1000;
+double Book::TB_fine = 5;
+double Book::M_fine = 2;
+
+double timeDiff(const string& past_timestamp);
 
 string cleanString(const string &s) {
     string result = s;
@@ -145,15 +149,15 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
 
             std::stringstream ss(line);
             std::string id, title, writer, category, published, pages, situation, level, major;
-            getline(ss, id, ',');         // Column 0: ID
-            getline(ss, title, ',');       // Column 1: Title
-            getline(ss, writer, ',');      // Column 2: Writer
-            getline(ss, category, ',');    // Column 3: Category
-            getline(ss, published, ',');   // Column 4: Published
-            getline(ss, pages, ',');       // Column 5: Pages
-            getline(ss, situation, ',');   // Column 6: Situation
-            getline(ss, level, ',');       // Column 7: Level
-            getline(ss, major, ',');       // Column 8: Major
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+            getline(ss, level, ',');
+            getline(ss, major, ',');
 
             bool match = false;
             if (input_choice == 1) {
@@ -204,14 +208,14 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
 
             std::stringstream ss(line);
             std::string id, title, writer, category, published, pages, situation, issue;
-            getline(ss, id, ',');         // Column 0: ID
-            getline(ss, title, ',');       // Column 1: Title
-            getline(ss, writer, ',');      // Column 2: Writer
-            getline(ss, category, ',');    // Column 3: Category
-            getline(ss, published, ',');   // Column 4: Published
-            getline(ss, pages, ',');       // Column 5: Pages
-            getline(ss, situation, ',');   // Column 6: Situation
-            getline(ss, issue, ',');       // Column 7: Issue
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+            getline(ss, issue, ',');
 
             bool match = false;
             if (input_choice == 1) {
@@ -261,13 +265,13 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
 
             std::stringstream ss(line);
             std::string id, title, writer, category, published, pages, situation;
-            getline(ss, id, ',');         // Column 0: ID
-            getline(ss, title, ',');       // Column 1: Title
-            getline(ss, writer, ',');      // Column 2: Writer
-            getline(ss, category, ',');    // Column 3: Category
-            getline(ss, published, ',');   // Column 4: Published
-            getline(ss, pages, ',');       // Column 5: Pages
-            getline(ss, situation, ',');   // Column 6: Situation
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
 
             bool match = false;
             if (input_choice == 1) {
@@ -906,7 +910,28 @@ string Book::getBookInfo(const string& bid) {
     return "";
 }
 
+double Book::fineCalculator(const string& bid, const string& time_stamp) {
+    double timeDiff_hour = timeDiff(time_stamp);
+    string type = Book::findFileForBID(bid);
+    double fineAmount = 100;
+    double daysHeld = timeDiff_hour / 24.0;
+    int overDueDays = 0;
 
+    if (type == "CSVs Files/Book/AddTextBook.csv") {
+        if (daysHeld > 14) {
+            overDueDays = static_cast<int>(daysHeld - 14);
+            fineAmount = TB_fine * overDueDays;
+        }
+    } else if (type == "CSVs Files/Book/AddMagazine.csv") {
+        if (daysHeld > 21) {
+            overDueDays = static_cast<int>(daysHeld - 21);
+            fineAmount = M_fine * overDueDays;
+        }
+    }
+
+    // return (fineAmount > 0.0) ? fineAmount : 0.0;
+    return fineAmount;
+}
 
 
 void Book::setCategory(const string& input) { this->category = input; }

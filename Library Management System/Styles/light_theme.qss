@@ -119,10 +119,18 @@ QStackedWidget {
 #bookUnavailable_2,
 #error_fileSystem,
 #reserveSuccess,
-#alreadyInInventory {
+#alreadyInInventory,
+#returned,
+#fileSystem_error,
+#notBorrowed {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
+}
+#rateing {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #fdfdfd;
 }
 /*======================================================*/
 /*page 3 and 4*/
@@ -234,7 +242,8 @@ QStackedWidget {
 #error_password,
 #error_fine,
 #error_balance,
-#label_203 {
+#label_203,
+#label_290 {
     color: red;
 }
 /*======================================================*/
@@ -840,6 +849,7 @@ background-color: #b3b6b7;
 #MainMenu_4,
 #MainMenu_6,
 #BBookShelf,
+#BBookShelf_2,
 #BreserveBook,
 #MainMenu_7 {
 border: 1px solid #979a9a;
@@ -868,5 +878,66 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #MainMenu_7:hover {
+background-color: #b3b6b7;
+}
+#BBookShelf_2:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 11 -> page 4*/
+#Rback,
+#Rsubmit,
+#Rnext,
+#Rcancel {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#Rback:hover {
+background-color: #b3b6b7;
+}
+#Rsubmit:hover {
+background-color: #b3b6b7;
+}
+#Rnext:hover {
+background-color: #b3b6b7;
+}
+#Rcancel:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 11 -> page 5*/
+#MainMenu_R1,
+#MainMenu_R2,
+#MainMenu_R3,
+#rate_submit,
+#BBookShelf_5 {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#MainMenu_R1:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_R2:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_R3:hover {
+background-color: #b3b6b7;
+}
+#rate_submit:hover {
+background-color: #b3b6b7;
+}
+#BBookShelf_5:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 12*/
+#BackBookShelf {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#BackBookShelf:hover {
 background-color: #b3b6b7;
 }

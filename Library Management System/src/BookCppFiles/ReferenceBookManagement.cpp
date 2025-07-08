@@ -110,8 +110,7 @@ bool ReferenceBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, Q
 void ReferenceBook::searchBook(const string& input, QTableWidget *tableWidget_R) {
     tableWidget_R->setColumnCount(7);
     QStringList headers_R;
-    headers_R << "ID" << "Title" << "Writer" << "Category" << "Published"
-              << "Pages" << "Available";
+    headers_R << "ID" << "Title" << "Writer" << "Category" << "Published" << "Pages" << "Available";
 
     tableWidget_R->setHorizontalHeaderLabels(headers_R);
     tableWidget_R->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);

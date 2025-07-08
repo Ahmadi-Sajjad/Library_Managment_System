@@ -78,6 +78,11 @@ class RegularUser {
 
         virtual bool dosePasswordMatch(const string &usernameInput, const string &passwordInput);
 
+        void showBorrow(const string& UID, QTableWidget *table);
+
+        void showReservations(const string& UID, QTableWidget *table);
+
+        static BookStatus returnBook(const string& UID, const string& BID);
 
 };
 
@@ -86,7 +91,7 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
 
         void fineManagement();
 
-        bool addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password);
+        bool addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) override;
 
         bool dosePasswordMatch(const string &usernameInput, const string &passwordInput) override;
 
@@ -103,4 +108,6 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
         bool search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_Name, QLineEdit *P_LastName, QLineEdit *P_UserName, QLineEdit *P_Password, QLineEdit *P_Balance, QLineEdit *P_Fine, QLabel *P_UserType);
 
         bool editUser(string& p_uid, const string& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine);
+
+        static bool add_subtract_fine(const string& userID, const BookStatus& choice, const double& amount);
 };

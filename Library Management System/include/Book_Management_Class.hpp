@@ -29,7 +29,16 @@ enum BookStatus {
     FILE_ERROR,
     GENERAL_ERROR,
     AVAILABLE,
-    INBORROW
+    INBORROW,
+    NOT_BORROWED,
+    IMPOSSIBLE,
+    ADD,
+    SUBTRACT,
+    ONE_STAR,
+    TWO_STAR,
+    THREE_STAR,
+    FOUR_STAR,
+    FIVE_STAR
 };
 
 class Book {
@@ -44,6 +53,10 @@ class Book {
         bool situation;
         string bookID;
         static int BID;
+
+    private:
+        static double TB_fine;
+        static double M_fine;
     public:
 
         static void setFirstBookID(const int& input) { BID = input; }
@@ -92,6 +105,8 @@ class Book {
         static string findFileForBID(const string& bid);
 
         static string getBookInfo(const string& bid);
+
+        static double fineCalculator(const string& bid, const string& time_stamp);
 };
 
 class TextBook : public Book {

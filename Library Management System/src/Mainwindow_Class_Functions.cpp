@@ -561,6 +561,25 @@ void MainWindow::on_R_borrow_clicked() {
     }
 }
 
+void MainWindow::on_bookShelf_clicked() {
+    ui->label_B->show();
+    ui->label_R->hide();
+    string uid = ui->userID_regular->text().toStdString();
+    ui->B_R_table->setColumnCount(7);
+
+    QStringList headers;
+    headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages";
+    ui->B_R_table->setHorizontalHeaderLabels(headers);
+    ui->B_R_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(12);
+    }
+
+    RegularUser user;
+    user.showBorrow(uid, ui->B_R_table);
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 7
 void MainWindow::on_L_logout_clicked()
@@ -602,6 +621,42 @@ void MainWindow::on_Borrow_button_clicked() {
     if(ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(1);
     }
+}
+
+void MainWindow::on_Reserve_button_clicked() {
+    ui->label_B->hide();
+    ui->label_R->show();
+    string uid = ui->userID_regular->text().toStdString();
+    ui->B_R_table->setColumnCount(8);
+
+    QStringList headers;
+    headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Reserve Date" << "Reserve Time";
+    ui->B_R_table->setHorizontalHeaderLabels(headers);
+    ui->B_R_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(12);
+    }
+
+    RegularUser user;
+    user.showReservations(uid, ui->B_R_table);
+}
+
+void MainWindow::on_Return_button_clicked() {
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(3);
+    }
+
+    string uid = ui->userID_regular->text().toStdString();
+    ui->Rtable->setColumnCount(7);
+
+    QStringList headers;
+    headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages";
+    ui->Rtable->setHorizontalHeaderLabels(headers);
+    ui->Rtable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    RegularUser user;
+    user.showBorrow(uid, ui->Rtable);
 }
 
 // ==========================================================================
@@ -721,6 +776,13 @@ void MainWindow::on_Bnext_clicked() {
         ui->bookUnavailable_2->show();
         break;
     case INBORROW:
+        ui->BBookShelf_2->setEnabled(true);
+        ui->label_210->setText("The Book is already in your inventory");
+        ui->alreadyInInventory->show();
+        break;
+    case IMPOSSIBLE:
+        ui->BBookShelf_2->setDisabled(true);
+        ui->label_210->setText("You Cannot Borrow a Reference Book");
         ui->alreadyInInventory->show();
         break;
     case FILE_ERROR:
@@ -853,4 +915,234 @@ void MainWindow::on_BreserveBook_clicked() {
         ui->label_209->setText("Unexpected Error!!!");
         ui->reserveSuccess->show();
     }
+}
+
+void MainWindow::on_BBookShelf_clicked() {
+    MainWindow::on_bookShelf_clicked();
+    ui->bookBorrowed->hide();
+}
+
+void MainWindow::on_BBookShelf_2_clicked() {
+    MainWindow::on_bookShelf_clicked();
+    ui->alreadyInInventory->hide();
+}
+
+// ==========================================================================
+// page 11 -> 4
+void MainWindow::on_Rback_clicked() {
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->Rtable->setRowCount(0);
+    ui->RbookID_input->clear();
+    ui->Rtitle_line->clear();
+    ui->Rwriter_line->clear();
+    ui->Rcategory_line->clear();
+    ui->Rpublished_line->clear();
+    ui->Rmajor_line->clear();
+    ui->Rpages_line->clear();
+    ui->Rissue_line->clear();
+    ui->Rlevel_line->clear();
+    ui->Rnext->setDisabled(true);
+    ui->Rsubmit->setEnabled(true);
+}
+
+void MainWindow::on_Rcancel_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->Rtable->setRowCount(0);
+    ui->RbookID_input->clear();
+    ui->Rtitle_line->clear();
+    ui->Rwriter_line->clear();
+    ui->Rcategory_line->clear();
+    ui->Rpublished_line->clear();
+    ui->Rmajor_line->clear();
+    ui->Rpages_line->clear();
+    ui->Rissue_line->clear();
+    ui->Rlevel_line->clear();
+    ui->Rnext->setDisabled(true);
+    ui->Rsubmit->setEnabled(true);
+}
+
+void MainWindow::on_Rsubmit_clicked() {
+    bool found = false;
+    std::string id = ui->RbookID_input->text().toStdString();
+    string input = Book::findFileForBID(id);
+
+    if(input == "CSVs Files/Book/AddTextBook.csv") {
+        TextBook book;
+        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line, ui->Rmajor_line, ui->Rpublished_line, ui->Rpages_line, ui->Rlevel_line, ui->dump_1, ui->dump, ui->dump);
+        ui->Rissue_line->setDisabled(true);
+    } else if(input == "CSVs Files/Book/AddMagazine.csv") {
+        Magazine book;
+        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line,  ui->Rpublished_line, ui->Rpages_line, ui->Rissue_line, ui->dump_1, ui->dump, ui->dump);
+        ui->Rlevel_line->setDisabled(true);
+        ui->Rmajor_line->setDisabled(true);
+    } else if(input == "CSVs Files/Book/AddReferenceBook.csv") {
+        ReferenceBook book;
+        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line,  ui->Rpublished_line, ui->Rpages_line, ui->dump_1, ui->dump, ui->dump);
+        ui->Rissue_line->setDisabled(true);
+        ui->Rlevel_line->setDisabled(true);
+        ui->Rmajor_line->setDisabled(true);
+    }
+
+    if(!found) {
+        ui->Rtitle_line->clear();
+        ui->Rwriter_line->clear();
+        ui->Rcategory_line->clear();
+        ui->Rpublished_line->clear();
+        ui->Rmajor_line->clear();
+        ui->Rpages_line->clear();
+        ui->Rissue_line->clear();
+        ui->Rlevel_line->clear();
+        ui->Rnext->setDisabled(true);
+        ui->Rsubmit->setEnabled(true);
+    } else {
+        ui->Rnext->setEnabled(true);
+        ui->Rsubmit->setDisabled(true);
+    }
+}
+
+void MainWindow::on_Rnext_clicked() {
+    string bid = ui->RbookID_input->text().toStdString();
+    string uid = ui->userID_regular->text().toStdString();
+    if (uid.empty()) { return; }
+
+    RegularUser user;
+    BookStatus result = user.returnBook(uid, bid);
+
+    if (ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(4);
+    }
+
+    ui->returned->hide();
+    ui->notBorrowed->hide();
+    ui->fileSystem_error->hide();
+    ui->rateing->hide();
+    ui->MainMenu_R2->hide();
+
+    switch (result) {
+    case SUCCESS:
+        ui->returned->show();
+        ui->rateing->show();
+        break;
+    case NOT_BORROWED:
+        ui->notBorrowed->show();
+        break;
+    case FILE_ERROR:
+    case GENERAL_ERROR:
+        ui->error_fileSystem->show();
+        break;
+    default:
+        break;
+    }
+
+    ui->Rtable->setRowCount(0);
+    ui->RbookID_input->clear();
+    ui->Rtitle_line->clear();
+    ui->Rwriter_line->clear();
+    ui->Rcategory_line->clear();
+    ui->Rpublished_line->clear();
+    ui->Rmajor_line->clear();
+    ui->Rpages_line->clear();
+    ui->Rissue_line->clear();
+    ui->Rlevel_line->clear();
+    ui->Rnext->setDisabled(true);
+    ui->Rsubmit->setEnabled(true);
+}
+
+// ==========================================================================
+// page 11 -> 5
+void MainWindow::on_MainMenu_R1_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->fileSystem_error->hide();
+}
+
+void MainWindow::on_MainMenu_R2_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->returned->hide();
+}
+
+void MainWindow::on_MainMenu_R3_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->notBorrowed->hide();
+}
+
+void MainWindow::on_rate_submit_clicked() {
+    ui->MainMenu_R2->show();
+    ui->rateing->hide();
+    cout << "star:" << this->rate << endl;
+}
+
+void MainWindow::on_star1_clicked() {
+    this->rate = ONE_STAR;
+    cout << "a\n";
+}
+
+void MainWindow::on_star2_clicked() {
+    this->rate = TWO_STAR;
+    cout << "b\n";
+}
+
+void MainWindow::on_star3_clicked() {
+    this->rate = THREE_STAR;
+    cout << "c\n";
+}
+
+void MainWindow::on_star4_clicked() {
+    this->rate = FOUR_STAR;
+    cout << "d\n";
+}
+
+void MainWindow::on_star5_clicked() {
+    this->rate = FIVE_STAR;
+    cout << "e\n";
+}
+
+void MainWindow::on_BBookShelf_5_clicked() {
+    MainWindow::on_bookShelf_clicked();
+    ui->notBorrowed->hide();
+    ui->Rtable->setRowCount(0);
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+}
+
+/* -------------------------------------------------------------------------------------------------------*/
+// page 12
+void MainWindow::on_BackBookShelf_clicked() {
+    if(ui->label_B->isVisible()) {
+        if(ui->stackedWidget) {
+            ui->stackedWidget->setCurrentIndex(7);
+        }
+    } else {
+        if(ui->stackedWidget) {
+            ui->stackedWidget->setCurrentIndex(11);
+        }
+        if(ui->stackedWidget_3) {
+            ui->stackedWidget_3->setCurrentIndex(0);
+        }
+    }
+    ui->B_R_table->setRowCount(0);
+    ui->label_B->hide();
+    ui->label_R->hide();
 }
