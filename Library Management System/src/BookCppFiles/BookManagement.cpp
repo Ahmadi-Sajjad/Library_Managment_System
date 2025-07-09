@@ -62,6 +62,7 @@ void Book::setView(const string &input) { this->view = stoi(input); }
 void Book::setBorrow(const string &input) { this->borrow = stoi(input); }
 
 
+
 void Book::searchBook(const int& input_choice, const string& input, QTableWidget *tableWidget_TB, QTableWidget *tableWidget_M, QTableWidget *tableWidget_R) {
     tableWidget_TB->setColumnCount(9);
     QStringList headers;
@@ -1009,6 +1010,107 @@ void Book::increment_decrement_function(const string& bookID, const BookStatus& 
         } else {
             cout << "writing in file in increment decrement function failed" << endl;
         }
+    }
+}
+
+void Book::showAllBooks(QTableWidget *table, const BookStatus& sort_type) {
+
+    vector<BookSortData> allBooks;
+    const vector<string> bookFiles = {
+        "CSVs Files/Book/AddTextBook.csv",
+        "CSVs Files/Book/AddMagazine.csv",
+        "CSVs Files/Book/AddReferenceBook.csv"
+    };
+
+    for (const auto& filePath : bookFiles) {
+        fstream inputFile(filePath, ios::in);
+        if (!inputFile.is_open()) continue;
+
+        string h1, h2, line;
+        getline(inputFile, h1);
+        getline(inputFile, h2);
+
+        while (getline(inputFile, line)) {
+            stringstream ss(line);
+            string id, title, writer, category, published, p, s, specific_field, view, borrow, sum, count;
+            getline(ss, id, ',');
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, p, ',');
+            getline(ss, s, ',');
+
+            if (filePath.find("Reference") == string::npos) getline(ss, specific_field, ',');
+
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
+
+            BookSortData book;
+            book.id = cleanString(id);
+            book.title = cleanString(title);
+            book.writer = cleanString(writer);
+            book.category = cleanString(category);
+            book.published = cleanString(published);
+            book.views_str = cleanString(view);
+            book.borrows_str = cleanString(borrow);
+            book.formatted_rating = getRate(sum, count);
+
+            try {
+                book.numeric_views = stoi(book.views_str);
+                book.numeric_borrows = stoi(book.borrows_str);
+                book.numeric_rating = stoi(getRate(sum, count));
+            } catch (const std::exception&) {
+                book.numeric_views = 0;
+                book.numeric_borrows = 0;
+                book.numeric_rating = 0.0;
+            }
+
+            if (filePath.find("TextBook") != string::npos) book.type = "Text Book";
+            else if (filePath.find("Magazine") != string::npos) book.type = "Magazine";
+            else book.type = "Reference Book";
+
+            allBooks.push_back(book);
+        }
+        inputFile.close();
+    }
+
+    switch (sort_type) {
+    case VIEW:
+        sort(allBooks.begin(), allBooks.end(), [](const BookSortData& a, const BookSortData& b) {
+            return a.numeric_views > b.numeric_views;
+        });
+        break;
+    case BORROW:
+        sort(allBooks.begin(), allBooks.end(), [](const BookSortData& a, const BookSortData& b) {
+            return a.numeric_borrows > b.numeric_borrows;
+        });
+        break;
+    case RATE:
+        sort(allBooks.begin(), allBooks.end(), [](const BookSortData& a, const BookSortData& b) {
+            return a.numeric_rating > b.numeric_rating;
+        });
+        break;
+    case ALL:
+    default:
+        break;
+    }
+
+    table->setRowCount(0);
+    for (const auto& bookData : allBooks) {
+        int row = table->rowCount();
+        table->insertRow(row);
+        table->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(bookData.type)));
+        table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(bookData.id)));
+        table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(bookData.title)));
+        table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(bookData.writer)));
+        table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(bookData.category)));
+        table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(bookData.published)));
+        table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(bookData.views_str)));
+        table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(bookData.borrows_str)));
+        table->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(bookData.formatted_rating)));
     }
 }
 

@@ -335,6 +335,14 @@ private slots:
 
     void on_BBookShelf_5_clicked();
 
+    void on_BackPBook_clicked();
+
+    void on_R_popular_books_clicked();
+
+    void on_filter_clicked();
+
+    void on_R_loan_history_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;

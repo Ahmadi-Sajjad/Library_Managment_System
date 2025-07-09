@@ -84,6 +84,8 @@ class RegularUser {
 
         static BookStatus returnBook(const string& UID, const string& BID);
 
+        static void showLoanHistory(const string& UID, QTableWidget *table);
+
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {

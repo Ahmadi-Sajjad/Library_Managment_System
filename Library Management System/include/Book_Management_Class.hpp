@@ -24,7 +24,22 @@ public:
 
 enum BookStatus { SUCCESS, UNAVAILABLE, RESERVED_NOT_YOUR_TURN, FILE_ERROR, GENERAL_ERROR, AVAILABLE, INBORROW,
                   NOT_BORROWED, IMPOSSIBLE, ADD, SUBTRACT, ONE_STAR, TWO_STAR, THREE_STAR, FOUR_STAR, FIVE_STAR,
-                  VIEW, BORROW, SUM, COUNT };
+                  VIEW, BORROW, SUM, COUNT, ALL, RATE };
+
+struct BookSortData {
+    string type;
+    string id;
+    string title;
+    string writer;
+    string category;
+    string published;
+    string views_str;
+    string borrows_str;
+    string formatted_rating;
+    int numeric_views;
+    int numeric_borrows;
+    double numeric_rating;
+};
 
 class Book {
     protected:
@@ -100,6 +115,8 @@ class Book {
         static double fineCalculator(const string& bid, const string& time_stamp);
 
         static void increment_decrement_function(const string& bookID, const BookStatus& type, const BookStatus& choice, const int& amount = 1);
+
+        static void showAllBooks(QTableWidget *table, const BookStatus& sort_type = ALL);
 };
 
 class TextBook : public Book {

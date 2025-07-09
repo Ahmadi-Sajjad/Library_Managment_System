@@ -419,6 +419,56 @@ void RegularUser::showReservations(const string& UID, QTableWidget *table) {
     }
 }
 
+void RegularUser::showLoanHistory(const string& UID, QTableWidget *table) {
+    string historyFilePath = "CSVs Files/Regular Users/Loan History/" + UID + ".csv";
+
+    fstream inputFile(historyFilePath, ios::in);
+    if (!inputFile.is_open()) { return; }
+    string line, b_time, r_time, id, title, writer, category, pDate, pages, dump;
+
+    while (getline(inputFile, line)) {
+
+        stringstream ss(line);
+        getline(ss, b_time, ',');
+        getline(ss, id, ',');
+        getline(ss, title, ',');
+        getline(ss, writer, ',');
+        getline(ss, category, ',');
+        getline(ss, pDate, ',');
+        getline(ss, pages, ',');
+        getline(ss, dump, ',');
+        getline(ss, dump, ',');
+        getline(ss, dump, ',');
+        getline(ss, dump, ',');
+        getline(ss, dump, ',');
+        getline(ss, r_time, ',');
+
+        string type = Book::findFileForBID(id);
+
+        string Bdate = b_time.substr(0, 10);
+        string Rdate = r_time.substr(0, 10);
+
+        int row = table->rowCount();
+        table->insertRow(row);
+        table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+        table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+        table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+        table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+        table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pDate))));
+        table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(Bdate))));
+        table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(Rdate))));
+
+        if (type == "CSVs Files/Book/AddTextBook.csv") {
+
+            table->setItem(row, 0, new QTableWidgetItem("Text Book"));
+
+        } else if (type == "CSVs Files/Book/AddMagazine.csv") {
+
+            table->setItem(row, 0, new QTableWidgetItem("Magazine"));
+        }
+    }
+}
+
 //========================================================
 // borrow and reservation section
 bool RegularUser::reserveBook(const string& BID, const string& UID) {
@@ -667,6 +717,19 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         userFile << get_timestamp() << "," << bookInfo << "\n";
         userFile.close();
 
+        string path = "CSVs Files/Regular Users/Loan History/" + uid + ".csv";
+        fstream userFile_loanHistory(path, ios::app);
+        if (!userFile_loanHistory.is_open()) { return FILE_ERROR; }
+
+        if (bookInfo.empty()) {
+            userFile_loanHistory.close();
+            cout << "b\n";
+            return FILE_ERROR;
+        }
+
+        userFile_loanHistory << get_timestamp() << "," << bookInfo << "\n";
+        userFile_loanHistory.close();
+
         Book::change_return_Availiblity(2, bid, false);
         Book::increment_decrement_function(bid, BORROW, ADD);
 
@@ -767,7 +830,6 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID) {
             updated_borrow_list.push_back(borrowed_line);
 
         } else {
-
             bookWasFound = true;
             stringstream ss(borrowed_line);
             getline(ss, timeStamp, ',');
@@ -777,6 +839,32 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID) {
     if (!bookWasFound) {
         return NOT_BORROWED;
     }
+
+    string historyFilePath = "CSVs Files/Regular Users/Loan History/" + UID + ".csv";
+    vector<string> history_lines;
+    string line_1;
+
+    fstream inputFile_history(historyFilePath, ios::in);
+    if (inputFile_history.is_open()) {
+        while (getline(inputFile_history, line_1)) { if (!line_1.empty()) { history_lines.push_back(line_1); } }
+        inputFile_history.close();
+    }
+
+    for (int i = history_lines.size() - 1; i >= 0; --i) {
+        if (history_lines[i].find(BID) != string::npos) {
+            history_lines[i] += "," + get_timestamp();
+            break;
+        }
+    }
+
+    fstream outputFile_loanHistory(historyFilePath, ios::out);
+    if (outputFile_loanHistory.is_open()) {
+        for (const auto& updated_line : history_lines) {
+            outputFile_loanHistory << updated_line << "\n";
+        }
+        outputFile_loanHistory.close();
+    }
+
 
     fstream outputFile(userFilePath, ios::out);
     if (!outputFile.is_open()) {
