@@ -8,6 +8,7 @@
 #include <QTableView>
 #include <QFile>
 #include <QTextStream>
+#include <QList>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -26,6 +27,16 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
     setFixedSize(this->size());
     setWindowIcon(QIcon(":/icons/main_icon.png"));
+
+    gold_star = QIcon(":/icons/gold_star.png");
+    black_star = QIcon(":/icons/star_black_outline.png");
+    white_star = QIcon(":/icons/star_white_outline.png");
+
+    ui->star1->setIcon(gold_star);
+    ui->star2->setIcon(gold_star);
+    ui->star3->setIcon(gold_star);
+    ui->star4->setIcon(gold_star);
+    ui->star5->setIcon(gold_star);
 
     m_librarianLoginAttempts = 3;
     m_regularLoginAttempts = 3;
@@ -91,11 +102,11 @@ MainWindow::MainWindow(QWidget *parent)
     fs::create_directories("CSVs Files/Book/BIDs");
     fs::create_directories("CSVs Files/General");
     fs::create_directories("CSVs Files/Librarians");
-    fs::create_directories("CSVs Files/Librarians/Reserve");
-    fs::create_directories("CSVs Files/Librarians/Borrow");
+    fs::create_directories("CSVs Files/Librarians/Logs");
     fs::create_directories("CSVs Files/Regular Users");
     fs::create_directories("CSVs Files/Regular Users/Reserve");
     fs::create_directories("CSVs Files/Regular Users/Borrow");
+    fs::create_directories("CSVs Files/Regular Users/Logs");
 
 
     MainWindow::loadIDs();
@@ -565,10 +576,10 @@ void MainWindow::on_bookShelf_clicked() {
     ui->label_B->show();
     ui->label_R->hide();
     string uid = ui->userID_regular->text().toStdString();
-    ui->B_R_table->setColumnCount(7);
+    ui->B_R_table->setColumnCount(8);
 
     QStringList headers;
-    headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages";
+    headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages" << "Rating";
     ui->B_R_table->setHorizontalHeaderLabels(headers);
     ui->B_R_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
@@ -621,6 +632,9 @@ void MainWindow::on_Borrow_button_clicked() {
     if(ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(1);
     }
+    Book book;
+    std::string title = ui->BsearchInput->text().toStdString();
+    book.searchByTitle(title, ui->Btable);
 }
 
 void MainWindow::on_Reserve_button_clicked() {
@@ -648,10 +662,10 @@ void MainWindow::on_Return_button_clicked() {
     }
 
     string uid = ui->userID_regular->text().toStdString();
-    ui->Rtable->setColumnCount(7);
+    ui->Rtable->setColumnCount(8);
 
     QStringList headers;
-    headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages";
+    headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages" << "Rating";
     ui->Rtable->setHorizontalHeaderLabels(headers);
     ui->Rtable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
@@ -681,7 +695,6 @@ void MainWindow::on_Bback_clicked() {
     ui->Bmajor_line->clear();
     ui->Bpages_line->clear();
     ui->Bissue_line->clear();
-    ui->Blevel_line->clear();
     ui->Bnext->setDisabled(true);
     ui->Bsubmit->setEnabled(true);
 }
@@ -703,7 +716,6 @@ void MainWindow::on_Bcancel_clicked() {
     ui->Bmajor_line->clear();
     ui->Bpages_line->clear();
     ui->Bissue_line->clear();
-    ui->Blevel_line->clear();
     ui->Bnext->setDisabled(true);
     ui->Bsubmit->setEnabled(true);
 }
@@ -715,18 +727,16 @@ void MainWindow::on_Bsubmit_clicked() {
 
     if(input == "CSVs Files/Book/AddTextBook.csv") {
         TextBook book;
-        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line, ui->Bmajor_line, ui->Bpublished_line, ui->Bpages_line, ui->Blevel_line, ui->dump_1, ui->dump, ui->dump);
+        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line, ui->Bmajor_line, ui->Bpublished_line, ui->Bpages_line, ui->dump_1, ui->dump, ui->dump, ui->dump, ui->dump);
         ui->Bissue_line->setDisabled(true);
     } else if(input == "CSVs Files/Book/AddMagazine.csv") {
         Magazine book;
-        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line,  ui->Bpublished_line, ui->Bpages_line, ui->Bissue_line, ui->dump_1, ui->dump, ui->dump);
-        ui->Blevel_line->setDisabled(true);
+        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line,  ui->Bpublished_line, ui->Bpages_line, ui->Bissue_line, ui->dump_1, ui->dump, ui->dump, ui->dump, ui->dump);
         ui->Bmajor_line->setDisabled(true);
     } else if(input == "CSVs Files/Book/AddReferenceBook.csv") {
         ReferenceBook book;
-        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line,  ui->Bpublished_line, ui->Bpages_line, ui->dump_1, ui->dump, ui->dump);
+        found = book.search_edit(id, ui->dump, ui->Btitle_line, ui->Bwriter_line, ui->Bcategory_line,  ui->Bpublished_line, ui->Bpages_line, ui->dump_1, ui->dump, ui->dump, ui->dump, ui->dump);
         ui->Bissue_line->setDisabled(true);
-        ui->Blevel_line->setDisabled(true);
         ui->Bmajor_line->setDisabled(true);
     }
 
@@ -738,7 +748,6 @@ void MainWindow::on_Bsubmit_clicked() {
         ui->Bmajor_line->clear();
         ui->Bpages_line->clear();
         ui->Bissue_line->clear();
-        ui->Blevel_line->clear();
         ui->Bnext->setDisabled(true);
         ui->Bsubmit->setEnabled(true);
     } else {
@@ -804,10 +813,10 @@ void MainWindow::on_Bnext_clicked() {
         ui->Bmajor_line->clear();
         ui->Bpages_line->clear();
         ui->Bissue_line->clear();
-        ui->Blevel_line->clear();
         ui->Bnext->setDisabled(true);
         ui->Bsubmit->setEnabled(true);
     }
+    Book::increment_decrement_function(bid,VIEW,ADD);
 }
 
 // ==========================================================================
@@ -840,7 +849,6 @@ void MainWindow::on_MainMenu_2_clicked() {
     ui->Bmajor_line->clear();
     ui->Bpages_line->clear();
     ui->Bissue_line->clear();
-    ui->Blevel_line->clear();
     ui->Bnext->setDisabled(true);
     ui->Bsubmit->setEnabled(true);
 }
@@ -883,7 +891,6 @@ void MainWindow::on_MainMenu_6_clicked() {
     ui->Bmajor_line->clear();
     ui->Bpages_line->clear();
     ui->Bissue_line->clear();
-    ui->Blevel_line->clear();
     ui->Bnext->setDisabled(true);
     ui->Bsubmit->setEnabled(true);
 }
@@ -920,11 +927,17 @@ void MainWindow::on_BreserveBook_clicked() {
 void MainWindow::on_BBookShelf_clicked() {
     MainWindow::on_bookShelf_clicked();
     ui->bookBorrowed->hide();
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
 }
 
 void MainWindow::on_BBookShelf_2_clicked() {
     MainWindow::on_bookShelf_clicked();
     ui->alreadyInInventory->hide();
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
 }
 
 // ==========================================================================
@@ -975,16 +988,16 @@ void MainWindow::on_Rsubmit_clicked() {
 
     if(input == "CSVs Files/Book/AddTextBook.csv") {
         TextBook book;
-        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line, ui->Rmajor_line, ui->Rpublished_line, ui->Rpages_line, ui->Rlevel_line, ui->dump_1, ui->dump, ui->dump);
+        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line, ui->Rmajor_line, ui->Rpublished_line, ui->Rpages_line, ui->dump_1, ui->dump, ui->dump, ui->dump, ui->dump);
         ui->Rissue_line->setDisabled(true);
     } else if(input == "CSVs Files/Book/AddMagazine.csv") {
         Magazine book;
-        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line,  ui->Rpublished_line, ui->Rpages_line, ui->Rissue_line, ui->dump_1, ui->dump, ui->dump);
+        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line,  ui->Rpublished_line, ui->Rpages_line, ui->Rissue_line, ui->dump_1, ui->dump, ui->dump, ui->dump, ui->dump);
         ui->Rlevel_line->setDisabled(true);
         ui->Rmajor_line->setDisabled(true);
     } else if(input == "CSVs Files/Book/AddReferenceBook.csv") {
         ReferenceBook book;
-        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line,  ui->Rpublished_line, ui->Rpages_line, ui->dump_1, ui->dump, ui->dump);
+        found = book.search_edit(id, ui->dump, ui->Rtitle_line, ui->Rwriter_line, ui->Rcategory_line,  ui->Rpublished_line, ui->Rpages_line, ui->dump_1, ui->dump, ui->dump, ui->dump, ui->dump);
         ui->Rissue_line->setDisabled(true);
         ui->Rlevel_line->setDisabled(true);
         ui->Rmajor_line->setDisabled(true);
@@ -1042,7 +1055,6 @@ void MainWindow::on_Rnext_clicked() {
     }
 
     ui->Rtable->setRowCount(0);
-    ui->RbookID_input->clear();
     ui->Rtitle_line->clear();
     ui->Rwriter_line->clear();
     ui->Rcategory_line->clear();
@@ -1065,6 +1077,7 @@ void MainWindow::on_MainMenu_R1_clicked() {
         ui->stackedWidget_3->setCurrentIndex(0);
     }
     ui->fileSystem_error->hide();
+    ui->RbookID_input->clear();
 }
 
 void MainWindow::on_MainMenu_R2_clicked() {
@@ -1075,6 +1088,7 @@ void MainWindow::on_MainMenu_R2_clicked() {
         ui->stackedWidget_3->setCurrentIndex(0);
     }
     ui->returned->hide();
+    ui->RbookID_input->clear();
 }
 
 void MainWindow::on_MainMenu_R3_clicked() {
@@ -1085,37 +1099,75 @@ void MainWindow::on_MainMenu_R3_clicked() {
         ui->stackedWidget_3->setCurrentIndex(0);
     }
     ui->notBorrowed->hide();
+    ui->RbookID_input->clear();
 }
 
 void MainWindow::on_rate_submit_clicked() {
     ui->MainMenu_R2->show();
     ui->rateing->hide();
-    cout << "star:" << this->rate << endl;
+    string bid = ui->RbookID_input->text().toStdString();
+    bid = cleanString(bid);
+    switch(this->rate) {
+        case ONE_STAR: Book::increment_decrement_function(bid, SUM, ADD, 1);
+            break;
+        case TWO_STAR: Book::increment_decrement_function(bid, SUM, ADD, 2);
+            break;
+        case THREE_STAR: Book::increment_decrement_function(bid, SUM, ADD, 3);
+            break;
+        case FOUR_STAR: Book::increment_decrement_function(bid, SUM, ADD, 4);
+            break;
+        case FIVE_STAR: Book::increment_decrement_function(bid, SUM, ADD, 5);
+            break;
+        default:
+            break;
+    }
+    Book::increment_decrement_function(bid, COUNT, ADD);
+}
+
+void MainWindow::updateStarIcons(int rating) {
+
+    QList<QToolButton*> stars;
+
+    stars.append(ui->star1);
+    stars.append(ui->star2);
+    stars.append(ui->star3);
+    stars.append(ui->star4);
+    stars.append(ui->star5);
+
+    const QIcon& unselectedStar = isLightTheme ? black_star : white_star;
+
+    for (int i = 0; i < stars.size(); ++i) {
+        if (i < rating) {
+            stars[i]->setIcon(gold_star);
+        } else {
+            stars[i]->setIcon(unselectedStar);
+        }
+    }
 }
 
 void MainWindow::on_star1_clicked() {
     this->rate = ONE_STAR;
-    cout << "a\n";
+    updateStarIcons(1);
 }
 
 void MainWindow::on_star2_clicked() {
     this->rate = TWO_STAR;
-    cout << "b\n";
+    updateStarIcons(2);
 }
 
 void MainWindow::on_star3_clicked() {
     this->rate = THREE_STAR;
-    cout << "c\n";
+    updateStarIcons(3);
 }
 
 void MainWindow::on_star4_clicked() {
     this->rate = FOUR_STAR;
-    cout << "d\n";
+    updateStarIcons(4);
 }
 
 void MainWindow::on_star5_clicked() {
     this->rate = FIVE_STAR;
-    cout << "e\n";
+    updateStarIcons(5);
 }
 
 void MainWindow::on_BBookShelf_5_clicked() {

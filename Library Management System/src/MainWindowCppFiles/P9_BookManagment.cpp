@@ -71,12 +71,6 @@ void MainWindow::on_TB_addBook_clicked() {
     bool ok = false;
     int pa_pages = ui->TB_pages->text().trimmed().toInt(&ok);
 
-    ui->TB_level->setMinimum(1);
-    ui->TB_level->setMaximum(10);
-    ui->TB_level->setSingleStep(1);
-    int q_level = ui->TB_level->value();
-    std::string l_level = to_string(q_level);
-
     QString qmajor = ui->TB_major->text();
     std::string m_major = qmajor.toStdString();
 
@@ -87,7 +81,6 @@ void MainWindow::on_TB_addBook_clicked() {
     bool isMajorValid = Validation::isValidString(m_major);
     bool isPDateValid = Validation::isValidDate(p_PDate);
     bool isPagesValid = ok && (pa_pages > 0);
-    bool isLevelValid = Validation::isValidLevel(l_level);
 
     if(!isTitleValid) {
         ui->title_error->setText("It must be (a-z)/(A-Z).");
@@ -131,9 +124,9 @@ void MainWindow::on_TB_addBook_clicked() {
         ui->pages_error->hide();
     }
 
-    if(isLevelValid && isTitleValid && isWriterValid && isMajorValid && isCategoryValid && isCategoryValid && isPDateValid && isPagesValid) {
+    if(isTitleValid && isWriterValid && isMajorValid && isCategoryValid && isCategoryValid && isPDateValid && isPagesValid) {
         TextBook book;
-        success = book.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation, l_level, m_major);
+        success = book.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation, m_major);
         id = book.getBookID();
 
         if(success) {
@@ -147,7 +140,6 @@ void MainWindow::on_TB_addBook_clicked() {
             ui->S_category->setText(QString::fromStdString(c_category));
             ui->S_pDate->setText(QString::fromStdString(p_PDate));
             ui->S_pages->setText(QString::fromStdString(to_string(pa_pages)));
-            ui->S_level->setText(QString::fromStdString(l_level));
             s_situation ? ui->S_exist->setText("YES") : ui->S_exist->setText("NO");
             MainWindow::clean();
         }
@@ -379,7 +371,6 @@ void MainWindow::clean() {
     ui->TB_major->clear();
     ui->TB_category->clear();
     ui->TB_pages->clear();
-    ui->TB_level->setValue(1);
 
     ui->M_title->clear();
     ui->M_writer->clear();
@@ -679,7 +670,7 @@ void MainWindow::on_search_edit_clicked() {
     std::string id = ui->bookID_search_Edit->text().toStdString();
     flag = temp.search_edit(id, ui->save_BID, ui->title_lineEdit, ui->writer_lineEdit,ui->category_lineEdit,
                             ui->major_lineEdit, ui->pDate_lineEdit, ui->pages_lineEdit,
-                            ui->level_lineEdit, ui->exist_lineEdit, ui->save_view, ui->save_borrow);
+                            ui->exist_lineEdit, ui->save_view, ui->save_borrow, ui->save_sum_1, ui->save_count_1);
 
     ui->frame_20->hide();
     ui->S_table_10->setRowCount(0);
@@ -694,7 +685,6 @@ void MainWindow::on_search_edit_clicked() {
         ui->c_error->hide();
         ui->pD_error->hide();
         ui->p_error->hide();
-        ui->l_error->hide();
     } else {
         ui->edit_notFound->show();
         ui->edit_notFound->setText("Book Not Found!, Try Searching it First.");
@@ -707,7 +697,6 @@ void MainWindow::on_cancelEdit_clicked() {
     ui->title_lineEdit->clear();
     ui->writer_lineEdit->clear();
     ui->category_lineEdit->clear();
-    ui->level_lineEdit->clear();
     ui->exist_lineEdit->clear();
     ui->pages_lineEdit->clear();
     ui->pDate_lineEdit->clear();
@@ -720,7 +709,6 @@ void MainWindow::on_cancelEdit_clicked() {
     ui->c_error->hide();
     ui->pD_error->hide();
     ui->p_error->hide();
-    ui->l_error->hide();
 }
 
 void MainWindow::on_OK_edit_clicked() {
@@ -738,11 +726,12 @@ void MainWindow::on_confirm_edit_clicked() {
     std::string c_category = ui->category_lineEdit->text().toStdString();
     std::string p_PDate = ui->pDate_lineEdit->text().toStdString();
     std::string pa_pages = ui->pages_lineEdit->text().toStdString();
-    std::string l_level = ui->level_lineEdit->text().toStdString();
     std::string m_major = ui->major_lineEdit->text().toStdString();
     bool s_situation = (ui->exist_lineEdit->text().toStdString()) == "YES" ? true : false;
     std::string v_view = ui->save_view->text().toStdString();
     std::string b_borrow = ui->save_borrow->text().toStdString();
+    std::string s_sum = ui->save_sum_1->text().toStdString();
+    std::string c_count = ui->save_count_1->text().toStdString();
 
 
     bool isTitleValid = Validation::isValidString(t_title);
@@ -751,7 +740,6 @@ void MainWindow::on_confirm_edit_clicked() {
     bool isMajorValid = Validation::isValidString(m_major);
     bool isPDateValid = Validation::isValidDate(p_PDate);
     bool isPagesValid =(stoi(pa_pages) > 0);
-    bool isLevelValid = Validation::isValidLevel(l_level);
 
     if(!isTitleValid) {
         ui->t_error->setText("It must be (a-z)/(A-Z).");
@@ -789,15 +777,9 @@ void MainWindow::on_confirm_edit_clicked() {
 
                         } else {
                             ui->p_error->hide();
-                            if(!isLevelValid) {
-                                ui->l_error->setText("It must be Between 1-10.");
-                                ui->l_error->show();
+                            TextBook book;
+                            success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, m_major, v_view, b_borrow, s_sum, c_count);
 
-                            } else {
-                                ui->l_error->hide();
-                                TextBook book;
-                                success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, l_level, m_major, v_view, b_borrow);
-                            }
                         }
                     }
                 }
@@ -810,7 +792,6 @@ void MainWindow::on_confirm_edit_clicked() {
         ui->title_lineEdit->clear();
         ui->writer_lineEdit->clear();
         ui->category_lineEdit->clear();
-        ui->level_lineEdit->clear();
         ui->exist_lineEdit->clear();
         ui->pages_lineEdit->clear();
         ui->pDate_lineEdit->clear();
@@ -837,7 +818,6 @@ void MainWindow::on_Back_Edit_clicked() {
     ui->title_lineEdit->clear();
     ui->writer_lineEdit->clear();
     ui->category_lineEdit->clear();
-    ui->level_lineEdit->clear();
     ui->exist_lineEdit->clear();
     ui->pages_lineEdit->clear();
     ui->pDate_lineEdit->clear();
@@ -851,7 +831,6 @@ void MainWindow::on_Back_Edit_clicked() {
     ui->c_error->hide();
     ui->pD_error->hide();
     ui->p_error->hide();
-    ui->l_error->hide();
     ui->frame_20->hide();
     ui->S_table_10->setRowCount(0);
     count_1 = 1;
@@ -878,7 +857,6 @@ void MainWindow::on_MainMenu_Edit_clicked() {
     ui->title_lineEdit->clear();
     ui->writer_lineEdit->clear();
     ui->category_lineEdit->clear();
-    ui->level_lineEdit->clear();
     ui->exist_lineEdit->clear();
     ui->pages_lineEdit->clear();
     ui->pDate_lineEdit->clear();
@@ -892,7 +870,6 @@ void MainWindow::on_MainMenu_Edit_clicked() {
     ui->c_error->hide();
     ui->pD_error->hide();
     ui->p_error->hide();
-    ui->l_error->hide();
     ui->frame_17->hide();
     ui->S_table_10->setRowCount(0);
     count_1 = 1;
@@ -1031,7 +1008,7 @@ void MainWindow::on_search_edit_5_clicked() {
     ui->bookID_search_Edit_5->setDisabled(true);
     std::string id = ui->bookID_search_Edit_5->text().toStdString();
     flag = temp.search_edit(id, ui->save_BID_5, ui->title_lineEdit_5, ui->writer_lineEdit_5, ui->category_lineEdit_5, ui->pDate_lineEdit_5,
-                            ui->pages_lineEdit_5, ui->issue_lineEdit, ui->exist_lineEdit_5, ui->save_view_5, ui->save_borrow_5);
+                            ui->pages_lineEdit_5, ui->issue_lineEdit, ui->exist_lineEdit_5, ui->save_view_5, ui->save_borrow_5, ui->save_sum_2, ui->save_count_2);
 
     ui->frame_24->hide();
     ui->S_table_14->setRowCount(0);
@@ -1081,17 +1058,18 @@ void MainWindow::on_cancelEdit_5_clicked() {
 
 void MainWindow::on_confirm_edit_5_clicked() {
     bool success;
-    std::string i_id = ui->save_BID_5->text().toStdString();
-    std::string t_title = ui->title_lineEdit_5->text().toStdString();
-    std::string w_writer = ui->writer_lineEdit_5->text().toStdString();
-    std::string c_category = ui->category_lineEdit_5->text().toStdString();
-    std::string p_PDate = ui->pDate_lineEdit_5->text().toStdString();
-    std::string pa_pages = ui->pages_lineEdit_5->text().toStdString();
-    std::string i_issue = ui->issue_lineEdit->text().toStdString();
+    string i_id = ui->save_BID_5->text().toStdString();
+    string t_title = ui->title_lineEdit_5->text().toStdString();
+    string w_writer = ui->writer_lineEdit_5->text().toStdString();
+    string c_category = ui->category_lineEdit_5->text().toStdString();
+    string p_PDate = ui->pDate_lineEdit_5->text().toStdString();
+    string pa_pages = ui->pages_lineEdit_5->text().toStdString();
+    string i_issue = ui->issue_lineEdit->text().toStdString();
     bool s_situation = (ui->exist_lineEdit_5->text().toStdString()) == "YES" ? true : false;
-    std::string v_view = ui->save_view_5->text().toStdString();
-    std::string b_borrow = ui->save_borrow_5->text().toStdString();
-
+    string v_view = ui->save_view_5->text().toStdString();
+    string b_borrow = ui->save_borrow_5->text().toStdString();
+    string s_sum = ui->save_sum_2->text().toStdString();
+    string c_count = ui->save_count_2->text().toStdString();
 
     bool isTitleValid = Validation::isValidString(t_title);
     bool isWriterValid = Validation::isValidString(w_writer);
@@ -1137,7 +1115,7 @@ void MainWindow::on_confirm_edit_5_clicked() {
                         } else {
                             ui->i_error->hide();
                             Magazine book;
-                            success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, i_issue, v_view, b_borrow);
+                            success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, i_issue, v_view, b_borrow, s_sum, c_count);
                         }
                     }
                 }
@@ -1263,7 +1241,7 @@ void MainWindow::on_search_edit_6_clicked() {
     ui->bookID_search_Edit_6->setDisabled(true);
     std::string id = ui->bookID_search_Edit_6->text().toStdString();
     flag = temp.search_edit(id, ui->save_BID_6, ui->title_lineEdit_6, ui->writer_lineEdit_6, ui->category_lineEdit_6, ui->pDate_lineEdit_6,
-                            ui->pages_lineEdit_6, ui->exist_lineEdit_6, ui->save_view_6, ui->save_borrow_6);
+                            ui->pages_lineEdit_6, ui->exist_lineEdit_6, ui->save_view_6, ui->save_borrow_6, ui->save_sum, ui->save_count);
 
     ui->frame_26->hide();
     ui->S_table_15->setRowCount(0);
@@ -1319,6 +1297,8 @@ void MainWindow::on_confirm_edit_6_clicked() {
     bool s_situation = (ui->exist_lineEdit_6->text().toStdString()) == "YES" ? true : false;
     std::string v_view = ui->save_view_6->text().toStdString();
     std::string b_borrow = ui->save_borrow_6->text().toStdString();
+    string s_sum = ui->save_sum->text().toStdString();
+    string c_count = ui->save_count->text().toStdString();
 
     bool isTitleValid = Validation::isValidString(t_title);
     bool isWriterValid = Validation::isValidString(w_writer);
@@ -1357,7 +1337,7 @@ void MainWindow::on_confirm_edit_6_clicked() {
                     } else {
                         ui->p_error_6->hide();
                         ReferenceBook book;
-                        success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, v_view, b_borrow);
+                        success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, v_view, b_borrow, s_sum, c_count);
                     }
                 }
             }

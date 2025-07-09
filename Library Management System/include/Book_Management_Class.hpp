@@ -22,24 +22,9 @@ public:
     }
 };
 
-enum BookStatus {
-    SUCCESS,
-    UNAVAILABLE,
-    RESERVED_NOT_YOUR_TURN,
-    FILE_ERROR,
-    GENERAL_ERROR,
-    AVAILABLE,
-    INBORROW,
-    NOT_BORROWED,
-    IMPOSSIBLE,
-    ADD,
-    SUBTRACT,
-    ONE_STAR,
-    TWO_STAR,
-    THREE_STAR,
-    FOUR_STAR,
-    FIVE_STAR
-};
+enum BookStatus { SUCCESS, UNAVAILABLE, RESERVED_NOT_YOUR_TURN, FILE_ERROR, GENERAL_ERROR, AVAILABLE, INBORROW,
+                  NOT_BORROWED, IMPOSSIBLE, ADD, SUBTRACT, ONE_STAR, TWO_STAR, THREE_STAR, FOUR_STAR, FIVE_STAR,
+                  VIEW, BORROW, SUM, COUNT };
 
 class Book {
     protected:
@@ -50,6 +35,8 @@ class Book {
         string pages;
         int view = 0;
         int borrow = 0;
+        int sum;
+        int count;
         bool situation;
         string bookID;
         static int BID;
@@ -74,6 +61,10 @@ class Book {
 
         void setBorrow(const string& input);
 
+        void setSum(const int& input);
+
+        void setCount(const int& input);
+
         void setView(const string& input);
 
         void setBookIDManual(const string& input);
@@ -94,7 +85,7 @@ class Book {
 
         int deleteBookSearch(const string& BID, QLabel *P_BID, QLabel *P_Title, QLabel *P_Writer, QLabel *P_Category, QLabel *P_PDate, QLabel *P_Pages, QLabel *P_Exist);
 
-        bool deleteBook(string& BookID, const string& input);
+        bool deleteBook(string& BookID, const string& input, bool deleteIndividualFile = false);
 
         void listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable, QTableWidget* referenceBookTable);
 
@@ -107,24 +98,23 @@ class Book {
         static string getBookInfo(const string& bid);
 
         static double fineCalculator(const string& bid, const string& time_stamp);
+
+        static void increment_decrement_function(const string& bookID, const BookStatus& type, const BookStatus& choice, const int& amount = 1);
 };
 
 class TextBook : public Book {
     private:
-        string level;
         string major;
     public:
 
-        void setLevel(const string& input);
-
         void setMajor(const string& input);
 
-        bool addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_level, const string& p_major);
+        bool addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_major);
 
         // void sortBook() override;
-        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_Major, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Level, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow);
+        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_Major, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count);
 
-        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_level, const string& p_major, const string& p_view, const string& p_borrow);
+        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_major, const string& p_view, const string& p_borrow, const string& p_sum, const string& p_count);
 
         void searchBook(const string &input, QTableWidget *tableWidget_TB);
 
@@ -140,9 +130,9 @@ class Magazine : public Book {
         bool addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& i_issue);
 
         // void sortBook() override;
-        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_issue, const string& p_view, const string& p_borrow);
+        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_issue, const string& p_view, const string& p_borrow, const string& p_sum, const string& p_count);
 
-        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Issue, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow);
+        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Issue, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count);
 
         void searchBook(const string& input, QTableWidget *tableWidget_M);
 
@@ -155,9 +145,9 @@ class ReferenceBook : public Book {
         bool addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation);
 
         // void sortBook() override;
-        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_view, const string& p_borrow);
+        bool editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_view, const string& p_borrow, const string& p_sum, const string& p_count);
 
-        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow);
+        bool search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count);
 
         void searchBook(const string& input, QTableWidget *tableWidget_R);
 };

@@ -931,6 +931,14 @@ background-color: #b3b6b7;
 #BBookShelf_5:hover {
 background-color: #b3b6b7;
 }
+#star1,
+#star2,
+#star3,
+#star4,
+#star5 {
+    background-color: transparent;
+    border: none;
+}
 /*======================================================*/
 /*page 12*/
 #BackBookShelf {

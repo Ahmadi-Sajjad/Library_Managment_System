@@ -11,6 +11,8 @@
 
 using namespace std;
 
+string cleanString(const string &s);
+
 string get_timestamp() {
 
     auto now = chrono::system_clock::now();
@@ -41,7 +43,35 @@ double timeDiff(const string& past_timestamp) {
     return difference_in_hours;
 }
 
-string cleanString(const string &s);
+const string getRate(const string& p_sum, const string& p_count) {
+    double sum_val = 0.0;
+    double count_val = 0.0;
+    double average_rate = 0.0;
+
+    try {
+        sum_val = stod(cleanString(p_sum));
+        count_val = stod(cleanString(p_count));
+    } catch (const invalid_argument& ia) {
+        cout << "error conveting stoi in getRate function \n";
+        return "0 ⭐";
+    }
+
+    if (count_val > 0) {
+        average_rate = sum_val / count_val;
+    }
+
+    stringstream ss;
+    ss << average_rate;
+    string result = ss.str();
+
+    if (result.length() > 4) {
+        result = result.substr(0, 4);
+        if (result.back() == '.') {
+            result.pop_back();
+        }
+    }
+    return result;
+}
 
 string getUserPathFile(const string &uid) {
     string userFilePath;
@@ -283,7 +313,7 @@ void RegularUser::showBorrow(const string& UID, QTableWidget *table) {
 
         while (getline(inputFile, line)) {
             stringstream ss(line);
-            string time, id, title, writer, category, published, pages;
+            string time, id, title, writer, category, published, pages, issue, major, view, borrow, sum, count;
 
             getline(ss, time, ',');
             getline(ss, id, ',');
@@ -293,7 +323,30 @@ void RegularUser::showBorrow(const string& UID, QTableWidget *table) {
             getline(ss, published, ',');
             getline(ss, pages, ',');
 
-            string type = Book::findFileForBID(id);
+            string path = Book::findFileForBID(id);
+            if (path.find("AddTextBook.csv") != string::npos) {
+                getline(ss, major, ',');
+                getline(ss, view, ',');
+                getline(ss, borrow, ',');
+                getline(ss, sum, ',');
+                getline(ss, count, ',');
+
+            } else if (path.find("AddReferenceBook.csv") != string::npos) {
+                getline(ss, view, ',');
+                getline(ss, borrow, ',');
+                getline(ss, sum, ',');
+                getline(ss, count, ',');
+
+            } else if (path.find("AddMagazine.csv") != string::npos) {
+                getline(ss, issue, ',');
+                getline(ss, view, ',');
+                getline(ss, borrow, ',');
+                getline(ss, sum, ',');
+                getline(ss, count, ',');
+            }
+
+            string rate = getRate(sum, count);
+            rate += "  ⭐";
             int row = table->rowCount();
             table->insertRow(row);
 
@@ -303,12 +356,13 @@ void RegularUser::showBorrow(const string& UID, QTableWidget *table) {
             table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
             table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
             table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
+            table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
 
-            if (type == "CSVs Files/Book/AddTextBook.csv") {
+            if (path == "CSVs Files/Book/AddTextBook.csv") {
 
                 table->setItem(row, 0, new QTableWidgetItem("Text Book"));
 
-            } else if (type == "CSVs Files/Book/AddMagazine.csv") {
+            } else if (path == "CSVs Files/Book/AddMagazine.csv") {
 
                 table->setItem(row, 0, new QTableWidgetItem("Magazine"));
             }
@@ -614,6 +668,7 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         userFile.close();
 
         Book::change_return_Availiblity(2, bid, false);
+        Book::increment_decrement_function(bid, BORROW, ADD);
 
         if (!this->reserve_queue.empty()) {
             this->updateReservationFileAfterBorrow(bid, uid);

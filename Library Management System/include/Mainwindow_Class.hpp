@@ -331,6 +331,7 @@ private slots:
 
     void on_Rnext_clicked();
 
+    void updateStarIcons(int rating);
 
     void on_BBookShelf_5_clicked();
 
@@ -338,5 +339,8 @@ private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;
+    QIcon gold_star;
+    QIcon black_star;
+    QIcon white_star;
 };
 #endif // MAINWINDOW_H

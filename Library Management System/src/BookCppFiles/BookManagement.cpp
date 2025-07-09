@@ -10,98 +10,6 @@
 #include <QHeaderView>
 using namespace std;
 
-/*int validNumbers(int min, int max) {
-    while (true) {
-        string input;
-        getline(cin, input);
-        stringstream ss(input);
-        int number;
-        if (ss >> number && !(ss >> input)) {
-            if (number >= min && number <= max)
-                return number;
-            else
-                cout << "Number out of valid range. Try again: ";
-        } else {
-            cout << "Invalid input. Please enter a number: ";
-        }
-    }
-}
-
-string DateEditing() {
-    bool check = true;
-    int year, month, day;
-    while (check) {
-        string date;
-        getline(cin, date);
-        stringstream ss(date);
-        if (!(ss >> year >> month >> day)) {
-            cout << ("Invalid format. Please enter like this: YYYY MM DD\n");
-            continue;
-        } else if (month > 12 || month < 1) {
-            cout << ("Invalid month. Please enter like a number between 1 to 12\n");
-            continue;
-        } else if (day > 30 || day < 1) {
-            cout << ("Invalid day. Please enter like a number between 1 to 30\n");
-            continue;
-        }
-        check = false;
-    }
-    stringstream formatted;
-    formatted << setfill('0') << setw(4) << year << '/' << setw(2) << month << '/' << setw(2) << day;
-    return formatted.str();
-}
-
-string trueOrFalseEditing() {
-    bool check = true;
-    string result;
-    while (check) {
-        getline(cin, result);
-        result[0] = toupper(result[0]);
-        for (int i = 1; i < result.length(); i++) {
-            result[i] = tolower(result[i]);
-        }
-        if (result != "True" && result != "False") {
-            cout << ("Invalid input. Please enter only True or False");
-            continue;
-        }
-        else{
-            check = false;
-        }
-    }
-    if (result == "True") {
-        return "True";
-    } else
-        return "False";
-}
-
-string textEditing(){
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            input = trySetText(input);
-            return input;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}
-
-string numbersEditing(){
-    while (true) {
-        string input;
-        getline(cin, input);
-        try {
-            input = trySetNumbers(input);
-            return input;
-        }
-        catch (const InvalidInput &title) {
-            cout << title.what() << '\n';
-        }
-    }
-}*/
-
 int Book::BID = 1000;
 double Book::TB_fine = 5;
 double Book::M_fine = 2;
@@ -117,6 +25,8 @@ string cleanString(const string &s) {
     return result;
 }
 
+const string getRate(const string& p_sum, const string& p_count);
+
 bool containsCaseInsensitive(const string& t_title, const string& search) {
     if (search.empty()) {
         return true;
@@ -128,11 +38,35 @@ bool containsCaseInsensitive(const string& t_title, const string& search) {
     return lowerTitle.find(lowerSearch) != std::string::npos;
 }
 
+
+void Book::setSum(const int& input) { this->sum = input; }
+
+void Book::setCount(const int &input) { this->count = input; }
+
+void Book::setCategory(const string& input) { this->category = input; }
+
+void Book::setTitle(const string& input) { this->title = input;}
+
+void Book::setWriter(const string& input) { this->writer = input; }
+
+void Book::setPublicationDate(const string& input) { this->publicationDate = input; }
+
+void Book::setPages(const string& input) { this->pages = input; }
+
+void Book::setSituation(const bool& input) { this->situation = input; }
+
+void Book::setBookIDManual(const string& input) { this->bookID = input; }
+
+void Book::setView(const string &input) { this->view = stoi(input); }
+
+void Book::setBorrow(const string &input) { this->borrow = stoi(input); }
+
+
 void Book::searchBook(const int& input_choice, const string& input, QTableWidget *tableWidget_TB, QTableWidget *tableWidget_M, QTableWidget *tableWidget_R) {
     tableWidget_TB->setColumnCount(9);
     QStringList headers;
     headers << "ID" << "Title" << "Writer" << "Category" << "Published"
-            << "Pages" << "Available" << "Level" << "Major";
+            << "Pages" << "Available" << "Major" << "Rating";
 
     tableWidget_TB->setHorizontalHeaderLabels(headers);
     tableWidget_TB->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -148,7 +82,7 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
             }
 
             std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, level, major;
+            std::string id, title, writer, category, published, pages, situation, major, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -156,8 +90,11 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
             getline(ss, published, ',');
             getline(ss, pages, ',');
             getline(ss, situation, ',');
-            getline(ss, level, ',');
             getline(ss, major, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
 
             bool match = false;
             if (input_choice == 1) {
@@ -166,11 +103,14 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
                     match = true;
             } else if (input_choice == 2) {
 
-                if (cleanString(input) == cleanString(title))
+                if (containsCaseInsensitive(cleanString(title), input))
                     match = true;
             }
 
             if (match) {
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
+
                 int row = tableWidget_TB->rowCount();
                 tableWidget_TB->insertRow(row);
                 tableWidget_TB->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -180,18 +120,18 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
                 tableWidget_TB->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
                 tableWidget_TB->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
                 tableWidget_TB->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
-                tableWidget_TB->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(level))));
-                tableWidget_TB->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(major))));
+                tableWidget_TB->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(major))));
+                tableWidget_TB->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
         }
         inputFile_TB.close();
     }
 
 
-    tableWidget_M->setColumnCount(8);
+    tableWidget_M->setColumnCount(9);
     QStringList headers_M;
     headers_M << "ID" << "Title" << "Writer" << "Category" << "Published"
-            << "Pages" << "Available" << "Issue";
+              << "Pages" << "Available" << "Issue" << "Rating";
 
     tableWidget_M->setHorizontalHeaderLabels(headers_M);
     tableWidget_M->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -207,7 +147,7 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
             }
 
             std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, issue;
+            std::string id, title, writer, category, published, pages, situation, issue, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -216,6 +156,10 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
             getline(ss, pages, ',');
             getline(ss, situation, ',');
             getline(ss, issue, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
 
             bool match = false;
             if (input_choice == 1) {
@@ -224,11 +168,14 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
                     match = true;
             } else if (input_choice == 2) {
 
-                if (cleanString(input) == cleanString(title))
+                if (containsCaseInsensitive(cleanString(title), input))
                     match = true;
             }
 
             if (match) {
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
+
                 int row = tableWidget_M->rowCount();
                 tableWidget_M->insertRow(row);
                 tableWidget_M->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -239,16 +186,17 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
                 tableWidget_M->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
                 tableWidget_M->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
                 tableWidget_M->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(issue))));
+                tableWidget_M->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
         }
         inputFile_M.close();
     }
 
 
-    tableWidget_R->setColumnCount(7);
+    tableWidget_R->setColumnCount(8);
     QStringList headers_R;
     headers_R << "ID" << "Title" << "Writer" << "Category" << "Published"
-              << "Pages" << "Available";
+              << "Pages" << "Available" << "Rating";
 
     tableWidget_R->setHorizontalHeaderLabels(headers_R);
     tableWidget_R->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -264,7 +212,7 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
             }
 
             std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation;
+            std::string id, title, writer, category, published, pages, situation, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -272,6 +220,10 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
             getline(ss, published, ',');
             getline(ss, pages, ',');
             getline(ss, situation, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
 
             bool match = false;
             if (input_choice == 1) {
@@ -280,11 +232,14 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
                     match = true;
             } else if (input_choice == 2) {
 
-                if (cleanString(input) == cleanString(title))
+                if (containsCaseInsensitive(cleanString(title), input))
                     match = true;
             }
 
             if (match) {
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
+
                 int row = tableWidget_R->rowCount();
                 tableWidget_R->insertRow(row);
                 tableWidget_R->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -294,6 +249,7 @@ void Book::searchBook(const int& input_choice, const string& input, QTableWidget
                 tableWidget_R->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
                 tableWidget_R->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
                 tableWidget_R->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
+                tableWidget_R->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
         }
         inputFile_R.close();
@@ -411,7 +367,7 @@ int Book::deleteBookSearch(const string& BID, QLabel *P_BID, QLabel *P_Title, QL
     return pass;
 }
 
-bool Book::deleteBook(string& BookID, const string& input) {
+bool Book::deleteBook(string& BookID, const string& input, bool deleteIndividualFile) {
     bool check = false;
     int choice = stoi(cleanString(input));
     switch(choice) {
@@ -437,8 +393,10 @@ bool Book::deleteBook(string& BookID, const string& input) {
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
-                        string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
-                        remove(individualFilePath.c_str());
+                        if(deleteIndividualFile) {
+                            string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
+                            remove(individualFilePath.c_str());
+                        }
                         continue;
                     }
                     inputTempFile_TB << line << "\n";
@@ -472,8 +430,10 @@ bool Book::deleteBook(string& BookID, const string& input) {
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
-                        string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
-                        remove(individualFilePath.c_str());
+                        if(deleteIndividualFile) {
+                            string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
+                            remove(individualFilePath.c_str());
+                        }
                         continue;
                     }
                     inputTempFile_M << line << "\n";
@@ -507,8 +467,10 @@ bool Book::deleteBook(string& BookID, const string& input) {
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
-                        string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
-                        remove(individualFilePath.c_str());
+                        if(deleteIndividualFile) {
+                            string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
+                            remove(individualFilePath.c_str());
+                        }
                         continue;
                     }
                     inputTempFile_R << line << "\n";
@@ -527,8 +489,8 @@ bool Book::deleteBook(string& BookID, const string& input) {
 void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable, QTableWidget* referenceBookTable) {
 
     {
-        textBookTable->setColumnCount(11);
-        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Level", "Major", "Views", "Borrows"};
+        textBookTable->setColumnCount(9);
+        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Major", "Rating"};
         textBookTable->setHorizontalHeaderLabels(headers);
         textBookTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         textBookTable->setRowCount(0);
@@ -543,7 +505,7 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 if (line.find("---") != std::string::npos) continue;
 
                 std::stringstream ss(line);
-                std::string id, title, writer, category, pDate, pages, situation, level, major, view, borrow;
+                std::string id, title, writer, category, pDate, pages, situation, major, view, borrow, sum, count;
                 getline(ss, id, ',');
                 getline(ss, title, ',');
                 getline(ss, writer, ',');
@@ -551,11 +513,14 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 getline(ss, pDate, ',');
                 getline(ss, pages, ',');
                 getline(ss, situation, ',');
-                getline(ss, level, ',');
                 getline(ss, major, ',');
                 getline(ss, view, ',');
                 getline(ss, borrow, ',');
+                getline(ss, sum, ',');
+                getline(ss, count, ',');
 
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
                 int row = textBookTable->rowCount();
                 textBookTable->insertRow(row);
                 textBookTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -565,18 +530,16 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 textBookTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(pDate))));
                 textBookTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
                 textBookTable->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
-                textBookTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(level))));
-                textBookTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(major))));
-                textBookTable->setItem(row, 9, new QTableWidgetItem(QString::fromStdString(cleanString(view))));
-                textBookTable->setItem(row, 10, new QTableWidgetItem(QString::fromStdString(cleanString(borrow))));
+                textBookTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(major))));
+                textBookTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
             inputFile.close();
         }
     }
 
     {
-        magazineTable->setColumnCount(10);
-        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Issue", "Views", "Borrows"};
+        magazineTable->setColumnCount(9);
+        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Issue", "Rating"};
         magazineTable->setHorizontalHeaderLabels(headers);
         magazineTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         magazineTable->setRowCount(0);
@@ -591,7 +554,7 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 if (line.find("---") != std::string::npos) continue;
 
                 std::stringstream ss(line);
-                std::string id, title, writer, category, pDate, pages, situation, issue, view, borrow;
+                std::string id, title, writer, category, pDate, pages, situation, issue, view, borrow, sum, count;
                 getline(ss, id, ',');
                 getline(ss, title, ',');
                 getline(ss, writer, ',');
@@ -602,7 +565,11 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 getline(ss, issue, ',');
                 getline(ss, view, ',');
                 getline(ss, borrow, ',');
+                getline(ss, sum, ',');
+                getline(ss, count, ',');
 
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
                 int row = magazineTable->rowCount();
                 magazineTable->insertRow(row);
                 magazineTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -613,16 +580,15 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 magazineTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
                 magazineTable->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
                 magazineTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(issue))));
-                magazineTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(view))));
-                magazineTable->setItem(row, 9, new QTableWidgetItem(QString::fromStdString(cleanString(borrow))));
+                magazineTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
             inputFile.close();
         }
     }
 
     {
-        referenceBookTable->setColumnCount(9);
-        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Views", "Borrows"};
+        referenceBookTable->setColumnCount(8);
+        QStringList headers = {"Book ID", "Title", "Writer", "Category", "Publication Date", "Pages", "Available", "Rating"};
         referenceBookTable->setHorizontalHeaderLabels(headers);
         referenceBookTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         referenceBookTable->setRowCount(0);
@@ -637,7 +603,7 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 if (line.find("---") != std::string::npos) continue;
 
                 std::stringstream ss(line);
-                std::string id, title, writer, category, pDate, pages, situation, view, borrow;
+                std::string id, title, writer, category, pDate, pages, situation, view, borrow, sum, count;
                 getline(ss, id, ',');
                 getline(ss, title, ',');
                 getline(ss, writer, ',');
@@ -647,7 +613,11 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 getline(ss, situation, ',');
                 getline(ss, view, ',');
                 getline(ss, borrow, ',');
+                getline(ss, sum, ',');
+                getline(ss, count, ',');
 
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
                 int row = referenceBookTable->rowCount();
                 referenceBookTable->insertRow(row);
                 referenceBookTable->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -657,8 +627,7 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
                 referenceBookTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(pDate))));
                 referenceBookTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
                 referenceBookTable->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
-                referenceBookTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(view))));
-                referenceBookTable->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(borrow))));
+                referenceBookTable->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
             inputFile.close();
         }
@@ -666,10 +635,9 @@ void Book::listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable
 }
 
 void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidget) {
-
-    tableWidget->setColumnCount(8);
+    tableWidget->setColumnCount(9);
     QStringList headers;
-    headers << "ID" << "Type" << "Title" << "Writer" << "Category" << "Published" << "Available" << "Issue";
+    headers << "ID" << "Type" << "Title" << "Writer" << "Category" << "Published" << "Available" << "Issue" << "Rating";
     tableWidget->setHorizontalHeaderLabels(headers);
     tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     tableWidget->setRowCount(0);
@@ -683,7 +651,7 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
             if (line.find("---") != std::string::npos) continue;
 
             std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation;
+            std::string id, title, writer, category, published, pages, situation, major, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -691,8 +659,16 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
             getline(ss, published, ',');
             getline(ss, pages, ',');
             getline(ss, situation, ',');
+            getline(ss, major, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
 
             if (containsCaseInsensitive(cleanString(title), searchInput)) {
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
+
                 int row = tableWidget->rowCount();
                 tableWidget->insertRow(row);
                 tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -703,6 +679,7 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
                 tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
                 tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
                 tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+                tableWidget->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
         }
         inputFile_TB.close();
@@ -717,7 +694,7 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
             if (line.find("---") != std::string::npos) continue;
 
             std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, issue;
+            std::string id, title, writer, category, published, pages, situation, issue, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -726,8 +703,15 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
             getline(ss, pages, ',');
             getline(ss, situation, ',');
             getline(ss, issue, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
 
             if (containsCaseInsensitive(cleanString(title), searchInput)) {
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
+
                 int row = tableWidget->rowCount();
                 tableWidget->insertRow(row);
                 tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -738,6 +722,7 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
                 tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
                 tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
                 tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(issue))));
+                tableWidget->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
         }
         inputFile_M.close();
@@ -752,7 +737,7 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
             if (line.find("---") != std::string::npos) continue;
 
             std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation;
+            std::string id, title, writer, category, published, pages, situation, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -760,8 +745,15 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
             getline(ss, published, ',');
             getline(ss, pages, ',');
             getline(ss, situation, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
 
             if (containsCaseInsensitive(cleanString(title), searchInput)) {
+                string rate = getRate(sum, count);
+                rate += "  ⭐";
+
                 int row = tableWidget->rowCount();
                 tableWidget->insertRow(row);
                 tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
@@ -772,6 +764,7 @@ void Book::searchByTitle(const std::string& searchInput, QTableWidget *tableWidg
                 tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
                 tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(situation))));
                 tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+                tableWidget->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
             }
         }
         inputFile_R.close();
@@ -933,21 +926,89 @@ double Book::fineCalculator(const string& bid, const string& time_stamp) {
     return fineAmount;
 }
 
+void Book::increment_decrement_function(const string& bookID, const BookStatus& type, const BookStatus& choice, const int& amount) {
+    string path = findFileForBID(bookID);
+    if (path.empty()) { return; }
 
-void Book::setCategory(const string& input) { this->category = input; }
+    fstream file(path, ios::in);
+    if (!file.is_open()) { return; }
 
-void Book::setTitle(const string& input) { this->title = input;}
+    vector<string> lines;
+    string line;
+    while (getline(file, line)) { lines.push_back(line); }
+    file.close();
 
-void Book::setWriter(const string& input) { this->writer = input; }
+    int index = -1;
+    if (path.find("AddTextBook.csv") != string::npos || path.find("AddMagazine.csv") != string::npos) {
+        switch(type) {
+            case VIEW: index = 9; break;
+            case BORROW: index = 8; break;
+            case SUM: index = 10; break;
+            case COUNT: index = 11; break;
+            default: return;
+        }
+    } else if (path.find("AddReferenceBook.csv") != string::npos) {
+        switch(type) {
+            case VIEW: index = 8; break;
+            case BORROW: index = 7; break;
+            case SUM: index = 9; break;
+            case COUNT: index = 10; break;
+            default: return;
+        }
+    }
 
-void Book::setPublicationDate(const string& input) { this->publicationDate = input; }
+    bool bookFound = false;
+    for (size_t i = 2; i < lines.size(); ++i) {
+        stringstream ss(lines[i]);
+        string currentId;
+        getline(ss, currentId, ',');
 
-void Book::setPages(const string& input) { this->pages = input; }
+        if (cleanString(currentId) == cleanString(bookID)) {
+            bookFound = true;
+            vector<string> parts;
+            string part;
 
-void Book::setSituation(const bool& input) { this->situation = input; }
+            ss.clear();
+            ss.str(lines[i]);
 
-void Book::setBookIDManual(const string& input) { this->bookID = input; }
+            while(getline(ss, part, ',')) {
+                parts.push_back(part);
+            }
 
-void Book::setView(const string &input) { this->view = stoi(input); }
+            if (parts.size() > index) {
+                try {
+                    int currentCount = stoi(cleanString(parts[index]));
+                    if(choice == ADD) {
+                        currentCount+= amount;
+                    } else if(choice == SUBTRACT) {
+                        currentCount-= amount;
+                    }
+                    parts[index] = to_string(currentCount);
 
-void Book::setBorrow(const string &input) { this->borrow = stoi(input); }
+                    stringstream updatedLine;
+                    for (size_t j = 0; j < parts.size(); ++j) {
+                        updatedLine << parts[j] << (j == parts.size() - 1 ? "" : ",");
+                    }
+                    lines[i] = updatedLine.str();
+                } catch (const std::invalid_argument& ia) {
+                    cout << "error converting stoi in increment decrement function" << endl;
+                    return;
+                }
+            }
+            break;
+        }
+    }
+
+    if (bookFound) {
+        ofstream outFile(path, ios::out | ios::trunc);
+        if (outFile.is_open()) {
+            for (const auto& l : lines) {
+                outFile << l << endl;
+            }
+            outFile.close();
+        } else {
+            cout << "writing in file in increment decrement function failed" << endl;
+        }
+    }
+}
+
