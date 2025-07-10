@@ -18,6 +18,8 @@ int MainWindow::count_1 = 1;
 int MainWindow::count_2 = 1;
 int MainWindow::count_3 = 1;
 int MainWindow::count_4 = 1;
+int MainWindow::count_5 = 1;
+int MainWindow::count_6 = 1;
 bool MainWindow::isLightTheme = true;
 
 MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWindow) {
@@ -58,6 +60,7 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->frame_20->hide();
     ui->dump->hide();
     ui->dump_1->hide();
+    ui->id_notFound_book->hide();
 
     ui->frame_23->hide();
     ui->frame_24->hide();
@@ -81,6 +84,10 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->frame_56->hide();
     ui->frame_57->hide();
 
+    ui->frame_33->hide();
+    ui->Edit_fine->setDisabled(true);
+    ui->waive_amount->setDisabled(true);
+
     ui->error_name->hide();
     ui->error_lastName->hide();
     ui->error_userName->hide();
@@ -93,6 +100,8 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->alreadyInInventory->hide();
 
     ui->Bnext->setDisabled(true);
+    ui->label_40->hide();
+    ui->error_number->hide();
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
@@ -117,6 +126,8 @@ MainWindow::~MainWindow() {
 }
 
 string cleanString(const string &s);
+
+string doubleFormat(const string& number_string);
 
 void MainWindow::saveIDs() {
     int last_UID = RegularUser::getLastUserID();
@@ -344,6 +355,9 @@ void MainWindow::on_login_regular_login_clicked() {
             ui->password_regular->clear();
 
             m_regularLoginAttempts = 3;
+
+            ui->frame_menu->hide();
+            count_5 = 1;
 
             if(ui->stackedWidget) {
                 ui->stackedWidget->setCurrentIndex(7);
@@ -574,6 +588,15 @@ void MainWindow::on_L_User_managment_clicked() {
     }
 }
 
+void MainWindow::on_L_fines_managment_clicked() {
+    if(ui->stackedWidget_4) {
+        ui->stackedWidget_4->setCurrentIndex(0);
+    }
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(14);
+    }
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 8
 void MainWindow::on_R_logout_clicked()
@@ -583,6 +606,8 @@ void MainWindow::on_R_logout_clicked()
     }
     ui->username_regular->clear();
     ui->password_regular->clear();
+    ui->frame_menu->hide();
+    count_5 = 1;
 }
 
 void MainWindow::on_R_borrow_clicked() {
@@ -596,6 +621,8 @@ void MainWindow::on_R_borrow_clicked() {
     if(ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(11);
     }
+    ui->frame_menu->hide();
+    count_5 = 1;
 }
 
 void MainWindow::on_bookShelf_clicked() {
@@ -615,6 +642,8 @@ void MainWindow::on_bookShelf_clicked() {
 
     RegularUser user;
     user.showBorrow(uid, ui->B_R_table);
+    ui->frame_menu->hide();
+    count_5 = 1;
 }
 
 void MainWindow::on_R_popular_books_clicked() {
@@ -634,6 +663,8 @@ void MainWindow::on_R_popular_books_clicked() {
 
     Book::showAllBooks(ui->popularBooks);
     ui->checkBox_1->setChecked(true);
+    ui->frame_menu->hide();
+    count_5 = 1;
 }
 
 void MainWindow::on_R_loan_history_clicked() {
@@ -654,6 +685,32 @@ void MainWindow::on_R_loan_history_clicked() {
     }
 
     RegularUser::showLoanHistory(id, ui->popularBooks);
+    ui->frame_menu->hide();
+    count_5 = 1;
+}
+
+void MainWindow::on_menu_clicked() {
+    bool check = count_5 % 2 == 0 ? false : true;
+    string id = ui->userID_regular->text().toStdString();
+
+    ui->P8_fine->clear();
+    ui->P8_balance->clear();
+
+    double fine, balance;
+    RegularUser::moneyManagement(id, FINE, fine);
+    RegularUser::moneyManagement(id, BALANCE, balance);
+
+    string fineStr = doubleFormat(to_string(fine)) + " $";
+    string balanceStr = doubleFormat(to_string(balance)) + " $";
+    ui->P8_balance->setText(QString::fromStdString(cleanString(balanceStr)));
+    ui->P8_fine->setText(QString::fromStdString(cleanString(fineStr)));
+
+    if(check) {
+        ui->frame_menu->show();
+    } else {
+        ui->frame_menu->hide();
+    }
+    count_5++;
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
@@ -699,4 +756,155 @@ void MainWindow::on_filter_clicked() {
     if(rating) { Book::showAllBooks(ui->popularBooks, RATE); }
     if(view) { Book::showAllBooks(ui->popularBooks, VIEW); }
     if(borrow) { Book::showAllBooks(ui->popularBooks, BORROW); }
+}
+
+/* -------------------------------------------------------------------------------------------------------*/
+// page 14
+void MainWindow::on_search_fine_clicked() {
+    original_frame_height = 91;
+    bool expand = (count_6 % 2 != 0);
+    int expandedHeight = 460;
+
+    if (expand) {
+        ui->frame_22->resize(ui->frame_22->width(), expandedHeight);
+            ui->frame_59->hide();
+    } else {
+        ui->frame_22->resize(ui->frame_22->width(), original_frame_height);
+        ui->frame_59->show();
+    }
+    ui->frame_33->hide();
+    ui->table_fine->setRowCount(0);
+    ui->name_search_fine->clear();
+    count_6++;
+}
+
+void MainWindow::on_back_fine_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(8);
+    }
+    ui->bookID_search_fine->clear();
+    ui->UID->clear();
+    ui->UID_name->clear();
+    ui->UID_lastName->clear();
+    ui->UID_userName->clear();
+    ui->UID_password->clear();
+    ui->UID_fine->clear();
+    ui->UID_balance->clear();
+    ui->frame_33->hide();
+    ui->Edit_fine->setDisabled(true);
+    ui->waive_amount->setDisabled(true);
+    ui->bookID_search_fine->setEnabled(true);
+    ui->select_fine->setEnabled(true);
+    count_6 = 1;
+}
+
+void MainWindow::on_select_fine_clicked() {
+    string id = ui->bookID_search_fine->text().toStdString();
+
+    Librarian user;
+    int found = user.deleteUserSearch(id,ui->UID, ui->UID_name, ui->UID_lastName, ui->UID_userName, ui->UID_password, ui->UID_balance, ui->UID_fine);
+    if(found == 1 || found == 2) {
+        ui->frame_59->show();
+        ui->frame_33->hide();
+        ui->Edit_fine->setEnabled(true);
+        ui->waive_amount->setEnabled(true);
+    } else {
+        ui->frame_33->show();
+        ui->Edit_fine->setDisabled(true);
+        ui->waive_amount->setDisabled(true);
+    }
+    ui->frame_22->resize(ui->frame_22->width(), original_frame_height);
+    ui->table_fine->setRowCount(0);
+    ui->name_search_fine->clear();
+    ui->bookID_search_fine->setDisabled(true);
+    ui->select_fine->setDisabled(true);
+}
+
+void MainWindow::on_search_fine_1_clicked() {
+    string name = ui->name_search_fine->text().toStdString();
+    Librarian user;
+    user.searchUserFine(name, ui->table_fine);
+}
+
+void MainWindow::on_ok_fine_clicked() {
+    ui->frame_33->hide();
+    ui->bookID_search_fine->clear();
+    ui->bookID_search_fine->setEnabled(true);
+    ui->select_fine->setEnabled(true);
+}
+
+void MainWindow::on_cancel_fine_clicked() {
+    ui->bookID_search_fine->clear();
+    ui->UID->clear();
+    ui->UID_name->clear();
+    ui->UID_lastName->clear();
+    ui->UID_userName->clear();
+    ui->UID_password->clear();
+    ui->UID_fine->clear();
+    ui->UID_balance->clear();
+    ui->Edit_fine->setDisabled(true);
+    ui->waive_amount->setDisabled(true);
+    ui->bookID_search_fine->setEnabled(true);
+    ui->select_fine->setEnabled(true);
+    ui->frame_33->hide();
+}
+
+void MainWindow::on_Edit_fine_clicked() {
+    string id = ui->UID->text().toStdString();
+    string waiveAmountStr = ui->waive_amount->text().toStdString();
+
+    ui->error_number->hide();
+    ui->label_40->hide();
+
+    if (id.empty() || waiveAmountStr.empty()) {
+        return;
+    }
+
+    double currentFine = 0.0;
+    BookStatus status = RegularUser::moneyManagement(id, FINE, currentFine);
+
+    if (status != SUCCESS) {
+        return;
+    }
+
+    double waiveAmount = 0.0;
+    try {
+        waiveAmount = stod(waiveAmountStr);
+    } catch (const invalid_argument& e) {
+        ui->error_number->show();
+        return;
+    }
+
+    if (waiveAmount <= 0) {
+        ui->label_40->show();
+        return;
+    }
+
+    if (waiveAmount > currentFine) { waiveAmount = currentFine; }
+
+    double dump;
+    BookStatus input = RegularUser::moneyManagement(id, FINE, dump, SUBTRACT, waiveAmount);
+
+    ui->waive_amount->clear();
+    ui->UID_fine->clear();
+    ui->UID->clear();
+
+    if(input != SUCCESS){ return; }
+
+    ui->UID->clear();
+    ui->UID_name->clear();
+    ui->UID_lastName->clear();
+    ui->UID_userName->clear();
+    ui->UID_password->clear();
+    ui->UID_fine->clear();
+    ui->UID_balance->clear();
+
+    Librarian user;
+    user.deleteUserSearch(id,ui->UID, ui->UID_name, ui->UID_lastName, ui->UID_userName, ui->UID_password, ui->UID_balance, ui->UID_fine);
+}
+
+void MainWindow::on_listAll_fine_clicked() {
+    Librarian user;
+    user.searchUserFine("", ui->table_fine);
+    ui->name_search_fine->clear();
 }

@@ -83,6 +83,23 @@ string getUserPathFile(const string &uid) {
     return userFilePath;
 }
 
+string doubleFormat(const string& number_string) {
+
+    double number;
+    try {
+        number = std::stod(number_string);
+    } catch (const std::invalid_argument& e) {
+        return number_string;
+    }
+
+    std::stringstream ss;
+    ss << number;
+
+    return ss.str();
+}
+
+bool containsCaseInsensitive(const string& t_title, const string& search);
+
 /*======================================================================================*/
 // General
 int RegularUser::UID = 1000;
@@ -703,6 +720,10 @@ void RegularUser::updateReservationFileAfterBorrow(const string& BID, const stri
 BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
 
     auto borrow = [&](const string& uid, const string& bid) -> BookStatus {
+        double fine;
+        this->moneyManagement(UID,FINE, fine);
+        if(fine > 120) { return FINE; }
+
         string userFilePath = getUserPathFile(uid);
         fstream userFile(userFilePath, ios::app);
         if (!userFile.is_open()) { return FILE_ERROR; }
@@ -710,7 +731,6 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         string bookInfo = Book::getBookInfo(bid);
         if (bookInfo.empty()) {
             userFile.close();
-            cout << "b\n";
             return FILE_ERROR;
         }
 
@@ -803,7 +823,7 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
 
 //========================================================
 // return and fines section
-BookStatus RegularUser::returnBook(const string& UID, const string& BID) {
+BookStatus RegularUser::returnBook(const string& UID, const string& BID, string& input) {
     string userFilePath = getUserPathFile(UID);
     vector<string> all_borrowed_books;
     string header1, header2, line;
@@ -877,9 +897,94 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID) {
     }
     outputFile.close();
 
-    Librarian::add_subtract_fine(UID, ADD, Book::fineCalculator(BID, timeStamp));
+    double send = Book::fineCalculator(BID, timeStamp);
+    input = doubleFormat(to_string(send));
+    Librarian::add_subtract_fine(UID, ADD, send);
 
     Book::change_return_Availiblity(2, BID, true);
+
+    return SUCCESS;
+}
+
+BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& type, double& returnValue, const BookStatus& choice, const double& amount) {
+    string path = "CSVs Files/General/RegularUsers.csv";
+    vector<string> lines;
+    string line;
+    bool userFound = false;
+
+    fstream inputFile(path, ios::in);
+    if (!inputFile.is_open()) { return FILE_ERROR; }
+    while (getline(inputFile, line)) {
+        lines.push_back(line);
+    }
+    inputFile.close();
+
+    for (size_t i = 2; i < lines.size(); ++i) {
+        stringstream ss(lines[i]);
+        string currentId, firstName, lastName, username, password, balanceStr, fineStr;
+        getline(ss, currentId, ',');
+
+        if (cleanString(currentId) != UID) {
+            continue;
+        }
+
+        userFound = true;
+        getline(ss, firstName, ',');
+        getline(ss, lastName, ',');
+        getline(ss, username, ',');
+        getline(ss, password, ',');
+        getline(ss, balanceStr, ',');
+        getline(ss, fineStr, ',');
+
+        double currentBalance = 0.0, currentFine = 0.0;
+        try {
+            currentBalance = stod(cleanString(balanceStr));
+            currentFine = stod(cleanString(fineStr));
+        } catch (const std::exception&) {
+            return FILE_ERROR;
+        }
+
+        switch (choice) {
+            case ADD:
+                if (type == BALANCE) currentBalance += amount;
+                else if (type == FINE) currentFine += amount;
+                break;
+            case SUBTRACT:
+                if (type == BALANCE) currentBalance -= amount;
+                else if (type == FINE) currentFine -= amount;
+                break;
+            case RETURN:
+                if (type == BALANCE) {
+                    returnValue = currentBalance;
+                } else if (type == FINE) {
+                    returnValue = currentFine;
+                }
+                return SUCCESS;
+        }
+
+        if (currentBalance < 0) currentBalance = 0;
+        if (currentFine < 0) currentFine = 0;
+
+        stringstream updatedLine;
+        updatedLine << currentId << "," << firstName << "," << lastName << ","
+                    << username << "," << password << "," << to_string(currentBalance) << ","
+                    << to_string(currentFine);
+        lines[i] = updatedLine.str();
+        break;
+    }
+
+    if (!userFound) {
+        return NOT_FOUND;
+    }
+
+    ofstream outputFile(path, ios::out | ios::trunc);
+    if (!outputFile.is_open()) {
+        return FILE_ERROR;
+    }
+    for (const auto& l : lines) {
+        outputFile << l << endl;
+    }
+    outputFile.close();
 
     return SUCCESS;
 }
@@ -986,7 +1091,7 @@ bool Librarian::dosePasswordMatch(const string &usernameInput, const string &pas
     }
 }
 
-void Librarian::searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget) {
+void Librarian::searchUser(const int& input_choice, const string& input, QTableWidget *tableWidget) {
     tableWidget->setColumnCount(8);
     QStringList headers;
     headers << "User Type" << "ID" << "Name" << "Last Name" << "UserName" << "Password" << "Balance" << "Fines";
@@ -1018,7 +1123,7 @@ void Librarian::searchUser(const int& input_choice, const std::string& input, QT
             bool match = false;
             if (input_choice == 1 && cleanString(input) == cleanString(id)) {
                 match = true;
-            } else if (input_choice == 2 && cleanString(input) == cleanString(name)) {
+            } else if (input_choice == 2 && containsCaseInsensitive(name, input)) {
                 match = true;
             }
 
@@ -1031,8 +1136,8 @@ void Librarian::searchUser(const int& input_choice, const std::string& input, QT
                 tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
                 tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
                 tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
-                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(balance))));
-                tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(fine))));
+                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString((doubleFormat(balance) + " $")))));
+                tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString((doubleFormat(fine) + " $")))));
             }
         }
         inputFile_RU.close();
@@ -1059,7 +1164,7 @@ void Librarian::searchUser(const int& input_choice, const std::string& input, QT
             bool match = false;
             if (input_choice == 1 && cleanString(input) == cleanString(id)) {
                 match = true;
-            } else if (input_choice == 2 && cleanString(input) == cleanString(name)) {
+            } else if (input_choice == 2 && containsCaseInsensitive(name, input)) {
                 match = true;
             }
 
@@ -1077,6 +1182,50 @@ void Librarian::searchUser(const int& input_choice, const std::string& input, QT
             }
         }
         inputFile_LU.close();
+    }
+}
+
+void Librarian::searchUserFine(const string& input, QTableWidget *tableWidget) {
+    tableWidget->setColumnCount(6);
+    QStringList headers;
+    headers << "ID" << "Name" << "Last Name" << "User Name" << "Balance" << "Fines";
+    tableWidget->setHorizontalHeaderLabels(headers);
+    tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    tableWidget->setRowCount(0);
+
+    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
+    if (inputFile_RU.is_open()) {
+        string line;
+        getline(inputFile_RU, line);
+        getline(inputFile_RU, line);
+
+        while (getline(inputFile_RU, line)) {
+            if (line.find("---") != string::npos || line.find("===") != string::npos) {
+                continue;
+            }
+            stringstream ss(line);
+            string id, name, lastName, userName, password, balance, fine;
+            getline(ss, id, ',');
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+            getline(ss, balance, ',');
+            getline(ss, fine, ',');
+
+            if (containsCaseInsensitive(name, input)) {
+                int row = tableWidget->rowCount();
+                tableWidget->insertRow(row);
+                tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(" " + cleanString(id))));
+                tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(" " + cleanString(name))));
+                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(" " + cleanString(lastName))));
+                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(" " + cleanString(userName))));
+                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(" " + cleanString((doubleFormat(balance) + " $")))));
+                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(" " + cleanString((doubleFormat(fine)  + " $")))));
+            }
+        }
+        inputFile_RU.close();
     }
 }
 
@@ -1160,18 +1309,18 @@ void Librarian::listAllUsers(QTableWidget *tableWidget) {
 
 int Librarian::deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name, QLabel *P_LastName, QLabel *P_UserName, QLabel *P_Password, QLabel *P_Balance, QLabel *P_Fine) {
 
-    std::fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", std::ios::in);
+    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
     if (inputFile_RU.is_open()) {
         bool isFirstLine = true;
-        std::string line;
+        string line;
         while (getline(inputFile_RU, line)) {
             if (isFirstLine) {
                 isFirstLine = false;
                 continue;
             }
 
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password, balance, fine;
+            stringstream ss(line);
+            string id, name, lastName, userName, password, balance, fine;
             getline(ss, id, ',');
             getline(ss, name, ',');
             getline(ss, lastName, ',');
@@ -1186,26 +1335,26 @@ int Librarian::deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name,
                 P_LastName->setText(QString::fromStdString(cleanString(lastName)));
                 P_UserName->setText(QString::fromStdString(cleanString(userName)));
                 P_Password->setText(QString::fromStdString(cleanString(password)));
-                P_Balance->setText(QString::fromStdString(cleanString(balance)));
-                P_Fine->setText(QString::fromStdString(cleanString(fine)));
+                P_Balance->setText(QString::fromStdString(cleanString((doubleFormat(balance) + " $"))));
+                P_Fine->setText(QString::fromStdString(cleanString((doubleFormat(fine) + " $"))));
                 return 1;
             }
         }
         inputFile_RU.close();
     }
 
-    std::fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
+    fstream inputFile_LU("CSVs Files/General/Librarians.csv", ios::in);
     if (inputFile_LU.is_open()) {
         bool isFirstLine = true;
-        std::string line;
+        string line;
         while (getline(inputFile_LU, line)) {
             if (isFirstLine) {
                 isFirstLine = false;
                 continue;
             }
 
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password, balance, fine;
+            stringstream ss(line);
+            string id, name, lastName, userName, password, balance, fine;
             getline(ss, id, ',');
             getline(ss, name, ',');
             getline(ss, lastName, ',');

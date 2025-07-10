@@ -122,7 +122,12 @@ QStackedWidget {
 #alreadyInInventory,
 #returned,
 #fileSystem_error,
-#notBorrowed {
+#notBorrowed,
+#frame_menu,
+#fine_error,
+#frame_22,
+#frame_59,
+#frame_33 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -243,7 +248,11 @@ background-color: #fdfdfd;
 #error_fine,
 #error_balance,
 #label_203,
-#label_290 {
+#label_290,
+#id_notFound_book,
+#label_251,
+#error_number,
+#label_40 {
     color: red;
 }
 /*======================================================*/
@@ -351,7 +360,9 @@ background-color: #b3b6b7;
 #R_fines_status,
 #R_popular_books,
 #R_logout,
-#bookShelf {
+#bookShelf,
+#ADD,
+#PAY {
 border: 1px solid #979a9a;
 border-radius: 6px;
 background-color: #f7f9f9;
@@ -376,6 +387,20 @@ background-color: #b3b6b7;
 }
 #bookShelf:hover {
 background-color: #b3b6b7;
+}
+#ADD:hover {
+background-color: #b3b6b7;
+}
+#PAY:hover {
+background-color: #b3b6b7;
+}
+#deleteAccount {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #ff5b5b;
+}
+#deleteAccount:hover {
+background-color: #ad0000;
 }
 /*======================================================*/
 /*page 9-> page 0*/
@@ -847,11 +872,13 @@ background-color: #b3b6b7;
 #MainMenu_2,
 #MainMenu_3,
 #MainMenu_4,
+#MainMenu_5,
 #MainMenu_6,
+#MainMenu_7,
 #BBookShelf,
 #BBookShelf_2,
 #BreserveBook,
-#MainMenu_7 {
+#payFine {
 border: 1px solid #979a9a;
 border-radius: 6px;
 background-color: #f7f9f9;
@@ -868,7 +895,13 @@ background-color: #b3b6b7;
 #MainMenu_4:hover {
 background-color: #b3b6b7;
 }
+#MainMenu_5:hover {
+background-color: #b3b6b7;
+}
 #MainMenu_6:hover {
+background-color: #b3b6b7;
+}
+#MainMenu_7:hover {
 background-color: #b3b6b7;
 }
 #BBookShelf:hover {
@@ -877,10 +910,10 @@ background-color: #b3b6b7;
 #BreserveBook:hover {
 background-color: #b3b6b7;
 }
-#MainMenu_7:hover {
+#BBookShelf_2:hover {
 background-color: #b3b6b7;
 }
-#BBookShelf_2:hover {
+#payFine:hover {
 background-color: #b3b6b7;
 }
 /*======================================================*/
@@ -962,4 +995,52 @@ background-color: #b3b6b7;
 }
 #filter:hover {
 background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 14 -> 0*/
+#select_fine,
+#search_fine,
+#back_fine,
+#Edit_fine,
+#cancel_fine,
+#search_fine_1,
+#ok_fine,
+#listAll_fine {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#select_fine:hover {
+background-color: #b3b6b7;
+}
+#search_fine:hover {
+background-color: #b3b6b7;
+}
+#back_fine:hover {
+background-color: #b3b6b7;
+}
+#Edit_fine:hover {
+background-color: #b3b6b7;
+}
+#cancel_fine:hover {
+background-color: #b3b6b7;
+}
+#search_fine_1:hover {
+background-color: #b3b6b7;
+}
+#ok_fine:hover {
+background-color: #b3b6b7;
+}
+#listAll_fine:hover {
+background-color: #b3b6b7;
+}
+#UID,
+#UID_name,
+#UID_lastName,
+#UID_userName,
+#UID_password,
+#UID_fine,
+#UID_balance {
+background-color: #fdfdfd;
+border: 1px solid #979a9a;
 }

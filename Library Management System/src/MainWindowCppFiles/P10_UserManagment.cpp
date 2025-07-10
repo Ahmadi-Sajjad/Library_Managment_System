@@ -77,7 +77,7 @@ void MainWindow::on_MainMenu_UID_1_clicked() {
 void MainWindow::on_search_userID_clicked() {
     ui->UID_table_1->setRowCount(0);
     Librarian user;
-    std::string I_ID = ui->userID_search->text().toStdString();
+    string I_ID = ui->userID_search->text().toStdString();
     int input_choice = 1;
     user.searchUser(input_choice, I_ID, ui->UID_table_1);
 }
@@ -85,7 +85,7 @@ void MainWindow::on_search_userID_clicked() {
 void MainWindow::on_search_title_UID_clicked() {
     ui->UID_table_2->setRowCount(0);
     Librarian user;
-    std::string I_ID = ui->title_search_UID->text().toStdString();
+    string I_ID = ui->title_search_UID->text().toStdString();
     int input_choice = 2;
     user.searchUser(input_choice, I_ID, ui->UID_table_2);
 }
@@ -123,7 +123,7 @@ void MainWindow::on_alluser_list_back_clicked() {
 // page 10 -> 3
 void MainWindow::on_search_delete_user_clicked() {
     Librarian user;
-    std::string id = ui->userID_search_delete->text().toStdString();
+    string id = ui->userID_search_delete->text().toStdString();
     int found = user.deleteUserSearch(id, ui->UID_D_ID, ui->UID_D_name, ui->UID_D_lastName, ui->UID_D_userName, ui->UID_D_pass, ui->UID_D_balance, ui->UID_D_fine);
 
     count_3 = 1;

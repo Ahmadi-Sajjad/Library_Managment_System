@@ -7,6 +7,8 @@
 
 string cleanString(const string &s);
 
+string doubleFormat(const string& number_string);
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 11
 void MainWindow::on_Back_button_clicked() {
@@ -109,8 +111,9 @@ void MainWindow::on_Bcancel_clicked() {
 
 void MainWindow::on_Bsubmit_clicked() {
     bool found = false;
-    std::string id = ui->BbookID_input->text().toStdString();
+    string id = ui->BbookID_input->text().toStdString();
     string input = Book::findFileForBID(id);
+    ui->id_notFound_book->hide();
 
     if(input == "CSVs Files/Book/AddTextBook.csv") {
         TextBook book;
@@ -137,9 +140,11 @@ void MainWindow::on_Bsubmit_clicked() {
         ui->Bissue_line->clear();
         ui->Bnext->setDisabled(true);
         ui->Bsubmit->setEnabled(true);
+        ui->id_notFound_book->show();
     } else {
         ui->Bnext->setEnabled(true);
         ui->Bsubmit->setDisabled(true);
+        ui->id_notFound_book->hide();
     }
 }
 
@@ -162,31 +167,40 @@ void MainWindow::on_Bnext_clicked() {
     ui->error_fileSystem->hide();
 
     switch (result) {
-    case SUCCESS:
-        ui->bookBorrowed->show();
-        break;
-    case UNAVAILABLE:
-        ui->bookUnavailable->show();
-        break;
-    case RESERVED_NOT_YOUR_TURN:
-        ui->bookUnavailable_2->show();
-        break;
-    case INBORROW:
-        ui->BBookShelf_2->setEnabled(true);
-        ui->label_210->setText("The Book is already in your inventory");
-        ui->alreadyInInventory->show();
-        break;
-    case IMPOSSIBLE:
-        ui->BBookShelf_2->setDisabled(true);
-        ui->label_210->setText("You Cannot Borrow a Reference Book");
-        ui->alreadyInInventory->show();
-        break;
-    case FILE_ERROR:
-    case GENERAL_ERROR:
-        ui->error_fileSystem->show();
-        break;
-    default:
-        break;
+        case SUCCESS:
+            ui->bookBorrowed->show();
+            break;
+        case UNAVAILABLE:
+            ui->bookUnavailable->show();
+            break;
+        case RESERVED_NOT_YOUR_TURN:
+            ui->bookUnavailable_2->show();
+            break;
+        case INBORROW:
+            ui->BBookShelf_2->setEnabled(true);
+            ui->label_210->setText("The Book is already in your inventory");
+            ui->alreadyInInventory->show();
+            break;
+        case IMPOSSIBLE:
+            ui->BBookShelf_2->setDisabled(true);
+            ui->label_210->setText("You Cannot Borrow a Reference Book");
+            ui->alreadyInInventory->show();
+            break;
+        case FILE_ERROR:
+        case GENERAL_ERROR:
+            ui->error_fileSystem->show();
+            break;
+        case FINE: {
+            double fine;
+            ui->fine_error->show();
+            RegularUser::moneyManagement(uid,FINE, fine);
+            string finestr = doubleFormat(to_string(fine));
+            ui->fine_line_edit_2->clear();
+            ui->fine_line_edit_2->setText(QString::fromStdString(finestr));
+            break;
+        }
+        default:
+            break;
     }
 
     if (result != UNAVAILABLE) {
@@ -280,6 +294,16 @@ void MainWindow::on_MainMenu_6_clicked() {
     ui->Bissue_line->clear();
     ui->Bnext->setDisabled(true);
     ui->Bsubmit->setEnabled(true);
+}
+
+void MainWindow::on_MainMenu_5_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->fine_error->hide();
 }
 
 void MainWindow::on_MainMenu_7_clicked() {
@@ -410,10 +434,12 @@ void MainWindow::on_Rsubmit_clicked() {
 void MainWindow::on_Rnext_clicked() {
     string bid = ui->RbookID_input->text().toStdString();
     string uid = ui->userID_regular->text().toStdString();
+    string fine = "0";
     if (uid.empty()) { return; }
 
     RegularUser user;
-    BookStatus result = user.returnBook(uid, bid);
+    BookStatus result = user.returnBook(uid, bid, fine);
+    fine+= "  $";
 
     if (ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(4);
@@ -429,6 +455,8 @@ void MainWindow::on_Rnext_clicked() {
     case SUCCESS:
         ui->returned->show();
         ui->rateing->show();
+        ui->fine_line_edit->clear();
+        ui->fine_line_edit->setText(QString::fromStdString(fine));
         break;
     case NOT_BORROWED:
         ui->notBorrowed->show();
@@ -440,7 +468,6 @@ void MainWindow::on_Rnext_clicked() {
     default:
         break;
     }
-
     ui->Rtable->setRowCount(0);
     ui->Rtitle_line->clear();
     ui->Rwriter_line->clear();
@@ -476,6 +503,7 @@ void MainWindow::on_MainMenu_R2_clicked() {
     }
     ui->returned->hide();
     ui->RbookID_input->clear();
+    ui->fine_line_edit->clear();
 }
 
 void MainWindow::on_MainMenu_R3_clicked() {
@@ -506,6 +534,7 @@ void MainWindow::on_rate_submit_clicked() {
     case FIVE_STAR: Book::increment_decrement_function(bid, SUM, ADD, 5);
         break;
     default:
+        Book::increment_decrement_function(bid, SUM, ADD, 5);
         break;
     }
     Book::increment_decrement_function(bid, COUNT, ADD);

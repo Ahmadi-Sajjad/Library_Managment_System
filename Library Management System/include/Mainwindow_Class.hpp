@@ -22,6 +22,8 @@ public:
     static int count_2;
     static int count_3;
     static int count_4;
+    static int count_5;
+    static int count_6;
     static bool isLightTheme;
     BookStatus rate;
 
@@ -343,10 +345,33 @@ private slots:
 
     void on_R_loan_history_clicked();
 
+    void on_menu_clicked();
+
+    void on_MainMenu_5_clicked();
+
+    void on_search_fine_clicked();
+
+    void on_back_fine_clicked();
+
+    void on_L_fines_managment_clicked();
+
+    void on_select_fine_clicked();
+
+    void on_search_fine_1_clicked();
+
+    void on_ok_fine_clicked();
+
+    void on_cancel_fine_clicked();
+
+    void on_Edit_fine_clicked();
+
+    void on_listAll_fine_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;
+    int original_frame_height = 91;
     QIcon gold_star;
     QIcon black_star;
     QIcon white_star;

@@ -82,9 +82,11 @@ class RegularUser {
 
         void showReservations(const string& UID, QTableWidget *table);
 
-        static BookStatus returnBook(const string& UID, const string& BID);
+        static BookStatus returnBook(const string& UID, const string& BID, string& input);
 
         static void showLoanHistory(const string& UID, QTableWidget *table);
+
+        static BookStatus moneyManagement(const string& UID, const BookStatus& type, double& returnValue, const BookStatus& choice = RETURN, const double& amount = 0);
 
 };
 
@@ -112,4 +114,6 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
         bool editUser(string& p_uid, const string& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine);
 
         static bool add_subtract_fine(const string& userID, const BookStatus& choice, const double& amount);
+
+        void searchUserFine(const string& input, QTableWidget *tableWidget);
 };
