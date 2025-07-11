@@ -367,11 +367,34 @@ private slots:
 
     void on_listAll_fine_clicked();
 
+    void on_ADD_clicked();
+
+    void on_mainMenu_balance_clicked();
+
+    void on_cancel_balance_clicked();
+
+    void on_add_balance_clicked();
+
+    void on_ok_balance_clicked();
+
+    void on_returnpage_clicked();
+
+    void on_PAY_clicked();
+
+    void on_P8_ok_clicked();
+
+    void on_P8_cancel_clicked();
+
+    void on_P8_addBalance_clicked();
+
+    void on_payFine_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;
     int original_frame_height = 91;
+    string balanceKey = "Ahmadi";
     QIcon gold_star;
     QIcon black_star;
     QIcon white_star;

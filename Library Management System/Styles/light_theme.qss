@@ -127,7 +127,12 @@ QStackedWidget {
 #fine_error,
 #frame_22,
 #frame_59,
-#frame_33 {
+#frame_33,
+#frame_34,
+#frame_60,
+#frame_62,
+#frame_63,
+#frame_64 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -252,7 +257,11 @@ background-color: #fdfdfd;
 #id_notFound_book,
 #label_251,
 #error_number,
-#label_40 {
+#label_40,
+#error_key_2,
+#error_number_2,
+#label_257,
+#label_258 {
     color: red;
 }
 /*======================================================*/
@@ -362,7 +371,10 @@ background-color: #b3b6b7;
 #R_logout,
 #bookShelf,
 #ADD,
-#PAY {
+#PAY,
+#P8_cancel,
+#P8_ok,
+#P8_payBalance {
 border: 1px solid #979a9a;
 border-radius: 6px;
 background-color: #f7f9f9;
@@ -400,6 +412,15 @@ border-radius: 6px;
 background-color: #ff5b5b;
 }
 #deleteAccount:hover {
+background-color: #ad0000;
+}
+#P8_cancel:hover {
+background-color: #ad0000;
+}
+#P8_ok:hover {
+background-color: #ad0000;
+}
+#P8_payBalance:hover {
 background-color: #ad0000;
 }
 /*======================================================*/
@@ -1043,4 +1064,39 @@ background-color: #b3b6b7;
 #UID_balance {
 background-color: #fdfdfd;
 border: 1px solid #979a9a;
+}
+/*======================================================*/
+/*page 14 -> 1*/
+#frame_61 {
+border: 1px solid #979a9a;
+border-radius: 3px;
+background-color: #bababc;
+}
+#mainMenu_balance,
+#cancel_balance,
+#returnpage,
+#P8_addBalance,
+#add_balance,
+#ok_balance {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#mainMenu_balance:hover {
+background-color: #b3b6b7;
+}
+#cancel_balance:hover {
+background-color: #b3b6b7;
+}
+#ok_balance:hover {
+background-color: #b3b6b7;
+}
+#P8_addBalance:hover {
+background-color: #b3b6b7;
+}
+#returnpage:hover {
+background-color: #b3b6b7;
+}
+#add_balance:hover {
+background-color: #b3b6b7;
 }

@@ -960,6 +960,8 @@ BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& typ
                     returnValue = currentFine;
                 }
                 return SUCCESS;
+            default:
+                return FILE_ERROR;
         }
 
         if (currentBalance < 0) currentBalance = 0;

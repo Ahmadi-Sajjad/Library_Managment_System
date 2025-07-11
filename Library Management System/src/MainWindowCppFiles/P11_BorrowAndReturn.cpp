@@ -165,11 +165,13 @@ void MainWindow::on_Bnext_clicked() {
     ui->bookUnavailable_2->hide();
     ui->alreadyInInventory->hide();
     ui->error_fileSystem->hide();
+    ui->fine_error->hide();
 
     switch (result) {
-        case SUCCESS:
+        case SUCCESS: {
             ui->bookBorrowed->show();
             break;
+        }
         case UNAVAILABLE:
             ui->bookUnavailable->show();
             break;
@@ -351,6 +353,17 @@ void MainWindow::on_BBookShelf_2_clicked() {
     }
 }
 
+void MainWindow::on_payFine_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->fine_error->hide();
+    this->on_menu_clicked();
+}
+
 // ==========================================================================
 // page 11 -> 4
 void MainWindow::on_Rback_clicked() {
@@ -504,6 +517,7 @@ void MainWindow::on_MainMenu_R2_clicked() {
     ui->returned->hide();
     ui->RbookID_input->clear();
     ui->fine_line_edit->clear();
+    updateStarIcons(5);
 }
 
 void MainWindow::on_MainMenu_R3_clicked() {

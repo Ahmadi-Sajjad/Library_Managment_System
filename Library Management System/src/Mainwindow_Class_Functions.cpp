@@ -88,6 +88,10 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->Edit_fine->setDisabled(true);
     ui->waive_amount->setDisabled(true);
 
+    ui->frame_60->hide();
+    ui->error_number_2->hide();
+    ui->error_key_2->hide();
+
     ui->error_name->hide();
     ui->error_lastName->hide();
     ui->error_userName->hide();
@@ -102,6 +106,9 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->Bnext->setDisabled(true);
     ui->label_40->hide();
     ui->error_number->hide();
+    ui->frame_62->hide();
+    ui->frame_63->hide();
+    ui->frame_64->hide();
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
@@ -705,12 +712,91 @@ void MainWindow::on_menu_clicked() {
     ui->P8_balance->setText(QString::fromStdString(cleanString(balanceStr)));
     ui->P8_fine->setText(QString::fromStdString(cleanString(fineStr)));
 
+    double currentFine = 0.0;
+    RegularUser::moneyManagement(id, FINE, currentFine);
+    if(currentFine == 0) { ui->PAY->setDisabled(true); } else { ui->PAY->setEnabled(true); }
+
     if(check) {
         ui->frame_menu->show();
     } else {
         ui->frame_menu->hide();
     }
     count_5++;
+}
+
+void MainWindow::on_ADD_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(14);
+    }
+    if(ui->stackedWidget_4) {
+        ui->stackedWidget_4->setCurrentIndex(1);
+    }
+    this->on_menu_clicked();
+    ui->frame_34->setEnabled(true);
+    ui->error_number_2->hide();
+    ui->error_key_2->hide();
+    count_5 = 1;
+}
+
+void MainWindow::on_PAY_clicked() {
+    string id = ui->userID_regular->text().toStdString();
+
+    double currentBalance = 0.0;
+    double currentFine = 0.0;
+    double dump;
+
+    BookStatus fineStatus = RegularUser::moneyManagement(id, FINE, currentFine);
+    BookStatus balanceStatus = RegularUser::moneyManagement(id, BALANCE, currentBalance);
+
+    if (balanceStatus != SUCCESS || fineStatus != SUCCESS || currentFine <= 0) {
+        return;
+    }
+
+    ui->frame_63->hide();
+    ui->frame_64->hide();
+
+    if (currentBalance < currentFine) {
+        ui->frame_63->show();
+        return;
+    }
+
+    RegularUser::moneyManagement(id, FINE, dump, SUBTRACT, currentFine);
+
+    RegularUser::moneyManagement(id, BALANCE, dump, SUBTRACT, currentFine);
+
+    ui->frame_64->show();
+    this->on_menu_clicked();
+    ui->frame_4->setDisabled(true);
+}
+
+void MainWindow::on_P8_ok_clicked() {
+    ui->frame_64->hide();
+    ui->frame_4->setEnabled(true);
+}
+
+void MainWindow::on_P8_cancel_clicked() {
+    ui->frame_63->hide();
+    ui->frame_64->hide();
+    ui->frame_4->setEnabled(true);
+    this->on_menu_clicked();
+}
+
+void MainWindow::on_P8_addBalance_clicked() {
+    ui->frame_64->hide();
+    ui->frame_63->hide();
+    ui->frame_4->setEnabled(true);
+
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(14);
+    }
+    if(ui->stackedWidget_4) {
+        ui->stackedWidget_4->setCurrentIndex(1);
+    }
+    ui->frame_34->setEnabled(true);
+    ui->error_number_2->hide();
+    ui->error_key_2->hide();
+    count_5 = 1;
+    this->on_menu_clicked();
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
@@ -907,4 +993,90 @@ void MainWindow::on_listAll_fine_clicked() {
     Librarian user;
     user.searchUserFine("", ui->table_fine);
     ui->name_search_fine->clear();
+}
+
+// ==========================================================================
+// page 14 -> 2
+void MainWindow::on_mainMenu_balance_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_4) {
+        ui->stackedWidget_4->setCurrentIndex(0);
+    }
+    ui->amount_balance->clear();
+    ui->key_balance->clear();
+    ui->frame_62->hide();
+}
+
+void MainWindow::on_cancel_balance_clicked() {
+    ui->amount_balance->clear();
+    ui->key_balance->clear();
+    ui->frame_62->hide();
+}
+
+void MainWindow::on_add_balance_clicked() {
+    string inputAmountStr = ui->amount_balance->text().toStdString();
+    string key = ui->key_balance->text().toStdString();
+    string id = ui->userID_regular->text().toStdString();
+    double inputAmount = 0;
+    double dump;
+
+    if (id.empty() || inputAmountStr.empty()) {
+        ui->error_number_2->show();
+        return;
+    }
+
+    try {
+        inputAmount = stod(inputAmountStr);
+    } catch (const invalid_argument& e) {
+        ui->error_number_2->show();
+        return;
+    }
+
+    ui->error_number_2->hide();
+
+    if (inputAmount <= 0) {
+        ui->error_number_2->show();
+        return;
+    }
+
+    if(cleanString(key) == cleanString(balanceKey)) {
+        BookStatus done = RegularUser::moneyManagement(id, BALANCE, dump, ADD, inputAmount);
+
+        ui->error_key_2->hide();
+        if(done == SUCCESS) {
+            ui->frame_60->show();
+            ui->frame_34->setDisabled(true);
+            ui->mainMenu_balance->setDisabled(true);
+        } else {
+            ui->frame_62->show();
+        }
+    } else {
+        ui->error_key_2->show();
+    }
+}
+
+void MainWindow::on_ok_balance_clicked() {
+    ui->frame_62->hide();
+    ui->amount_balance->clear();
+    ui->key_balance->clear();
+}
+
+void MainWindow::on_returnpage_clicked() {
+    ui->frame_60->hide();
+    ui->amount_balance->clear();
+    ui->key_balance->clear();
+
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_4) {
+        ui->stackedWidget_4->setCurrentIndex(0);
+    }
+    ui->amount_balance->clear();
+    ui->key_balance->clear();
+    ui->frame_62->hide();
+    ui->mainMenu_balance->setEnabled(true);
+    this->on_menu_clicked();
 }
