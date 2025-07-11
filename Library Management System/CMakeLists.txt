@@ -16,12 +16,12 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets LinguistTools)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets LinguistTools)
 
-set(TS_FILES LibraryManagmentSystem_en_US.ts) # This file is in the root, so path is fine
+set(TS_FILES LibraryManagmentSystem_en_US.ts)
 
 set(PROJECT_SOURCES
     src/main.cpp
     src/Mainwindow_Class_Functions.cpp
-    src/Validation_Class_Functions.cpp
+    src/Log_And_Validation_Functions.cpp
     src/BookCppFiles/DerivedClasses.cpp
     src/BookCppFiles/BookManagement.cpp
     src/UserManagment.cpp
@@ -29,10 +29,10 @@ set(PROJECT_SOURCES
     src/MainWindowCppFiles/P10_UserManagment.cpp
     src/MainWindowCppFiles/P11_BorrowAndReturn.cpp
     include/Mainwindow_Class.hpp
-    include/Validation_Class.hpp
+    include/Log_And_Validation_Class.hpp
     include/Book_Management_Class.hpp
     include/User_Managment_Class.hpp
-    forms/mainwindow.ui   # AutoUic will now know to look in CMAKE_AUTOUIC_SEARCH_PATHS for this if triggered by an include
+    forms/mainwindow.ui
     resources.qrc
     ${TS_FILES}
 )
@@ -42,9 +42,6 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
     )
-    # Android specific properties for Qt 6
-    # set_property(TARGET LibraryManagmentSystem APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
-    #               ${CMAKE_CURRENT_SOURCE_DIR}/android)
 
     qt_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
 else() # Qt 5
@@ -52,7 +49,6 @@ else() # Qt 5
         add_library(LibraryManagmentSystem SHARED
             ${PROJECT_SOURCES}
         )
-        # set(ANDROID_PACKAGE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/android")
     else()
         add_executable(LibraryManagmentSystem
             ${PROJECT_SOURCES}

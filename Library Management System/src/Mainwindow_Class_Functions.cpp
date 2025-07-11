@@ -1,5 +1,5 @@
 #include "Mainwindow_Class.hpp"
-#include "include/Validation_Class.hpp"
+#include "include/Log_And_Validation_Class.hpp"
 #include "include/Book_Management_Class.hpp"
 #include "ui_mainwindow.h"
 #include "include/User_Managment_Class.hpp"
