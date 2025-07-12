@@ -993,15 +993,17 @@ BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& typ
 
 /*====================================================================================================================*/
 // Librarian
-bool Librarian::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) {
+void Librarian::setRole(const string &input) { this->role = input; }
+
+bool Librarian::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_role) {
     bool pass_main = false;
     bool pass_user_file_B = false;
-    bool pass_user_file_R = false;
     setUserID("LI");
     setFirstName(p_name);
     setLastName(p_lastName);
     setUserName(p_userName);
     setPassword(p_password);
+    setRole(p_role);
 
     fstream inputFile_main("CSVs Files/General/Librarians.csv", ios::in);
     bool empty_main = (inputFile_main.peek() == ifstream::traits_type::eof());
@@ -1010,47 +1012,21 @@ bool Librarian::addUser(const string& p_name, const string& p_lastName, const st
     fstream outputFileAdd_main("CSVs Files/General/Librarians.csv", ios::app);
     if (outputFileAdd_main.is_open()) {
         if (empty_main) {
-            outputFileAdd_main << "User_ID,FirstName,LastName,UserName,Password\n";
+            outputFileAdd_main << "User_ID,FirstName,LastName,UserName,Password,Role\n";
             outputFileAdd_main << string(64, '-') << '\n';
         }
         outputFileAdd_main << id << ","
                            << firstName << ","
                            << lastName << ","
                            << username << ","
-                           << password << "\n";
+                           << password << ","
+                           << role << "\n";
 
         outputFileAdd_main.close();
         pass_main = true;
     }
 
-    fstream outputFileAdd_user_B("CSVs Files/Librarians/Borrow/" + id + ".csv", ios::app);
-    if (outputFileAdd_user_B.is_open()) {
-        outputFileAdd_user_B << id << ","
-                           << firstName << ","
-                           << lastName << ","
-                           << username << ","
-                           << password << "\n";
-
-        outputFileAdd_user_B << string(64, '-') << '\n';
-        outputFileAdd_user_B.close();
-        pass_user_file_B = true;
-    }
-
-    fstream outputFileAdd_user_R("CSVs Files/Librarians/Reserve/" + id + ".csv", ios::app);
-    if (outputFileAdd_user_R.is_open()) {
-
-        outputFileAdd_user_R << id << ","
-                           << firstName << ","
-                           << lastName << ","
-                           << username << ","
-                           << password << "\n";
-
-        outputFileAdd_user_R << string(64, '-') << '\n';
-        outputFileAdd_user_R.close();
-        pass_user_file_R = true;
-    }
-
-    if (pass_main && pass_user_file_B && pass_user_file_R) {
+    if (pass_main) {
         return true;
     } else {
         return false;
@@ -1438,11 +1414,6 @@ bool Librarian::deleteUser(string& userID, const string& input) {
 
             remove("CSVs Files/General/Librarians.csv");
             rename("CSVs Files/General/Temp_L.csv", "CSVs Files/General/Librarians.csv");
-
-            if (check) {
-                string librarianFilePath = "CSVs Files/Librarians/" + cleanString(userID) + ".csv";
-                remove(librarianFilePath.c_str());
-            }
         }
         break;
     }
@@ -1611,27 +1582,6 @@ bool Librarian::editUser(string& p_uid, const string& input, const string& p_nam
 
                 outputFileAdd_main.close();
                 pass = true;
-            }
-
-            fstream inputFile_user("CSVs Files/Librarians/" + id + ".csv", ios::in);
-            bool empty_user_file = (inputFile_user.peek() == ifstream::traits_type::eof());
-            inputFile_user.close();
-
-            fstream outputFileAdd_user("CSVs Files/Librarians/" + id + ".csv", ios::app);
-            if (outputFileAdd_user.is_open()) {
-                if (empty_user_file) {
-                    outputFileAdd_user << "User_ID,FirstName,LastName,UserName,Password\n";
-                    outputFileAdd_user << string(64, '-') << '\n';
-                }
-                outputFileAdd_user << id << ","
-                                   << firstName << ","
-                                   << lastName << ","
-                                   << username << ","
-                                   << password << "\n";
-
-                outputFileAdd_user << string(46, '=') << '\n';
-                outputFileAdd_user.close();
-                pass_1 = true;
             }
             break;
         }

@@ -4,6 +4,7 @@
 #include <sstream>
 #include <chrono>
 #include <iomanip>
+#include <mutex>
 using namespace std;
 
 enum LogLevel {
@@ -31,11 +32,13 @@ private:
     Logger();
     ~Logger();
 
+    std::mutex logMutex;
+
     void newFileIfNeeded();
 
     ofstream logFile;
     LogLevel cLevel;
-    const string logFilePath = "CSVs Files/General/app.log";
+    const string logFilePath = "CSVs Files/Logs/app.log";
     const long maxFileSize = 10 * 1024 * 1024;
 
     string levelConvertString(LogLevel level);

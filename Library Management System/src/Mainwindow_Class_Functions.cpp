@@ -114,14 +114,11 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/Book/BIDs");
     fs::create_directories("CSVs Files/General");
-    fs::create_directories("CSVs Files/Librarians");
-    fs::create_directories("CSVs Files/Librarians/Logs");
+    fs::create_directories("CSVs Files/General/Logs");
     fs::create_directories("CSVs Files/Regular Users");
     fs::create_directories("CSVs Files/Regular Users/Reserve");
     fs::create_directories("CSVs Files/Regular Users/Borrow");
-    fs::create_directories("CSVs Files/Regular Users/Logs");
     fs::create_directories("CSVs Files/Regular Users/Loan History");
-
 
     MainWindow::loadIDs();
 
@@ -497,6 +494,8 @@ void MainWindow::on_signUp_librarian_clicked() {
     string lastName = ui->Slastname_librarian->text().toStdString();
     string userName = ui->Susername_librarian->text().toStdString();
     string password = ui->Spassword_librarian->text().toStdString();
+    string r_role = ui->comboBox_Role->currentText().toStdString();
+    string key = ui->SKey->text().toStdString();
 
     bool isNameValid = Validation::isValidString(name);
     bool islastNameValid = Validation::isValidString(lastName);
@@ -537,9 +536,31 @@ void MainWindow::on_signUp_librarian_clicked() {
         ui->Swrong_pass_librarian->hide();
     }
 
-    if (isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 1)) {
+    if(r_role.empty()) {
+        ui->Srole_error->setText("Select a Role.");
+        ui->Srole_error->show();
+    } else {
+        ui->Srole_error->hide();
+    }
+
+    if(key.empty()) {
+        ui->Skey_error->clear();
+        ui->Skey_error->setText("Enter the Key.");
+        ui->Skey_error->show();
+    } else {
+        ui->Skey_error->hide();
+        if(cleanString(key) != cleanString(signUpKey)) {
+            ui->Skey_error->clear();
+            ui->Skey_error->setText("Wrong key.");
+            ui->Skey_error->show();
+        } else {
+            ui->Skey_error->hide();
+        }
+    }
+
+    if ((cleanString(key) == cleanString(signUpKey)) && !r_role.empty() && isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 1)) {
         ui->frame_signUp_librarian->hide();
-        success = user.addUser(name, lastName, userName, password);
+        success = user.addUser(name, lastName, userName, password, r_role);
 
         if (success) {
             ui->label_25->show();
@@ -1079,4 +1100,15 @@ void MainWindow::on_returnpage_clicked() {
     ui->frame_62->hide();
     ui->mainMenu_balance->setEnabled(true);
     this->on_menu_clicked();
+}
+
+// ==========================================================================
+// page 15
+void MainWindow::on_L_log_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(15);
+    }
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(0);
+    }
 }

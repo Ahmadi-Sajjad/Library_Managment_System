@@ -261,7 +261,9 @@ background-color: #fdfdfd;
 #error_key_2,
 #error_number_2,
 #label_257,
-#label_258 {
+#label_258,
+#Skey_error,
+#Srole_error {
     color: red;
 }
 /*======================================================*/
@@ -301,6 +303,9 @@ background-color: #fdfdfd;
 }
 #Sback_librarian:hover {
     background-color: #b3b6b7;
+}
+#comboBox_Role:hover {
+background-color: #b3b6b7;
 }
 /*======================================================*/
 /*page 5*/

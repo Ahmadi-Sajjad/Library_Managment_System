@@ -36,7 +36,6 @@ class RegularUser {
 
         static int getLastUserID() { return UID; }
 
-
         void setUserIDManual(const string& input) { this->id = input; }
 
         void setUserID(const string& input) { this->id = autoUserID(input); }
@@ -63,12 +62,6 @@ class RegularUser {
 
         BookStatus borrowBook(const string& UID, const string& BID);
 
-        void returnBook();
-
-        void borrowHistory();
-
-        void fineSituation();
-
         virtual bool addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password);
 
         void addPrivateUser(const int &choice);
@@ -90,15 +83,14 @@ class RegularUser {
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {
+    private:
+    string role;
+
     public:
 
-        void fineManagement();
-
-        bool addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) override;
+        bool addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_role);
 
         bool dosePasswordMatch(const string &usernameInput, const string &passwordInput) override;
-
-        void logView();
 
         void searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget);
 
@@ -115,4 +107,6 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
         static bool add_subtract_fine(const string& userID, const BookStatus& choice, const double& amount);
 
         void searchUserFine(const string& input, QTableWidget *tableWidget);
+
+        void setRole(const string &input);
 };

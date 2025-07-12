@@ -389,12 +389,15 @@ private slots:
 
     void on_payFine_clicked();
 
+    void on_L_log_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;
     int original_frame_height = 91;
     string balanceKey = "Ahmadi";
+    string signUpKey = "Ahmadi";
     QIcon gold_star;
     QIcon black_star;
     QIcon white_star;

@@ -52,6 +52,8 @@ void Logger::setLevel(LogLevel newLevel) {
 
 void Logger::log(LogLevel level, const string& module, const string& message) {
 
+    std::lock_guard<std::mutex> lock(logMutex);
+
     if (level < cLevel) { return; }
     newFileIfNeeded();
 
@@ -75,18 +77,19 @@ void Logger::newFileIfNeeded() {
 
     try {
         int last_num = 0;
-        string baseName = "app.log";
+        string logPath = "CSVs Files/Logs/";
+        string baseName = "app";
 
-        for (const auto& entry : filesystem::directory_iterator(".")) {
+        for (const auto& entry : filesystem::directory_iterator(logPath)) {
             if (entry.is_regular_file()) {
                 string filename = entry.path().filename().string();
                 last_num = max(last_num, getLogFileNumber(filename, baseName));
             }
         }
-        string backupPath = baseName + "_" + to_string(last_num + 1);
+        string backupPath = baseName + "_" + to_string(last_num + 1) + ".log";
 
         if (filesystem::exists(logFilePath)) {
-            filesystem::rename(logFilePath, backupPath);
+            filesystem::rename(logFilePath, (logPath + backupPath));
         }
 
     } catch (const filesystem::filesystem_error& e) {
@@ -95,6 +98,100 @@ void Logger::newFileIfNeeded() {
 
     logFile.open(logFilePath, ios::out | ios::app);
 }
+
+
+
+
+std::vector<std::string> getLevelFilters(LogFilter filter) {
+    switch (filter) {
+    case DEBUG_FILTER:   return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
+    case INFO_FILTER:    return {"[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
+    case WARNING_FILTER: return {"[WARNING]", "[ERROR]", "[CRITICAL]"};
+    case ERROR_FILTER:   return {"[ERROR]", "[CRITICAL]"};
+    default:             return {}; // No level filtering for ALL or TIME
+    }
+}
+
+void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
+    if (!plainText) return;
+    plainText->clear();
+    lock_guard<mutex> lock(logMutex);
+
+    string logDir = "CSVs Files/Logs/";
+    vector<filesystem::path> logFiles;
+    try {
+        if (filesystem::exists(logDir)) {
+            for (const auto& entry : filesystem::directory_iterator(logDir)) {
+                if (entry.is_regular_file() && entry.path().extension() == ".log") {
+                    logFiles.push_back(entry.path());
+                }
+            }
+        }
+    } catch (const filesystem::filesystem_error& e) {
+        plainText->setPlainText(QString("CRITICAL: Failed to access log directory: %1").arg(e.what()));
+        return;
+    }
+
+    sort(logFiles.begin(), logFiles.end(), [&](const auto& a, const auto& b) {
+        string filenameA = a.filename().string();
+        string filenameB = b.filename().string();
+
+        // Use your getLogFileNumber helper. Treat "app.log" specially.
+        int numA = (filenameA == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameA, "app");
+        int numB = (filenameB == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameB, "app");
+
+        if (filter == TIME) {
+            // For TIME, sort descending (newest first)
+            return numA > numB;
+        } else {
+            // For all other filters, sort ascending (oldest first)
+            return numA < numB;
+        }
+    });
+
+    // 4. Read files and display content
+    std::vector<std::string> levelFilters = getLevelFilters(filter);
+
+    for (const auto& filePath : logFiles) {
+        std::ifstream file(filePath);
+        if (!file.is_open()) {
+            plainText->appendPlainText(QString("--> ERROR: Could not open: %1\n").arg(filePath.string().c_str()));
+            continue;
+        }
+
+        // Read all lines from the current file into a vector
+        std::vector<std::string> lines;
+        std::string line;
+        while (getline(file, line)) {
+            lines.push_back(line);
+        }
+
+        // --- The core logic change is here ---
+        if (filter == TIME) {
+            // For TIME, iterate backwards through the lines of the file
+            for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
+                plainText->appendPlainText(QString::fromStdString(*it));
+            }
+        } else {
+            // For all other filters, iterate forwards as normal
+            for (const auto& forward_line : lines) {
+                if (levelFilters.empty()) { // For ALL filter
+                    plainText->appendPlainText(QString::fromStdString(forward_line));
+                } else { // For level-specific filters
+                    for (const auto& level : levelFilters) {
+                        if (forward_line.find(level) != std::string::npos) {
+                            plainText->appendPlainText(QString::fromStdString(forward_line));
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
 
 /* -------------------------------------------------------------------------------------------------------*/
 // validation class functions
