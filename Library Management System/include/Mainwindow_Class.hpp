@@ -10,6 +10,8 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+enum General {SET, GET};
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT

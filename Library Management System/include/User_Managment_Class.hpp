@@ -6,6 +6,9 @@
 
 using namespace std;
 
+enum UserLevel {MANAGER, HEAD_LIBRARIAN, TECHNICIAN, ASSISTANT, ACCOUNTENT, STAFF, LEVEL_NOT_FOUND, SUCCESS};
+
+
 class RegularUser {
     protected:
         string firstName;

@@ -31,6 +31,16 @@ string Logger::levelConvertString(LogLevel level) {
     }
 }
 
+vector<string> getLevelFilters(LogFilter filter) {
+    switch (filter) {
+    case DEBUG_FILTER:   return {"[DEBUG]"};
+    case INFO_FILTER:    return {"[DEBUG]", "[INFO]"};
+    case WARNING_FILTER: return {"[DEBUG]", "[INFO]", "[WARNING]"};
+    case ERROR_FILTER:   return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]"};
+    case ALL:            return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
+    }
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // log class functions
 Logger::Logger() : cLevel(INFO) {
@@ -99,19 +109,6 @@ void Logger::newFileIfNeeded() {
     logFile.open(logFilePath, ios::out | ios::app);
 }
 
-
-
-
-vector<string> getLevelFilters(LogFilter filter) {
-    switch (filter) {
-    case DEBUG_FILTER:   return {"[DEBUG]"};
-    case INFO_FILTER:    return {"[DEBUG]", "[INFO]"};
-    case WARNING_FILTER: return {"[DEBUG]", "[INFO]", "[WARNING]"};
-    case ERROR_FILTER:   return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]"};
-    case ALL:            return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
-    }
-}
-
 void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
     if (!plainText) return;
     plainText->clear();
@@ -170,9 +167,6 @@ void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
         }
     }
 }
-
-
-
 
 /* -------------------------------------------------------------------------------------------------------*/
 // validation class functions

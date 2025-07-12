@@ -1111,4 +1111,5 @@ void MainWindow::on_L_log_clicked() {
     if(ui->stackedWidget_5) {
         ui->stackedWidget_5->setCurrentIndex(0);
     }
+
 }

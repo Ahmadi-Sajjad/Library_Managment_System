@@ -1,5 +1,6 @@
 #include "include/Book_Management_Class.hpp"
 #include "include/User_Managment_Class.hpp"
+#include "include/Mainwindow_Class.hpp"
 #include <iostream>
 #include <string>
 #include <chrono>
@@ -99,6 +100,18 @@ string doubleFormat(const string& number_string) {
 }
 
 bool containsCaseInsensitive(const string& t_title, const string& search);
+
+string levelToString(UserLevel level) {
+    switch (level) {
+    case HEAD_LIBRARIAN: return "Head Librarian";
+    case TECHNICIAN:     return "Technician";
+    case MANAGER:        return "Manager";
+    case ASSISTANT:      return "Assistant";
+    case ACCOUNTENT:     return "Accountent";
+    case STAFF:          return "Staff";
+    default:             return "Unknown";
+    }
+}
 
 /*======================================================================================*/
 // General
@@ -1667,6 +1680,93 @@ bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice
     outputFile.close();
 
     return true;
+}
+
+UserLevel Librarian::set_get_level(const string& uid, const General& type, UserLevel newLevel) {
+    string filePath = "CSVs Files/General/Librarians.csv";
+
+    if (type == GET) {
+        ifstream inputFile(filePath);
+        if (!inputFile.is_open()) { return LEVEL_NOT_FOUND; }
+
+        string line;
+        while (getline(inputFile, line)) {
+            if (line.find(uid) != string::npos) {
+                stringstream ss(line);
+                string part;
+                vector<string> parts;
+
+                while (getline(ss, part, ',')) {
+                    parts.push_back(part);
+                }
+
+                if (parts.size() > 6) {
+                    string role = cleanString(parts[6]);
+
+                    if (role == "Head Librarian") return HEAD_LIBRARIAN;
+                    if (role == "Technician")     return TECHNICIAN;
+                    if (role == "Manager")        return MANAGER;
+                    if (role == "Assistant")      return ASSISTANT;
+                    if (role == "Accountent")     return ACCOUNTENT;
+                    if (role == "Staff")          return STAFF;
+
+                    return LEVEL_NOT_FOUND;
+                }
+                break;
+            }
+        }
+        return LEVEL_NOT_FOUND;
+    }
+
+    else if (type == SET) {
+        string tempFilePath = "CSVs Files/General/Librarians_temp.csv";
+        ifstream inputFile(filePath);
+        ofstream tempFile(tempFilePath);
+
+        if (!inputFile.is_open() || !tempFile.is_open()) { return LEVEL_NOT_FOUND; }
+
+        bool userFound = false;
+        string line;
+        while (getline(inputFile, line)) {
+            if (line.find(uid) != string::npos) {
+                userFound = true;
+                vector<string> parts;
+                stringstream ss(line);
+                string part;
+                while (getline(ss, part, ',')) {
+                    parts.push_back(part);
+                }
+
+                if (parts.size() > 6) {
+                    string levelNew = levelToString(newLevel);
+                    if (levelNew != "Unknown") {
+                        parts[6] = levelNew;
+                    }
+
+                    for (size_t i = 0; i < parts.size(); ++i) {
+                        tempFile << parts[i] << (i == parts.size() - 1 ? "" : ",");
+                    }
+                    tempFile << '\n';
+                } else {
+                    tempFile << line << '\n';
+                }
+            } else {
+                tempFile << line << '\n';
+            }
+        }
+
+        inputFile.close();
+        tempFile.close();
+
+        if (userFound) {
+            if (remove(filePath.c_str()) != 0) { return LEVEL_NOT_FOUND; }
+            if (rename(tempFilePath.c_str(), filePath.c_str()) != 0) { return LEVEL_NOT_FOUND; }
+        } else {
+            remove(tempFilePath.c_str());
+        }
+        return SUCCESS;
+    }
+    return LEVEL_NOT_FOUND;
 }
 
 /*======================================================================================*/
