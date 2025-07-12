@@ -102,13 +102,13 @@ void Logger::newFileIfNeeded() {
 
 
 
-std::vector<std::string> getLevelFilters(LogFilter filter) {
+vector<string> getLevelFilters(LogFilter filter) {
     switch (filter) {
-    case DEBUG_FILTER:   return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
-    case INFO_FILTER:    return {"[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
-    case WARNING_FILTER: return {"[WARNING]", "[ERROR]", "[CRITICAL]"};
-    case ERROR_FILTER:   return {"[ERROR]", "[CRITICAL]"};
-    default:             return {}; // No level filtering for ALL or TIME
+    case DEBUG_FILTER:   return {"[DEBUG]"};
+    case INFO_FILTER:    return {"[DEBUG]", "[INFO]"};
+    case WARNING_FILTER: return {"[DEBUG]", "[INFO]", "[WARNING]"};
+    case ERROR_FILTER:   return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]"};
+    case ALL:            return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
     }
 }
 
@@ -136,54 +136,35 @@ void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
         string filenameA = a.filename().string();
         string filenameB = b.filename().string();
 
-        // Use your getLogFileNumber helper. Treat "app.log" specially.
         int numA = (filenameA == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameA, "app");
         int numB = (filenameB == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameB, "app");
 
         if (filter == TIME) {
-            // For TIME, sort descending (newest first)
             return numA > numB;
         } else {
-            // For all other filters, sort ascending (oldest first)
             return numA < numB;
         }
     });
 
-    // 4. Read files and display content
-    std::vector<std::string> levelFilters = getLevelFilters(filter);
-
+    vector<string> levelFilters = getLevelFilters(filter);
     for (const auto& filePath : logFiles) {
-        std::ifstream file(filePath);
+        ifstream file(filePath);
         if (!file.is_open()) {
-            plainText->appendPlainText(QString("--> ERROR: Could not open: %1\n").arg(filePath.string().c_str()));
+            cout << "ERROR: Could not open: %1\n";
             continue;
         }
 
-        // Read all lines from the current file into a vector
-        std::vector<std::string> lines;
-        std::string line;
-        while (getline(file, line)) {
-            lines.push_back(line);
-        }
+        vector<string> lines;
+        string line;
+        while (getline(file, line)) { lines.push_back(line); }
 
-        // --- The core logic change is here ---
-        if (filter == TIME) {
-            // For TIME, iterate backwards through the lines of the file
-            for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
-                plainText->appendPlainText(QString::fromStdString(*it));
-            }
-        } else {
-            // For all other filters, iterate forwards as normal
-            for (const auto& forward_line : lines) {
-                if (levelFilters.empty()) { // For ALL filter
-                    plainText->appendPlainText(QString::fromStdString(forward_line));
-                } else { // For level-specific filters
-                    for (const auto& level : levelFilters) {
-                        if (forward_line.find(level) != std::string::npos) {
-                            plainText->appendPlainText(QString::fromStdString(forward_line));
-                            break;
-                        }
-                    }
+        for (auto it = lines.rbegin(); it != lines.rend(); ++it) {
+            const string& current_line = *it;
+
+            for (const auto& level : levelFilters) {
+                if (current_line.find(level) != string::npos) {
+                    plainText->appendPlainText(QString::fromStdString(current_line));
+                    break;
                 }
             }
         }

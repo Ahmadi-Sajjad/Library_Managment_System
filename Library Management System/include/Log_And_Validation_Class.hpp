@@ -7,13 +7,9 @@
 #include <mutex>
 using namespace std;
 
-enum LogLevel {
-    DEBUG,
-    INFO,
-    WARNING,
-    ERROR,
-    CRITICAL
-};
+enum LogLevel {DEBUG, INFO, WARNING, ERROR, CRITICAL};
+
+enum LogFilter {ALL, DEBUG_FILTER, INFO_FILTER, WARNING_FILTER, ERROR_FILTER, CRITICAL_FILTER};
 
 class Logger {
 public:
