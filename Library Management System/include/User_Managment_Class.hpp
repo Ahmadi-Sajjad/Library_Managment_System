@@ -6,6 +6,16 @@
 
 using namespace std;
 
+struct UserFineData {
+    string id;
+    string name;
+    string lastName;
+    string userName;
+    string fineStr;
+    string balanceStr;
+    double numeric_fine;
+};
+
 class RegularUser {
     protected:
         string firstName;
@@ -80,6 +90,7 @@ class RegularUser {
 
         static BookStatus moneyManagement(const string& UID, const BookStatus& type, double& returnValue, const BookStatus& choice = RETURN, const double& amount = 0);
 
+        static void showUserFines(QTableWidget *table);
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {

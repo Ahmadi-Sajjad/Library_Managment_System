@@ -1251,14 +1251,14 @@ void MainWindow::on_popular_Books_clicked() {
         ui->stackedWidget_5->setCurrentIndex(2);
     }
 
-    ui->popularBooks->setColumnCount(9);
+    ui->popularBooks_3->setColumnCount(9);
     QStringList headers;
     headers << "Type" << "ID" << "Title" << "Writer" << "Category" << "Published" << "View" << "Borrow" << "Rating";
-    ui->popularBooks->setHorizontalHeaderLabels(headers);
-    ui->popularBooks->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->popularBooks_3->setHorizontalHeaderLabels(headers);
+    ui->popularBooks_3->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    Book::showAllBooks(ui->popularBooks);
-    ui->checkBox_1->setChecked(true);
+    Book::showAllBooks(ui->popularBooks_3);
+    ui->all->setChecked(true);
 }
 
 void MainWindow::on_userFInes_clicked() {
@@ -1271,13 +1271,13 @@ void MainWindow::on_userFInes_clicked() {
         ui->stackedWidget_5->setCurrentIndex(2);
     }
 
-    ui->popularBooks->setColumnCount(6);
+    ui->popularBooks_3->setColumnCount(6);
     QStringList headers;
     headers << "ID" << "Name" << "Last Name" << "User Name" << "Fine" << "Balance";
-    ui->popularBooks->setHorizontalHeaderLabels(headers);
-    ui->popularBooks->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->popularBooks_3->setHorizontalHeaderLabels(headers);
+    ui->popularBooks_3->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    RegularUser::showUserFines(ui->popularBooks);
+    RegularUser::showUserFines(ui->popularBooks_3);
 }
 
 // ==========================================================================
@@ -1290,15 +1290,15 @@ void MainWindow::on_BackPopularBook_clicked() {
 }
 
 void MainWindow::on_filterPopularBook_clicked() {
-    bool all = ui->PcheckBox_1->isChecked();
-    bool rating = ui->PcheckBox_2->isChecked();
-    bool view = ui->PcheckBox_3->isChecked();
-    bool borrow = ui->PcheckBox_4->isChecked();
+    bool all = ui->all->isChecked();
+    bool rating = ui->rate->isChecked();
+    bool view = ui->view->isChecked();
+    bool borrow = ui->borrow->isChecked();
 
-    if(all) { Book::showAllBooks(ui->popularBooks); }
-    if(rating) { Book::showAllBooks(ui->popularBooks, RATE); }
-    if(view) { Book::showAllBooks(ui->popularBooks, VIEW); }
-    if(borrow) { Book::showAllBooks(ui->popularBooks, BORROW); }
+    if(all) { Book::showAllBooks(ui->popularBooks_3); }
+    if(rating) { Book::showAllBooks(ui->popularBooks_3, RATE); }
+    if(view) { Book::showAllBooks(ui->popularBooks_3, VIEW); }
+    if(borrow) { Book::showAllBooks(ui->popularBooks_3, BORROW); }
 }
 
 

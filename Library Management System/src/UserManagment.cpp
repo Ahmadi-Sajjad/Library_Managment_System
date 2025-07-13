@@ -981,6 +981,63 @@ BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& typ
     return SUCCESS;
 }
 
+void RegularUser::showUserFines(QTableWidget *table) {
+    vector<UserFineData> users;
+    string path = "CSVs Files/General/RegularUsers.csv";
+    fstream inputFile(path, ios::in);
+
+    if (!inputFile.is_open()) {
+        cout << "Error: Could not open RegularUsers.csv" << endl;
+        return;
+    }
+
+    string line;
+    getline(inputFile, line);
+    getline(inputFile, line);
+
+    while (getline(inputFile, line)) {
+        if (line.empty()) continue;
+
+        stringstream ss(line);
+        UserFineData userData;
+        string password;
+
+        getline(ss, userData.id, ',');
+        getline(ss, userData.name, ',');
+        getline(ss, userData.lastName, ',');
+        getline(ss, userData.userName, ',');
+        getline(ss, password, ',');
+        getline(ss, userData.balanceStr, ',');
+        getline(ss, userData.fineStr, ',');
+
+        try {
+            userData.numeric_fine = stod(cleanString(userData.fineStr));
+        } catch (const exception&) {
+            userData.numeric_fine = 0.0;
+        }
+
+        users.push_back(userData);
+    }
+    inputFile.close();
+
+    sort(users.begin(), users.end(), [](const UserFineData& a, const UserFineData& b) {
+        return a.numeric_fine > b.numeric_fine;
+    });
+
+    table->setRowCount(0);
+    for (const auto& userData : users) {
+
+        int row = table->rowCount();
+        table->insertRow(row);
+        table->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(userData.id)));
+        table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(userData.name)));
+        table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(userData.lastName)));
+        table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(userData.userName)));
+        table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(doubleFormat(userData.fineStr))) + " $"));
+        table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(doubleFormat(userData.balanceStr))) + " $"));
+    }
+}
+
 /*====================================================================================================================*/
 // Librarian
 void Librarian::setRole(const string &input) { this->role = input; }
