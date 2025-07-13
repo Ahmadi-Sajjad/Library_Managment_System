@@ -1280,6 +1280,22 @@ void MainWindow::on_userFInes_clicked() {
     RegularUser::showUserFines(ui->popularBooks_3);
 }
 
+void MainWindow::on_analysis_clicked() {
+    ui->avgTime->clear();
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(3);
+    }
+    string rate, time;
+    string output = RegularUser::getAvgLoan();
+
+    stringstream ss(output);
+    getline(ss, rate, ',');
+    getline(ss, time);
+
+    ui->avgTime->setText(QString::fromStdString((" " + time)));
+    ui->onTimeRate->setText(QString::fromStdString((" " + rate)));
+}
+
 // ==========================================================================
 // page 15 -> 3
 void MainWindow::on_BackPopularBook_clicked() {
@@ -1301,4 +1317,12 @@ void MainWindow::on_filterPopularBook_clicked() {
     if(borrow) { Book::showAllBooks(ui->popularBooks_3, BORROW); }
 }
 
+// ==========================================================================
+// page 15 -> 4
+void MainWindow::on_statistical_reportsBack_clicked() {
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(1);
+    }
+    ui->avgTime->clear();
+}
 

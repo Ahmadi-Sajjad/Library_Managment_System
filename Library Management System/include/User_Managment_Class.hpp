@@ -91,6 +91,8 @@ class RegularUser {
         static BookStatus moneyManagement(const string& UID, const BookStatus& type, double& returnValue, const BookStatus& choice = RETURN, const double& amount = 0);
 
         static void showUserFines(QTableWidget *table);
+
+        static string getAvgLoan();
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {

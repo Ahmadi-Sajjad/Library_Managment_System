@@ -9,8 +9,10 @@
 #include <iomanip>
 #include <QHeaderView>
 #include <QLineEdit>
+#include <filesystem>
 
 using namespace std;
+namespace fs = std::filesystem;
 
 string cleanString(const string &s);
 
@@ -111,6 +113,13 @@ string levelToString(UserLevel level) {
     case STAFF:          return "Staff";
     default:             return "Unknown";
     }
+}
+
+chrono::system_clock::time_point stringToTime(const string& timestamp_str) {
+    tm tm = {};
+    stringstream ss(timestamp_str);
+    ss >> get_time(&tm, "%Y-%m-%d_%H-%M-%S");
+    return chrono::system_clock::from_time_t(mktime(&tm));
 }
 
 /*======================================================================================*/
@@ -474,6 +483,91 @@ void RegularUser::showLoanHistory(const string& UID, QTableWidget *table) {
             table->setItem(row, 0, new QTableWidgetItem("Magazine"));
         }
     }
+}
+
+string RegularUser::getAvgLoan() {
+    string path = "CSVs Files/Regular Users/Loan History/";
+    double total_duration_seconds = 0;
+    int completed_loans_count = 0;
+    int on_time_returns = 0;
+
+    for (const auto& entry : fs::directory_iterator(path)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".csv") {
+            fstream historyFile(entry.path(), ios::in);
+            if (!historyFile.is_open()) continue;
+
+            string line;
+            while (getline(historyFile, line)) {
+                if (line.empty()) continue;
+
+                stringstream ss(line);
+                string part;
+                vector<string> parts;
+                while (getline(ss, part, ',')) {
+                    parts.push_back(part);
+                }
+
+                if (parts.size() > 11) {
+                    string borrow_time_str = parts[0];
+                    string return_time_str = parts.back();
+
+                    auto borrow_time = stringToTime(borrow_time_str);
+                    auto return_time = stringToTime(return_time_str);
+
+                    if (return_time > borrow_time) {
+                        chrono::duration<double> difference = return_time - borrow_time;
+                        total_duration_seconds += difference.count();
+                        completed_loans_count++;
+
+                        string book_id = parts[1];
+                        if (Book::fineCalculator(book_id, borrow_time_str) == 0.0) {
+                            on_time_returns++;
+                        }
+                    }
+                }
+            }
+            historyFile.close();
+        }
+    }
+
+    if (completed_loans_count == 0) {
+        return "0.00%,No completed loans found.";
+    }
+
+    double on_time_rate = (static_cast<double>(on_time_returns) / completed_loans_count) * 100.0;
+    stringstream rate_ss;
+    rate_ss << fixed << setprecision(2) << on_time_rate << "%,";
+
+    double avg_seconds = total_duration_seconds / completed_loans_count;
+
+    long long total_s = static_cast<long long>(avg_seconds);
+    long long s = total_s % 60;
+    long long m = (total_s / 60) % 60;
+    long long h = (total_s / 3600) % 24;
+    long long d = (total_s / 86400) % 7;
+    long long w = (total_s / 604800) % 4;
+    long long mo = total_s / 2629746;
+
+    stringstream result_ss;
+
+    if (mo > 0) { result_ss << mo << " Months"; }
+    if (w > 0) { result_ss << ", " << w << " Weeks"; }
+    if (d > 0) { result_ss << ", " << d << " Days"; }
+    if (h > 0) { result_ss << ", " << h << " Hours"; }
+    if (m > 0) { result_ss << ", " << m << " Minutes"; }
+    if (s > 0) { result_ss << ", " << s << " Seconds"; }
+
+    string result = result_ss.str();
+
+    if (result.rfind(", ", 0) == 0) {
+        result = result.substr(2);
+    }
+
+    if (result.empty()) {
+        return "Less than a second.";
+    }
+
+    return rate_ss.str() + result;
 }
 
 //========================================================
@@ -1826,7 +1920,7 @@ string Librarian::getUserID(const string &user_Name){
     return "";
 }
 
-/*======================================================================================*/
+/*====================================================================================================================*/
 
 
 

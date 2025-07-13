@@ -907,7 +907,7 @@ string Book::getBookInfo(const string& bid) {
 double Book::fineCalculator(const string& bid, const string& time_stamp) {
     double timeDiff_hour = timeDiff(time_stamp);
     string type = Book::findFileForBID(bid);
-    double fineAmount = 100;
+    double fineAmount = 0.0;
     double daysHeld = timeDiff_hour / 24.0;
     int overDueDays = 0;
 
@@ -922,9 +922,7 @@ double Book::fineCalculator(const string& bid, const string& time_stamp) {
             fineAmount = M_fine * overDueDays;
         }
     }
-
-    // return (fineAmount > 0.0) ? fineAmount : 0.0;
-    return fineAmount;
+    return (fineAmount > 0.0) ? fineAmount : 0.0;
 }
 
 void Book::increment_decrement_function(const string& bookID, const BookStatus& type, const BookStatus& choice, const int& amount) {

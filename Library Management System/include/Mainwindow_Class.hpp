@@ -411,6 +411,10 @@ private slots:
 
     void on_userFInes_clicked();
 
+    void on_analysis_clicked();
+
+    void on_statistical_reportsBack_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;
