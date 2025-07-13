@@ -1292,8 +1292,15 @@ void MainWindow::on_analysis_clicked() {
     getline(ss, rate, ',');
     getline(ss, time);
 
+    ui->tableQueueline->setColumnCount(7);
+    QStringList headers;
+    headers << "Type" << "ID" << "Title" << "Writer" << "Category" << "Publication Date" << "Waiting Count";
+    ui->tableQueueline->setHorizontalHeaderLabels(headers);
+    ui->tableQueueline->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
     ui->avgTime->setText(QString::fromStdString((" " + time)));
     ui->onTimeRate->setText(QString::fromStdString((" " + rate)));
+    RegularUser::reserveQueueCount(ui->tableQueueline);
 }
 
 // ==========================================================================

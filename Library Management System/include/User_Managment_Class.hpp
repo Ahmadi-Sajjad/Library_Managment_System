@@ -93,6 +93,8 @@ class RegularUser {
         static void showUserFines(QTableWidget *table);
 
         static string getAvgLoan();
+
+        static void reserveQueueCount(QTableWidget *table);
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {

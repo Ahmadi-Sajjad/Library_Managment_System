@@ -133,7 +133,8 @@ QStackedWidget {
 #frame_62,
 #frame_63,
 #frame_64,
-#frame_129 {
+#frame_129,
+#frame_130 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;

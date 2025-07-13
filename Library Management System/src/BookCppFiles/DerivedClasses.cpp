@@ -488,23 +488,6 @@ bool ReferenceBook::addBook(const string& p_title, const string& p_writer, const
     } else {
         return false;
     }
-
-    string IDFilePath = "CSVs Files/Book/BIDs/" + bookID + ".csv";
-    fstream outputFileIndividual(IDFilePath, ios::out);
-    if (outputFileIndividual.is_open()) {
-        outputFileIndividual << "ReferenceBook,"
-                             << bookID << ","
-                             << title << ","
-                             << writer << ","
-                             << category << ","
-                             << (publicationDate + ",")
-                             << pages << ","
-                             << "\n";
-        outputFileIndividual << string(116, '-') << '\n';
-        outputFileIndividual.close();
-    } else {
-        return false;
-    }
     return true;
 }
 

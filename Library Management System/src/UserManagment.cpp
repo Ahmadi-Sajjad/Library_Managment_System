@@ -122,6 +122,16 @@ chrono::system_clock::time_point stringToTime(const string& timestamp_str) {
     return chrono::system_clock::from_time_t(mktime(&tm));
 }
 
+int countReservationsInFile(const string& filePath) {
+    fstream file(filePath, ios::in);
+    if (!file.is_open()) { return -1; }
+    string line;
+    int count = 0;
+    while (getline(file, line)) { if (!line.empty()) { count++; } }
+    file.close();
+    return (count - 2);
+}
+
 /*======================================================================================*/
 // General
 int RegularUser::UID = 1000;
@@ -568,6 +578,51 @@ string RegularUser::getAvgLoan() {
     }
 
     return rate_ss.str() + result;
+}
+
+void RegularUser::reserveQueueCount(QTableWidget *table) {
+    table->setRowCount(0);
+    string path = "CSVs Files/Book/BIDs/";
+
+    for (const auto& entry : fs::directory_iterator(path)) {
+        if (entry.is_regular_file() && entry.path().extension() == ".csv") {
+
+            fstream userFile(entry.path(), ios::in);
+            if (!userFile.is_open()) { continue; }
+
+            string header;
+            getline(userFile, header);
+            userFile.close();
+            if (header.empty()) { continue; }
+
+            int reservationCount = countReservationsInFile(entry.path().string());
+            string count = "     " + to_string(reservationCount);
+
+            stringstream ss(header);
+            string  type,id, title, writer, category, published;
+            getline(ss, type, ',');
+            getline(ss, id, ',');
+
+            string info = Book::getBookInfo(id);
+
+            stringstream tt(info);
+            getline(tt, id, ',');
+            getline(tt, title, ',');
+            getline(tt, writer, ',');
+            getline(tt, category, ',');
+            getline(tt, published, ',');
+
+            int row = table->rowCount();
+            table->insertRow(row);
+            table->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(cleanString(type))));
+            table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+            table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+            table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+            table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+            table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
+            table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(count)));
+        }
+    }
 }
 
 //========================================================
