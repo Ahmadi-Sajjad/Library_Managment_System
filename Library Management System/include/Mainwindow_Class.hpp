@@ -399,6 +399,18 @@ private slots:
 
     void updateLogFilterComboBox(UserLevel currentUserLevel);
 
+    void on_L_reports_clicked();
+
+    void on_reportsBack_clicked();
+
+    void on_BackPopularBook_clicked();
+
+    void on_filterPopularBook_clicked();
+
+    void on_popular_Books_clicked();
+
+    void on_userFInes_clicked();
+
 private:
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;

@@ -626,6 +626,36 @@ void MainWindow::on_L_fines_managment_clicked() {
     }
 }
 
+void MainWindow::on_L_log_clicked() {
+    if (ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(15);
+    }
+    if (ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(0);
+    }
+
+    string id = ui->userID_librarian->text().toStdString();
+    UserLevel level = Librarian::set_get_level(id, GET, STAFF);
+
+
+    if (level != LEVEL_NOT_FOUND && level != DONE) {
+        ui->comboBox->setCurrentIndex(0);
+        this->updateLogFilterComboBox(level);
+        Logger::getInstance().showLogs(ui->listlogs, level);
+    } else {
+        cout << "Error: Could not determine user level for the given ID.";
+    }
+}
+
+void MainWindow::on_L_reports_clicked() {
+    if (ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(15);
+    }
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(1);
+    }
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 8
 void MainWindow::on_R_logout_clicked()
@@ -1103,29 +1133,8 @@ void MainWindow::on_returnpage_clicked() {
     this->on_menu_clicked();
 }
 
-// ==========================================================================
+/* -------------------------------------------------------------------------------------------------------*/
 // page 15
-void MainWindow::on_L_log_clicked() {
-    if (ui->stackedWidget) {
-        ui->stackedWidget->setCurrentIndex(15);
-    }
-    if (ui->stackedWidget_5) {
-        ui->stackedWidget_5->setCurrentIndex(0);
-    }
-
-    string id = ui->userID_librarian->text().toStdString();
-    UserLevel level = Librarian::set_get_level(id, GET, STAFF);
-
-
-    if (level != LEVEL_NOT_FOUND && level != DONE) {
-        ui->comboBox->setCurrentIndex(0);
-        this->updateLogFilterComboBox(level);
-        Logger::getInstance().showLogs(ui->listlogs, level);
-    } else {
-        cout << "Error: Could not determine user level for the given ID.";
-    }
-}
-
 void MainWindow::on_BackLogs_clicked() {
     if(ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(8);
@@ -1220,3 +1229,76 @@ void MainWindow::updateLogFilterComboBox(UserLevel currentUserLevel) {
             break;
     }
 }
+
+// ==========================================================================
+// page 15 -> 2
+void MainWindow::on_reportsBack_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(8);
+    }
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(0);
+    }
+}
+
+void MainWindow::on_popular_Books_clicked() {
+    ui->label_Filter->show();
+    ui->widget_357->show();
+    ui->filterPopularBook->show();
+    ui->label_Fine->hide();
+
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(2);
+    }
+
+    ui->popularBooks->setColumnCount(9);
+    QStringList headers;
+    headers << "Type" << "ID" << "Title" << "Writer" << "Category" << "Published" << "View" << "Borrow" << "Rating";
+    ui->popularBooks->setHorizontalHeaderLabels(headers);
+    ui->popularBooks->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    Book::showAllBooks(ui->popularBooks);
+    ui->checkBox_1->setChecked(true);
+}
+
+void MainWindow::on_userFInes_clicked() {
+    ui->label_Filter->hide();
+    ui->widget_357->hide();
+    ui->filterPopularBook->hide();
+    ui->label_Fine->show();
+
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(2);
+    }
+
+    ui->popularBooks->setColumnCount(6);
+    QStringList headers;
+    headers << "ID" << "Name" << "Last Name" << "User Name" << "Fine" << "Balance";
+    ui->popularBooks->setHorizontalHeaderLabels(headers);
+    ui->popularBooks->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
+    RegularUser::showUserFines(ui->popularBooks);
+}
+
+// ==========================================================================
+// page 15 -> 3
+void MainWindow::on_BackPopularBook_clicked() {
+    ui->popularBooks_3->setRowCount(0);
+    if(ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(1);
+    }
+}
+
+void MainWindow::on_filterPopularBook_clicked() {
+    bool all = ui->PcheckBox_1->isChecked();
+    bool rating = ui->PcheckBox_2->isChecked();
+    bool view = ui->PcheckBox_3->isChecked();
+    bool borrow = ui->PcheckBox_4->isChecked();
+
+    if(all) { Book::showAllBooks(ui->popularBooks); }
+    if(rating) { Book::showAllBooks(ui->popularBooks, RATE); }
+    if(view) { Book::showAllBooks(ui->popularBooks, VIEW); }
+    if(borrow) { Book::showAllBooks(ui->popularBooks, BORROW); }
+}
+
+
