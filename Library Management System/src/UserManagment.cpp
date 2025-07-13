@@ -1,5 +1,5 @@
-#include "include/Book_Management_Class.hpp"
 #include "include/User_Managment_Class.hpp"
+#include "include/Book_Management_Class.hpp"
 #include "include/Mainwindow_Class.hpp"
 #include <iostream>
 #include <string>
@@ -107,7 +107,7 @@ string levelToString(UserLevel level) {
     case TECHNICIAN:     return "Technician";
     case MANAGER:        return "Manager";
     case ASSISTANT:      return "Assistant";
-    case ACCOUNTENT:     return "Accountent";
+    case ACCOUNTANT:     return "Accountant";
     case STAFF:          return "Staff";
     default:             return "Unknown";
     }
@@ -201,29 +201,6 @@ string RegularUser::getUserID(const string& user_Name) {
         }
         inputFile_RU.close();
     }
-
-    fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
-    if (inputFile_L.is_open()) {
-        string line;
-        getline(inputFile_L, line);
-
-        while (getline(inputFile_L, line)) {
-            stringstream ss(line);
-            string current_id, first_name, last_name, current_user_name, pass_word;
-
-            getline(ss, current_id, ',');
-            getline(ss, first_name, ',');
-            getline(ss, last_name, ',');
-            getline(ss, current_user_name, ',');
-
-            if (cleanString(current_user_name) == cleanString(user_Name)) {
-                inputFile_L.close();
-                return cleanString(current_id);
-            }
-        }
-        inputFile_L.close();
-    }
-
     return "";
 }
 
@@ -1684,30 +1661,28 @@ bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice
 
 UserLevel Librarian::set_get_level(const string& uid, const General& type, UserLevel newLevel) {
     string filePath = "CSVs Files/General/Librarians.csv";
-
     if (type == GET) {
         ifstream inputFile(filePath);
         if (!inputFile.is_open()) { return LEVEL_NOT_FOUND; }
 
         string line;
         while (getline(inputFile, line)) {
-            if (line.find(uid) != string::npos) {
-                stringstream ss(line);
-                string part;
-                vector<string> parts;
+            stringstream ss(line);
+            string part;
+            vector<string> parts;
+            while (getline(ss, part, ',')) {
+                parts.push_back(part);
+            }
 
-                while (getline(ss, part, ',')) {
-                    parts.push_back(part);
-                }
+            if (!parts.empty() && parts[0] == uid) {
+                if (parts.size() > 5) {
+                    string role = cleanString(parts[5]);
 
-                if (parts.size() > 6) {
-                    string role = cleanString(parts[6]);
-
-                    if (role == "Head Librarian") return HEAD_LIBRARIAN;
+                    if (role == "HeadLibrarian") return HEAD_LIBRARIAN;
                     if (role == "Technician")     return TECHNICIAN;
                     if (role == "Manager")        return MANAGER;
                     if (role == "Assistant")      return ASSISTANT;
-                    if (role == "Accountent")     return ACCOUNTENT;
+                    if (role == "Accountant")     return ACCOUNTANT;
                     if (role == "Staff")          return STAFF;
 
                     return LEVEL_NOT_FOUND;
@@ -1737,10 +1712,10 @@ UserLevel Librarian::set_get_level(const string& uid, const General& type, UserL
                     parts.push_back(part);
                 }
 
-                if (parts.size() > 6) {
+                if (parts.size() > 5) {
                     string levelNew = levelToString(newLevel);
                     if (levelNew != "Unknown") {
-                        parts[6] = levelNew;
+                        parts[5] = levelNew;
                     }
 
                     for (size_t i = 0; i < parts.size(); ++i) {
@@ -1764,9 +1739,34 @@ UserLevel Librarian::set_get_level(const string& uid, const General& type, UserL
         } else {
             remove(tempFilePath.c_str());
         }
-        return SUCCESS;
+        return DONE;
     }
     return LEVEL_NOT_FOUND;
+}
+
+string Librarian::getUserID(const string &user_Name){
+    fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
+    if (inputFile_L.is_open()) {
+        string line;
+        getline(inputFile_L, line);
+
+        while (getline(inputFile_L, line)) {
+            stringstream ss(line);
+            string current_id, first_name, last_name, current_user_name, pass_word;
+
+            getline(ss, current_id, ',');
+            getline(ss, first_name, ',');
+            getline(ss, last_name, ',');
+            getline(ss, current_user_name, ',');
+
+            if (cleanString(current_user_name) == cleanString(user_Name)) {
+                inputFile_L.close();
+                return cleanString(current_id);
+            }
+        }
+        inputFile_L.close();
+    }
+    return "";
 }
 
 /*======================================================================================*/

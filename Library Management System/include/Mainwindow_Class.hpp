@@ -3,14 +3,14 @@
 
 #include <QMainWindow>
 #include "include/Book_Management_Class.hpp"
+#include "include/User_Managment_Class.hpp"
+#include "include/Enums_Class.hpp"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
 }
 QT_END_NAMESPACE
-
-enum General {SET, GET};
 
 class MainWindow : public QMainWindow
 {
@@ -392,6 +392,12 @@ private slots:
     void on_payFine_clicked();
 
     void on_L_log_clicked();
+
+    void on_BackLogs_clicked();
+
+    void on_comboBox_currentIndexChanged(int index);
+
+    void updateLogFilterComboBox(UserLevel currentUserLevel);
 
 private:
     Ui::MainWindow *ui;

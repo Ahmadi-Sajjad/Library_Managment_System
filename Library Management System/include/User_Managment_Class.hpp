@@ -1,13 +1,10 @@
 #pragma once
-#include <iostream>
+#include "include/Book_Management_Class.hpp"
+#include "include/Enums_Class.hpp"
 #include <string>
 #include <queue>
-#include "Book_Management_Class.hpp"
 
 using namespace std;
-
-enum UserLevel {MANAGER, HEAD_LIBRARIAN, TECHNICIAN, ASSISTANT, ACCOUNTENT, STAFF, LEVEL_NOT_FOUND, SUCCESS};
-
 
 class RegularUser {
     protected:
@@ -43,7 +40,7 @@ class RegularUser {
 
         void setUserID(const string& input) { this->id = autoUserID(input); }
 
-        string getUserID(const string& user_Name);
+        virtual string getUserID(const string& user_Name);
 
         void setBalance(const double &input);
 
@@ -112,4 +109,8 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
         void searchUserFine(const string& input, QTableWidget *tableWidget);
 
         void setRole(const string &input);
+
+        static UserLevel set_get_level(const string& uid, const General& type, UserLevel newLevel);
+
+        string getUserID(const string &user_Name) override;
 };

@@ -1,15 +1,14 @@
 #pragma once
+#include "include/User_Managment_Class.hpp"
+#include "include/Enums_Class.hpp"
 #include <string>
 #include <fstream>
 #include <sstream>
 #include <chrono>
 #include <iomanip>
 #include <mutex>
+#include <QListWidget>
 using namespace std;
-
-enum LogLevel {DEBUG, INFO, WARNING, ERROR, CRITICAL};
-
-enum LogFilter {ALL, DEBUG_FILTER, INFO_FILTER, WARNING_FILTER, ERROR_FILTER, CRITICAL_FILTER};
 
 class Logger {
 public:
@@ -19,7 +18,10 @@ public:
     }
 
     void setLevel(LogLevel newLevel);
+
     void log(LogLevel level, const string& module, const string& message);
+
+    void showLogs(QListWidget* listText, UserLevel filter);
 
     Logger(const Logger&) = delete;
     void operator=(const Logger&) = delete;

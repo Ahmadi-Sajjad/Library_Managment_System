@@ -1,14 +1,15 @@
-#include "Mainwindow_Class.hpp"
 #include "include/Log_And_Validation_Class.hpp"
 #include "include/Book_Management_Class.hpp"
-#include "ui_mainwindow.h"
 #include "include/User_Managment_Class.hpp"
+#include "Mainwindow_Class.hpp"
+#include "ui_mainwindow.h"
 #include <filesystem>
 #include <QIcon>
 #include <QTableView>
 #include <QFile>
 #include <QTextStream>
 #include <QList>
+#include <QStandardItemModel>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -114,7 +115,7 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/Book/BIDs");
     fs::create_directories("CSVs Files/General");
-    fs::create_directories("CSVs Files/General/Logs");
+    fs::create_directories("CSVs Files/Logs");
     fs::create_directories("CSVs Files/Regular Users");
     fs::create_directories("CSVs Files/Regular Users/Reserve");
     fs::create_directories("CSVs Files/Regular Users/Borrow");
@@ -282,8 +283,8 @@ void MainWindow::on_back_librarian_login_clicked()
 
 void MainWindow::on_login_librarian_login_clicked() {
     Librarian user;
-    std::string userName = ui->username_librarian->text().toStdString();
-    std::string password = ui->password_librarian->text().toStdString();
+    string userName = ui->username_librarian->text().toStdString();
+    string password = ui->password_librarian->text().toStdString();
 
     bool isUsernameValid = user.doseUserNameExist(userName, 1) && !(userName.empty());
     bool isPasswordValid = user.dosePasswordMatch(userName, password) && !(password.empty());
@@ -1105,11 +1106,117 @@ void MainWindow::on_returnpage_clicked() {
 // ==========================================================================
 // page 15
 void MainWindow::on_L_log_clicked() {
-    if(ui->stackedWidget) {
+    if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(15);
+    }
+    if (ui->stackedWidget_5) {
+        ui->stackedWidget_5->setCurrentIndex(0);
+    }
+
+    string id = ui->userID_librarian->text().toStdString();
+    UserLevel level = Librarian::set_get_level(id, GET, STAFF);
+
+
+    if (level != LEVEL_NOT_FOUND && level != DONE) {
+        ui->comboBox->setCurrentIndex(0);
+        this->updateLogFilterComboBox(level);
+        Logger::getInstance().showLogs(ui->listlogs, level);
+    } else {
+        cout << "Error: Could not determine user level for the given ID.";
+    }
+}
+
+void MainWindow::on_BackLogs_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(8);
     }
     if(ui->stackedWidget_5) {
         ui->stackedWidget_5->setCurrentIndex(0);
     }
+    ui->listlogs->clear();
+}
 
+void MainWindow::on_comboBox_currentIndexChanged(int index) {
+    string id = ui->userID_librarian->text().toStdString();
+    UserLevel level = Librarian::set_get_level(id, GET, STAFF);
+    this->updateLogFilterComboBox(level);
+    switch(index) {
+        case 0 : {
+            if (level != LEVEL_NOT_FOUND && level != DONE) {
+                this->updateLogFilterComboBox(level);
+                Logger::getInstance().showLogs(ui->listlogs, level);
+            } else {
+                cout << "Error: Could not determine user level for the given ID.";
+            }
+            break;
+        }
+        case 1:
+            Logger::getInstance().showLogs(ui->listlogs, STAFF);
+            break;
+        case 2:
+            Logger::getInstance().showLogs(ui->listlogs, S_ACCOUNTANT);
+            break;
+
+        case 3:
+            Logger::getInstance().showLogs(ui->listlogs, S_ASSISTANT);
+            break;
+
+        case 4:
+            Logger::getInstance().showLogs(ui->listlogs, S_MANAGER);
+            break;
+
+        case 5:
+            Logger::getInstance().showLogs(ui->listlogs, S_HEAD_LIBRARIAN);
+            break;
+
+        default:
+            break;
+    }
+}
+
+void MainWindow::updateLogFilterComboBox(UserLevel currentUserLevel) {
+    QStandardItemModel* model = qobject_cast<QStandardItemModel*>(ui->comboBox->model());
+    if (!model) return;
+
+    for (int i = 0; i < ui->comboBox->count(); ++i) {
+        if (auto* item = model->item(i)) {
+            item->setEnabled(true);
+        }
+    }
+
+    switch (currentUserLevel) {
+        case STAFF:
+            model->item(2)->setEnabled(false);
+            model->item(3)->setEnabled(false);
+            model->item(4)->setEnabled(false);
+            model->item(5)->setEnabled(false);
+            break;
+
+        case ACCOUNTANT:
+            model->item(3)->setEnabled(false);
+            model->item(4)->setEnabled(false);
+            model->item(5)->setEnabled(false);
+            break;
+
+        case ASSISTANT:
+            model->item(4)->setEnabled(false);
+            model->item(5)->setEnabled(false);
+            break;
+
+        case MANAGER:
+            model->item(5)->setEnabled(false);
+            break;
+
+        case TECHNICIAN:
+        case HEAD_LIBRARIAN:
+            break;
+
+        default:
+            for (int i = 1; i < ui->comboBox->count(); ++i) {
+                if (auto* item = model->item(i)) {
+                    item->setEnabled(false);
+                }
+            }
+            break;
+    }
 }

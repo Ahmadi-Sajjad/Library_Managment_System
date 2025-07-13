@@ -1,6 +1,9 @@
 #pragma once
 #include <iostream>
 #include <string>
+#include "Enums_Class.hpp"
+#include <iostream>
+#include <string>
 #include <fstream>
 #include <string>
 #include <sstream>
@@ -21,10 +24,6 @@ public:
         return message.c_str();
     }
 };
-
-enum BookStatus { SUCCESS, UNAVAILABLE, RESERVED_NOT_YOUR_TURN, FILE_ERROR, GENERAL_ERROR, AVAILABLE, INBORROW,
-                  NOT_BORROWED, IMPOSSIBLE, ADD, SUBTRACT, ONE_STAR, TWO_STAR, THREE_STAR, FOUR_STAR, FIVE_STAR,
-                  VIEW, BORROW, SUM, COUNT, ALL, RATE, NOT_FOUND, RETURN, BALANCE, FINE };
 
 struct BookSortData {
     string type;

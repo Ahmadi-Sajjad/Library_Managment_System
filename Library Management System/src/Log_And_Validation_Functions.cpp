@@ -1,4 +1,6 @@
 #include "include/Log_And_Validation_Class.hpp"
+#include "include/User_Managment_Class.hpp"
+#include "include/Enums_Class.hpp"
 #include <iostream>
 #include <filesystem>
 #include <regex>
@@ -6,6 +8,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <QListWidget>
 using namespace std;
 
 
@@ -31,13 +34,18 @@ string Logger::levelConvertString(LogLevel level) {
     }
 }
 
-vector<string> getLevelFilters(LogFilter filter) {
+vector<string> getLevelFilters(UserLevel filter) {
     switch (filter) {
-    case DEBUG_FILTER:   return {"[DEBUG]"};
-    case INFO_FILTER:    return {"[DEBUG]", "[INFO]"};
-    case WARNING_FILTER: return {"[DEBUG]", "[INFO]", "[WARNING]"};
-    case ERROR_FILTER:   return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]"};
-    case ALL:            return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
+    case STAFF:           return {"[DEBUG]"};
+    case ACCOUNTANT:      return {"[DEBUG]", "[INFO]"};
+    case ASSISTANT:       return {"[DEBUG]", "[INFO]", "[WARNING]"};
+    case MANAGER:         return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]"};
+    case HEAD_LIBRARIAN:  return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
+    case S_ACCOUNTANT:    return {"[INFO]"};
+    case S_ASSISTANT:     return {"[WARNING]"};
+    case S_MANAGER:       return {"[ERROR]"};
+    case S_HEAD_LIBRARIAN:return {"[CRITICAL]"};
+    default: return {};
     }
 }
 
@@ -109,9 +117,9 @@ void Logger::newFileIfNeeded() {
     logFile.open(logFilePath, ios::out | ios::app);
 }
 
-void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
-    if (!plainText) return;
-    plainText->clear();
+void Logger::showLogs(QListWidget* listText, UserLevel filter) {
+    if (!listText) return;
+    listText->clear();
     lock_guard<mutex> lock(logMutex);
 
     string logDir = "CSVs Files/Logs/";
@@ -125,7 +133,7 @@ void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
             }
         }
     } catch (const filesystem::filesystem_error& e) {
-        plainText->setPlainText(QString("CRITICAL: Failed to access log directory: %1").arg(e.what()));
+        cout << "CRITICAL: Failed to access log directory: %1";
         return;
     }
 
@@ -136,11 +144,7 @@ void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
         int numA = (filenameA == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameA, "app");
         int numB = (filenameB == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameB, "app");
 
-        if (filter == TIME) {
-            return numA > numB;
-        } else {
-            return numA < numB;
-        }
+        return numA > numB;
     });
 
     vector<string> levelFilters = getLevelFilters(filter);
@@ -160,7 +164,7 @@ void Logger::showLogs(QPlainTextEdit* plainText, LogFilter filter) {
 
             for (const auto& level : levelFilters) {
                 if (current_line.find(level) != string::npos) {
-                    plainText->appendPlainText(QString::fromStdString(current_line));
+                    listText->addItem(QString::fromStdString(current_line));
                     break;
                 }
             }

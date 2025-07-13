@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>15</number>
+     <number>8</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -18401,11 +18401,6 @@
         </item>
         <item>
          <property name="text">
-          <string>Time Added</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
           <string>Debug</string>
          </property>
         </item>
@@ -18430,14 +18425,20 @@
          </property>
         </item>
        </widget>
-       <widget class="QPlainTextEdit" name="plainTextEdit">
+       <widget class="QListWidget" name="listlogs">
         <property name="geometry">
          <rect>
           <x>5</x>
-          <y>63</y>
+          <y>71</y>
           <width>691</width>
-          <height>501</height>
+          <height>491</height>
          </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>12</pointsize>
+          <bold>false</bold>
+         </font>
         </property>
        </widget>
       </widget>
