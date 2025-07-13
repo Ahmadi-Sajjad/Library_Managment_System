@@ -416,6 +416,8 @@ private slots:
     void on_statistical_reportsBack_clicked();
 
 private:
+    void initializeSettings();
+
     Ui::MainWindow *ui;
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;

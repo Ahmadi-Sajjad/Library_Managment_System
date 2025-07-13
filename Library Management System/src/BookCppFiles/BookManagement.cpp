@@ -8,11 +8,10 @@
 #include <vector>
 #include <QTableWidget>
 #include <QHeaderView>
+#include <QSettings>
 using namespace std;
 
 int Book::BID = 1000;
-double Book::TB_fine = 5;
-double Book::M_fine = 2;
 
 double timeDiff(const string& past_timestamp);
 
@@ -907,19 +906,23 @@ string Book::getBookInfo(const string& bid) {
 double Book::fineCalculator(const string& bid, const string& time_stamp) {
     double timeDiff_hour = timeDiff(time_stamp);
     string type = Book::findFileForBID(bid);
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    int max_heldDays = settings.value("LibraryRules/MaxLoanDays", 14).toInt();
+    double textBookFine = settings.value("LibraryRules/FinePerDay_TextBook", 5.0).toDouble();
+    double magazineFine = settings.value("LibraryRules/FinePerDay_Magazine", 2.0).toDouble();
+
     double fineAmount = 0.0;
     double daysHeld = timeDiff_hour / 24.0;
     int overDueDays = 0;
 
-    if (type == "CSVs Files/Book/AddTextBook.csv") {
-        if (daysHeld > 14) {
-            overDueDays = static_cast<int>(daysHeld - 14);
-            fineAmount = TB_fine * overDueDays;
-        }
-    } else if (type == "CSVs Files/Book/AddMagazine.csv") {
-        if (daysHeld > 21) {
-            overDueDays = static_cast<int>(daysHeld - 21);
-            fineAmount = M_fine * overDueDays;
+    if(daysHeld > max_heldDays) {
+        if (type == "CSVs Files/Book/AddTextBook.csv") {
+            overDueDays = static_cast<int>(daysHeld - max_heldDays);
+            fineAmount = textBookFine * overDueDays;
+        } else if (type == "CSVs Files/Book/AddMagazine.csv") {
+            overDueDays = static_cast<int>(daysHeld - max_heldDays);
+            fineAmount = magazineFine * overDueDays;
         }
     }
     return (fineAmount > 0.0) ? fineAmount : 0.0;

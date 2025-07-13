@@ -10,6 +10,7 @@
 #include <QTextStream>
 #include <QList>
 #include <QStandardItemModel>
+#include <QSettings>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -25,6 +26,9 @@ bool MainWindow::isLightTheme = true;
 
 MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
+
+    initializeSettings();
+
     setFixedSize(this->size());
     setWindowIcon(QIcon(":/icons/main_icon.png"));
 
@@ -128,6 +132,20 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
 MainWindow::~MainWindow() {
     delete ui;
     MainWindow::saveIDs();
+}
+
+void MainWindow::initializeSettings() {
+    QString settingsPath = "settings.ini";
+
+    if (!QFile::exists(settingsPath)) {
+        QSettings settings(settingsPath, QSettings::IniFormat);
+
+        settings.beginGroup("LibraryRules");
+        settings.setValue("MaxLoanDays", 14);
+        settings.setValue("FinePerDay_TextBook", 5.0);
+        settings.setValue("FinePerDay_Magazine", 2.0);
+        settings.endGroup();
+    }
 }
 
 string cleanString(const string &s);

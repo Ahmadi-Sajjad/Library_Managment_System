@@ -54,10 +54,6 @@ class Book {
         bool situation;
         string bookID;
         static int BID;
-
-    private:
-        static double TB_fine;
-        static double M_fine;
     public:
 
         static void setFirstBookID(const int& input) { BID = input; }
