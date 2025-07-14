@@ -1,6 +1,7 @@
 #include "include/User_Managment_Class.hpp"
 #include "include/Book_Management_Class.hpp"
 #include "include/Mainwindow_Class.hpp"
+#include "include/Log_And_Validation_Class.hpp"
 #include <iostream>
 #include <string>
 #include <chrono>
@@ -10,6 +11,7 @@
 #include <QHeaderView>
 #include <QLineEdit>
 #include <filesystem>
+#include <QSettings>
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -150,8 +152,12 @@ void RegularUser::setFine(const double &input) { this->fine = input; }
 
 bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choice) {
     bool check = false;
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string librarianPath = settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString();
+    string regularUserPath = settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString();
+
     if(choice == 1) {
-        fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
+        fstream inputFile_L(librarianPath, ios::in);
         if (inputFile_L.is_open()) {
             bool isFirstLine = true;
             string line,first_name, last_name, user_name, pass_word;
@@ -171,9 +177,12 @@ bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choi
                 if (cleanString(user_name) == cleanString(usernameInput)) { check = true; }
             }
             inputFile_L.close();
+        } else {
+            Logger::getInstance().log(CRITICAL, "UserDB", "Failed to open Librarian user file at path: " + librarianPath);
+            return false;
         }
     } else if(choice == 2) {
-        fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
+        fstream inputFile_RU(regularUserPath, ios::in);
         if (inputFile_RU.is_open()) {
             bool isFirstLine = true;
             string line, first_name, last_name, user_name, pass_word;
@@ -193,6 +202,9 @@ bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choi
                 if (cleanString(user_name) == cleanString(usernameInput)) { check = true; }
             }
             inputFile_RU.close();
+        } else {
+            Logger::getInstance().log(CRITICAL, "UserDB", "Failed to open Regular User file at path: " + regularUserPath);
+            return false;
         }
     }
     return check;
@@ -237,11 +249,17 @@ bool RegularUser::addUser(const string& p_name, const string& p_lastName, const 
     setBalance(0);
     setFine(0);
 
-    fstream outputFile_main("CSVs Files/General/RegularUsers.csv", ios::in);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string userFilePath = settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString();
+    string borrowDirPath = settings.value("Paths/BorrowDir", "CSVs Files/Regular Users/Borrow/").toString().toStdString();
+    string reserveDirPath = settings.value("Paths/ReserveDir", "CSVs Files/Regular Users/Reserve/").toString().toStdString();
+    Logger::getInstance().log(INFO, "AccountCreation", "Adding new regular user '" + username + "' with generated ID: " + id);
+
+    fstream outputFile_main(userFilePath, ios::in);
     bool empty_main = (outputFile_main.peek() == ifstream::traits_type::eof());
     outputFile_main.close();
 
-    fstream outputFileAdd_main("CSVs Files/General/RegularUsers.csv", ios::app);
+    fstream outputFileAdd_main(userFilePath, ios::app);
     if (outputFileAdd_main.is_open()) {
         if (empty_main) {
             outputFileAdd_main << "User_ID,FirstName,LastName,UserName,Password,Balance,Fines\n";
@@ -257,9 +275,12 @@ bool RegularUser::addUser(const string& p_name, const string& p_lastName, const 
 
         outputFileAdd_main.close();
         pass = true;
+        Logger::getInstance().log(DEBUG, "AccountCreation", "Successfully wrote to RegularUsers.csv for user " + id);
+    } else {
+        Logger::getInstance().log(ERROR, "AccountCreation", "Failed to open RegularUsers.csv for user " + id);
     }
 
-    fstream outputFileAdd_B("CSVs Files/Regular Users/Borrow/" + id + ".csv", ios::app);
+    fstream outputFileAdd_B(borrowDirPath + id + ".csv", ios::app);
     if (outputFileAdd_B.is_open()) {
 
         outputFileAdd_B << id << ","
@@ -271,9 +292,12 @@ bool RegularUser::addUser(const string& p_name, const string& p_lastName, const 
         outputFileAdd_B << string(64, '-') << '\n';
         outputFileAdd_B.close();
         pass_1 = true;
+        Logger::getInstance().log(DEBUG, "AccountCreation", "Successfully created Borrow file for user " + id);
+    } else {
+        Logger::getInstance().log(ERROR, "AccountCreation", "Failed to create Borrow file for user " + id);
     }
 
-    fstream outputFileAdd_R("CSVs Files/Regular Users/Reserve/" + id + ".csv", ios::app);
+    fstream outputFileAdd_R(reserveDirPath + id + ".csv", ios::app);
     if (outputFileAdd_R.is_open()) {
 
         outputFileAdd_R << id << ","
@@ -285,17 +309,26 @@ bool RegularUser::addUser(const string& p_name, const string& p_lastName, const 
         outputFileAdd_R << string(64, '-') << '\n';
         outputFileAdd_R.close();
         pass_2 = true;
+        Logger::getInstance().log(DEBUG, "AccountCreation", "Successfully created Reserve file for user " + id);
+    } else {
+        Logger::getInstance().log(ERROR, "AccountCreation", "Failed to create Reserve file for user " + id);
     }
 
     if(pass && pass_1 && pass_2) {
+        Logger::getInstance().log(INFO, "AccountCreation", "All files for user '" + username + "' (ID: " + id + ") created successfully.");
         return true;
-    } else { return false; }
+    } else {
+        Logger::getInstance().log(ERROR, "AccountCreation", "User creation failed for '" + username + "' (ID: " + id + "). One or more files could not be created.");
+        return false;
+    }
 }
 
 bool RegularUser::dosePasswordMatch(const string &usernameInput, const string &passwordInput) {
     bool check = false;
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string regularUserPath = settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString();
 
-    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
+    fstream inputFile_RU(regularUserPath, ios::in);
     if (inputFile_RU.is_open()) {
         bool isFirstLine = true;
         string line, id, first_name, last_name, user_name, pass_word;
@@ -316,16 +349,15 @@ bool RegularUser::dosePasswordMatch(const string &usernameInput, const string &p
                 if(cleanString(pass_word) == cleanString(passwordInput)) {
                     check = true;
                 }
+                break;
             }
         }
         inputFile_RU.close();
-    }
-
-    if (check) {
-        return true;
     } else {
+        Logger::getInstance().log(CRITICAL, "UserDB", "Failed to open Regular User file at path: " + regularUserPath);
         return false;
     }
+    return check;
 }
 
 void RegularUser::showBorrow(const string& UID, QTableWidget *table) {
@@ -1192,8 +1224,6 @@ void RegularUser::showUserFines(QTableWidget *table) {
 void Librarian::setRole(const string &input) { this->role = input; }
 
 bool Librarian::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_role) {
-    bool pass_main = false;
-    bool pass_user_file_B = false;
     setUserID("LI");
     setFirstName(p_name);
     setLastName(p_lastName);
@@ -1201,11 +1231,16 @@ bool Librarian::addUser(const string& p_name, const string& p_lastName, const st
     setPassword(p_password);
     setRole(p_role);
 
-    fstream inputFile_main("CSVs Files/General/Librarians.csv", ios::in);
+    Logger::getInstance().log(INFO, "AccountCreation", "Adding new librarian '" + username + "' with generated ID: " + id);
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string librarianFilePath = settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString();
+
+    fstream inputFile_main(librarianFilePath, ios::in);
     bool empty_main = (inputFile_main.peek() == ifstream::traits_type::eof());
     inputFile_main.close();
 
-    fstream outputFileAdd_main("CSVs Files/General/Librarians.csv", ios::app);
+    fstream outputFileAdd_main(librarianFilePath, ios::app);
     if (outputFileAdd_main.is_open()) {
         if (empty_main) {
             outputFileAdd_main << "User_ID,FirstName,LastName,UserName,Password,Role\n";
@@ -1219,20 +1254,20 @@ bool Librarian::addUser(const string& p_name, const string& p_lastName, const st
                            << role << "\n";
 
         outputFileAdd_main.close();
-        pass_main = true;
-    }
-
-    if (pass_main) {
+        Logger::getInstance().log(INFO, "AccountCreation", "Successfully created librarian account for '" + username + "' (ID: " + id + ")");
         return true;
     } else {
+        Logger::getInstance().log(CRITICAL, "AccountCreation", "Failed to open librarian data file for writing. Path: " + librarianFilePath);
         return false;
     }
 }
 
 bool Librarian::dosePasswordMatch(const string &usernameInput, const string &passwordInput) {
     bool check = false;
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string librarianPath = settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString();
 
-    fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
+    fstream inputFile_L(librarianPath, ios::in);
     if (inputFile_L.is_open()) {
         bool isFirstLine = true;
         string line, id, first_name, last_name, user_name, pass_word;
@@ -1253,16 +1288,15 @@ bool Librarian::dosePasswordMatch(const string &usernameInput, const string &pas
                 if(cleanString(pass_word) == cleanString(passwordInput)) {
                     check = true;
                 }
+                break;
             }
         }
         inputFile_L.close();
-    }
-
-    if (check) {
-        return true;
     } else {
+        Logger::getInstance().log(CRITICAL, "UserDB", "Failed to open Librarian file at path: " + librarianPath);
         return false;
     }
+    return check;
 }
 
 void Librarian::searchUser(const int& input_choice, const string& input, QTableWidget *tableWidget) {

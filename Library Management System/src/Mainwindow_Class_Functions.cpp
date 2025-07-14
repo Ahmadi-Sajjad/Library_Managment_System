@@ -145,6 +145,23 @@ void MainWindow::initializeSettings() {
         settings.setValue("FinePerDay_TextBook", 5.0);
         settings.setValue("FinePerDay_Magazine", 2.0);
         settings.endGroup();
+        //--------------------------------------------------------
+        settings.beginGroup("Paths");
+        settings.setValue("IDs_File", "CSVs Files/General/IDs.csv");
+
+        settings.setValue("UserFile", "CSVs Files/General/RegularUsers.csv");
+        settings.setValue("LibrarianFile", "CSVs Files/General/Librarians.csv");
+
+        settings.setValue("UserFile", "CSVs Files/General/RegularUsers.csv");
+        settings.setValue("BorrowDir", "CSVs Files/Regular Users/Borrow/");
+        settings.setValue("ReserveDir", "CSVs Files/Regular Users/Reserve/");
+        settings.setValue("LoanHistoryDir", "CSVs Files/Regular Users/Loan History/");
+        settings.endGroup();
+        //--------------------------------------------------------
+        settings.beginGroup("Security");
+        settings.setValue("SignUpKey", "Ahmadi");
+        settings.setValue("BalanceKey", "Ahmadi");
+        settings.endGroup();
     }
 }
 
@@ -153,37 +170,48 @@ string cleanString(const string &s);
 string doubleFormat(const string& number_string);
 
 void MainWindow::saveIDs() {
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string idFilePath = settings.value("Paths/ID_File", "CSVs Files/General/IDs.csv").toString().toStdString();
     int last_UID = RegularUser::getLastUserID();
     int last_BID = Book::getLastBookID();
 
-    std::ofstream outputFile("CSVs Files/General/IDs.csv");
+    std::ofstream outputFile(idFilePath);
     if (outputFile.is_open()) {
+        Logger::getInstance().log(INFO, "ID_Management", "Saving last IDs. BookID: BI" + to_string(last_BID) + ", UserID: " + to_string(last_UID));
 
         outputFile << "Book ID,User ID\n";
         outputFile << last_BID << "," << last_UID << ",\n";
         outputFile.close();
+    } else {
+        Logger::getInstance().log(ERROR, "ID_Management", "Failed to open IDs.csv for saving.");
     }
 }
 
 void MainWindow::loadIDs() {
-    std::ifstream inputFile("CSVs Files/General/IDs.csv");
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string idFilePath = settings.value("Paths/ID_File", "CSVs Files/General/IDs.csv").toString().toStdString();
+
+    ifstream inputFile(idFilePath);
     if (inputFile.is_open()) {
-        std::string line;
-        std::string last_BID_str, last_UID_str;
+        string line;
+        string last_BID_str, last_UID_str;
 
-        std::getline(inputFile, line);
+        getline(inputFile, line);
 
-        if (std::getline(inputFile, line)) {
-            std::stringstream ss(line);
-            std::getline(ss, last_BID_str, ',');
-            std::getline(ss, last_UID_str, ',');
+        if (getline(inputFile, line)) {
+            stringstream ss(line);
+            getline(ss, last_BID_str, ',');
+            getline(ss, last_UID_str, ',');
 
             try {
-                int last_BID = std::stoi(last_BID_str);
-                int last_UID = std::stoi(last_UID_str);
+                int last_BID = stoi(last_BID_str);
+                int last_UID = stoi(last_UID_str);
                 Book::setFirstBookID(last_BID);
                 RegularUser::setFirstUserID(last_UID);
-            } catch (const std::invalid_argument& ia) {
+
+                Logger::getInstance().log(INFO, "ID_Management", "Successfully loaded IDs. BookID set to: BI" + last_BID_str + ", UserID set to: " + last_UID_str);
+            } catch (const invalid_argument& ia) {
+                Logger::getInstance().log(WARNING, "ID_Management", "Corrupt data in IDs.csv. Using default IDs (1000).");
 
                 Book::setFirstBookID(1000);
                 RegularUser::setFirstUserID(1000);
@@ -191,6 +219,7 @@ void MainWindow::loadIDs() {
         }
         inputFile.close();
     } else {
+        Logger::getInstance().log(WARNING, "ID_Management", "IDs.csv not found. Using default IDs (1000).");
         Book::setFirstBookID(1000);
         RegularUser::setFirstUserID(1000);
     }
@@ -198,8 +227,8 @@ void MainWindow::loadIDs() {
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 0
-void MainWindow::on_regularusersButton_clicked()
-{
+void MainWindow::on_regularusersButton_clicked() {
+    Logger::getInstance().log(INFO, "UINavigation", "Navigated to Regular User login page; attempts reset.");
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(1);
     }
@@ -208,8 +237,8 @@ void MainWindow::on_regularusersButton_clicked()
     ui->attempts_regular->hide();
 }
 
-void MainWindow::on_librariansButton_clicked()
-{
+void MainWindow::on_librariansButton_clicked() {
+    Logger::getInstance().log(INFO, "UINavigation", "Navigated to Librarian login page; attempts reset.");
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(2);
     }
@@ -221,10 +250,12 @@ void MainWindow::on_librariansButton_clicked()
 void MainWindow::on_themeToggle_clicked() {
     if (isLightTheme) {
         loadStyleSheet(":/styles/dark_theme.qss");
+        Logger::getInstance().log(INFO, "Appearance", "Theme toggled to DarkMode.");
         // You could also change the button's icon here
         // ui->toggleThemeButton->setIcon(QIcon(":/icons/moon.png"));
     } else {
         loadStyleSheet(":/styles/light_theme.qss");
+        Logger::getInstance().log(INFO, "Appearance", "Theme toggled to LightMode.");
         // ui->toggleThemeButton->setIcon(QIcon(":/icons/sun.png"));
     }
     isLightTheme = !isLightTheme;
@@ -237,28 +268,29 @@ void MainWindow::loadStyleSheet(const QString &sheetName) {
         QString styleSheet = stream.readAll();
         qApp->setStyleSheet(styleSheet);
         file.close();
+
+        Logger::getInstance().log(DEBUG, "Appearance", "Successfully loaded stylesheet: " + sheetName.toStdString());
+    } else {
+        Logger::getInstance().log(ERROR, "Appearance", "Failed to open stylesheet file: " + sheetName.toStdString());
     }
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 1
-void MainWindow::on_loginRegular_clicked()
-{
+void MainWindow::on_loginRegular_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(4);
     }
     ui->error_login_regular->hide();
 }
 
-void MainWindow::on_backRegular_clicked()
-{
+void MainWindow::on_backRegular_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(0);
     }
 }
 
-void MainWindow::on_signUpRegular_clicked()
-{
+void MainWindow::on_signUpRegular_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(5);
     }
@@ -266,23 +298,20 @@ void MainWindow::on_signUpRegular_clicked()
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 2
-void MainWindow::on_loginLibrarian_clicked()
-{
+void MainWindow::on_loginLibrarian_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(3);
     }
     ui->error_login_librarian->hide();
 }
 
-void MainWindow::on_backLibrarian_clicked()
-{
+void MainWindow::on_backLibrarian_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(0);
     }
 }
 
-void MainWindow::on_signUpLibrarian_clicked()
-{
+void MainWindow::on_signUpLibrarian_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(6);
     }
@@ -290,8 +319,7 @@ void MainWindow::on_signUpLibrarian_clicked()
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 3
-void MainWindow::on_back_librarian_login_clicked()
-{
+void MainWindow::on_back_librarian_login_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(2);
     }
@@ -303,11 +331,15 @@ void MainWindow::on_login_librarian_login_clicked() {
     Librarian user;
     string userName = ui->username_librarian->text().toStdString();
     string password = ui->password_librarian->text().toStdString();
+    string userID = user.getUserID(userName);
+
+    Logger::getInstance().log(INFO, "Authentication", "Librarian login attempt for user: " + userName);
 
     bool isUsernameValid = user.doseUserNameExist(userName, 1) && !(userName.empty());
     bool isPasswordValid = user.dosePasswordMatch(userName, password) && !(password.empty());
 
     if (!isUsernameValid) {
+        Logger::getInstance().log(WARNING, "Authentication", "Librarian login failed for '" + userName + "': Username does not exist.");
         ui->error_login_librarian->setText("Username does not exist.");
         ui->error_login_librarian->show();
     } else {
@@ -317,16 +349,20 @@ void MainWindow::on_login_librarian_login_clicked() {
             ui->wrong_pass_librarian->hide();
             ui->attempts_librarian->hide();
 
+            Logger::getInstance().log(INFO, "Authentication", "Librarian '" + userName + "' (ID: " + userID + ") logged in successfully.");
+
             m_librarianLoginAttempts = 3;
 
             if (ui->stackedWidget) {
                 ui->stackedWidget->setCurrentIndex(8);
             }
             ui->librarian_userName->setText(QString::fromStdString(userName));
-            ui->userID_librarian->setText(QString::fromStdString(user.getUserID(userName)));
+            ui->userID_librarian->setText(QString::fromStdString(userID));
 
         } else {
             m_librarianLoginAttempts--;
+
+            Logger::getInstance().log(WARNING, "Authentication", "Incorrect password for librarian '" + userName + "'. " + to_string(m_librarianLoginAttempts) + " attempts remaining.");
 
             ui->password_librarian->clear();
 
@@ -335,10 +371,11 @@ void MainWindow::on_login_librarian_login_clicked() {
                 ui->wrong_pass_librarian->setText(message);
                 ui->wrong_pass_librarian->show();
             } else {
+
+                Logger::getInstance().log(ERROR, "Security", "Librarian account '" + userName + "' locked due to too many failed attempts.");
                 ui->wrong_pass_librarian->hide();
                 ui->attempts_librarian->setText("Too many attempts.");
                 ui->attempts_librarian->show();
-
                 ui->login_librarian_login->setEnabled(false);
             }
         }
@@ -347,8 +384,7 @@ void MainWindow::on_login_librarian_login_clicked() {
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 4
-void MainWindow::on_back_regular_login_clicked()
-{
+void MainWindow::on_back_regular_login_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(1);
     }
@@ -361,36 +397,40 @@ void MainWindow::on_login_regular_login_clicked() {
     string userName = ui->username_regular->text().toStdString();
     string password = ui->password_regular->text().toStdString();
 
+    Logger::getInstance().log(INFO, "Authentication", "Regular User login attempt for user: " + userName);
+
     bool isUsernameValid = user.doseUserNameExist(userName, 2) && !(userName.empty());
     bool isPasswordValid = user.dosePasswordMatch(userName, password) && !(password.empty());
 
-
     if (!isUsernameValid) {
+        Logger::getInstance().log(WARNING, "Authentication", "Regular User login failed for '" + userName + "': Username does not exist.");
         ui->error_login_regular->setText("Username does not exist.");
         ui->error_login_regular->show();
     } else {
         ui->error_login_regular->hide();
 
         if (isPasswordValid) {
+            string userID = user.getUserID(userName);
+            Logger::getInstance().log(INFO, "Authentication", "Regular User '" + userName + "' (ID: " + userID + ") logged in successfully.");
+
             ui->wrong_pass_regular->hide();
             ui->attempts_regular->hide();
-
             ui->password_regular->clear();
-
             m_regularLoginAttempts = 3;
-
             ui->frame_menu->hide();
             count_5 = 1;
 
-            if(ui->stackedWidget) {
+            if (ui->stackedWidget) {
                 ui->stackedWidget->setCurrentIndex(7);
             }
             ui->regular_userName->setText(QString::fromStdString(userName));
             ui->userID_regular->clear();
-            ui->userID_regular->setText(QString::fromStdString(user.getUserID(userName)));
+            ui->userID_regular->setText(QString::fromStdString(userID));
 
         } else {
+            string userID = user.getUserID(userName);
             m_regularLoginAttempts--;
+            Logger::getInstance().log(WARNING, "Authentication", "Incorrect password for user '" + userName + "' (ID: " + userID + "). " + to_string(m_regularLoginAttempts) + " attempts remaining.");
 
             ui->password_regular->clear();
 
@@ -399,10 +439,11 @@ void MainWindow::on_login_regular_login_clicked() {
                 ui->wrong_pass_regular->setText(message);
                 ui->wrong_pass_regular->show();
             } else {
+                Logger::getInstance().log(ERROR, "Security", "Regular User account '" + userName + "' (ID: " + userID + ") locked due to too many failed attempts.");
+
                 ui->wrong_pass_regular->hide();
                 ui->attempts_regular->setText("Too many attempts.");
                 ui->attempts_regular->show();
-
                 ui->login_regular_login->setEnabled(false);
             }
         }
@@ -411,8 +452,7 @@ void MainWindow::on_login_regular_login_clicked() {
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 5
-void MainWindow::on_Sback_regular_clicked()
-{
+void MainWindow::on_Sback_regular_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(1);
     }
@@ -430,34 +470,41 @@ void MainWindow::on_signUp_regular_clicked() {
     string userName = ui->Susername_regular->text().toStdString();
     string password = ui->Spassword_regular->text().toStdString();
 
+    Logger::getInstance().log(INFO, "AccountCreation", "Attempting to create a new regular user account with username: " + userName);
+
     bool isNameValid = Validation::isValidString(name);
     bool islastNameValid = Validation::isValidString(lastName);
     bool isUsernameValid = Validation::isValidUserName(userName);
     bool isPasswordValid = Validation::isValidPassword(password);
 
     if(!isNameValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Sign-up for '" + userName + "' failed: Invalid first name.");
         ui->error_name_regular->setText("It must be (a-z)/(A-Z).");
         ui->error_name_regular->show();
 
     } else { ui->error_name_regular->hide(); }
 
     if(!islastNameValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Sign-up for '" + userName + "' failed: Invalid last name.");
         ui->error_lastname_regular->setText("It must be (a-z)/(A-Z).");
         ui->error_lastname_regular->show();
 
     } else { ui->error_lastname_regular->hide(); }
 
     if(!isUsernameValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Sign-up for '" + userName + "' failed: Invalid username format.");
         ui->error_Susername_regular->setText("It must be 5 to 16 digits.");
         ui->error_Susername_regular->show();
 
     } else if(user.doseUserNameExist(userName, 2)) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Sign-up for '" + userName + "' failed: Username already exists.");
         ui->error_Susername_regular->setText("UserName already Taken.");
         ui->error_Susername_regular->show();
 
     } else { ui->error_Susername_regular->hide(); }
 
     if(!isPasswordValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Sign-up for '" + userName + "' failed: Invalid password format.");
         ui->Swrong_pass_regular->setText("It must be at least 5 digit.");
         ui->Swrong_pass_regular->show();
 
@@ -469,9 +516,11 @@ void MainWindow::on_signUp_regular_clicked() {
         success = user.addUser(name, lastName, userName, password);
 
         if(success) {
+            Logger::getInstance().log(INFO, "AccountCreation", "Successfully created new regular user account: " + userName);
             ui->label_8->show();
             ui->label_138->hide();
         } else {
+            Logger::getInstance().log(ERROR, "AccountCreation", "Failed to add user '" + userName + "' to CSV file.");
             ui->label_8->hide();
             ui->label_138->setText("Error Signing Up, Please Try again.");
             ui->label_138->show();
@@ -480,8 +529,7 @@ void MainWindow::on_signUp_regular_clicked() {
     }
 }
 
-void MainWindow::on_MainMenu_regular_clicked()
-{
+void MainWindow::on_MainMenu_regular_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(0);
     }
@@ -495,8 +543,7 @@ void MainWindow::on_MainMenu_regular_clicked()
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 6
-void MainWindow::on_Sback_librarian_clicked()
-{
+void MainWindow::on_Sback_librarian_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(2);
     }
@@ -516,12 +563,18 @@ void MainWindow::on_signUp_librarian_clicked() {
     string r_role = ui->comboBox_Role->currentText().toStdString();
     string key = ui->SKey->text().toStdString();
 
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string correctKey = settings.value("Security/SignUpKey", "default_key").toString().toStdString();
+
+    Logger::getInstance().log(INFO, "AccountCreation", "Attempting to create a new librarian account with username: " + userName);
+
     bool isNameValid = Validation::isValidString(name);
     bool islastNameValid = Validation::isValidString(lastName);
     bool isUsernameValid = Validation::isValidUserName(userName);
     bool isPasswordValid = Validation::isValidPassword(password);
 
     if (!isNameValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Librarian sign-up for '" + userName + "' failed: Invalid first name.");
         ui->error_name_librarian->setText("It must be (a-z)/(A-Z).");
         ui->error_name_librarian->show();
         ui->Sname_librarian->clear();
@@ -530,6 +583,7 @@ void MainWindow::on_signUp_librarian_clicked() {
     }
 
     if (!islastNameValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Librarian sign-up for '" + userName + "' failed: Invalid last name.");
         ui->error_lastname_librarian->setText("It must be (a-z)/(A-Z).");
         ui->error_lastname_librarian->show();
         ui->Slastname_librarian->clear();
@@ -538,10 +592,12 @@ void MainWindow::on_signUp_librarian_clicked() {
     }
 
     if (!isUsernameValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Librarian sign-up for '" + userName + "' failed: Invalid username format.");
         ui->error_Susername_librarian->setText("It must be 5 to 16 digits.");
         ui->error_Susername_librarian->show();
 
     } else if (user.doseUserNameExist(userName, 1)) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Librarian sign-up for '" + userName + "' failed: Username already exists.");
         ui->error_Susername_librarian->setText("UserName already Taken.");
         ui->error_Susername_librarian->show();
     } else {
@@ -549,6 +605,7 @@ void MainWindow::on_signUp_librarian_clicked() {
     }
 
     if (!isPasswordValid) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Librarian sign-up for '" + userName + "' failed: Invalid password format.");
         ui->Swrong_pass_librarian->setText("It must be at least 5 digit.");
         ui->Swrong_pass_librarian->show();
     } else {
@@ -556,6 +613,7 @@ void MainWindow::on_signUp_librarian_clicked() {
     }
 
     if(r_role.empty()) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Librarian sign-up for '" + userName + "' failed: No role selected.");
         ui->Srole_error->setText("Select a Role.");
         ui->Srole_error->show();
     } else {
@@ -563,12 +621,13 @@ void MainWindow::on_signUp_librarian_clicked() {
     }
 
     if(key.empty()) {
+        Logger::getInstance().log(WARNING, "AccountCreation", "Librarian sign-up for '" + userName + "' failed: No security key entered.");
         ui->Skey_error->clear();
         ui->Skey_error->setText("Enter the Key.");
         ui->Skey_error->show();
     } else {
         ui->Skey_error->hide();
-        if(cleanString(key) != cleanString(signUpKey)) {
+        if(cleanString(key) != cleanString(correctKey)) {
             ui->Skey_error->clear();
             ui->Skey_error->setText("Wrong key.");
             ui->Skey_error->show();
@@ -577,14 +636,16 @@ void MainWindow::on_signUp_librarian_clicked() {
         }
     }
 
-    if ((cleanString(key) == cleanString(signUpKey)) && !r_role.empty() && isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 1)) {
+    if ((cleanString(key) == cleanString(correctKey)) && !r_role.empty() && isNameValid && islastNameValid && isUsernameValid && isPasswordValid && !user.doseUserNameExist(userName, 1)) {
         ui->frame_signUp_librarian->hide();
         success = user.addUser(name, lastName, userName, password, r_role);
 
         if (success) {
+            Logger::getInstance().log(INFO, "AccountCreation", "Successfully created new librarian account: " + userName + " with role: " + r_role);
             ui->label_25->show();
             ui->label_139->hide();
         } else {
+            Logger::getInstance().log(CRITICAL, "AccountCreation", "Failed to add librarian '" + userName + "' to CSV file. Check file permissions.");
             ui->label_25->hide();
             ui->label_139->setText("Error Signing Up, Please Try again.");
             ui->label_139->show();
@@ -593,8 +654,7 @@ void MainWindow::on_signUp_librarian_clicked() {
     }
 }
 
-void MainWindow::on_MainMenu_librarian_clicked()
-{
+void MainWindow::on_MainMenu_librarian_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(0);
     }
@@ -608,8 +668,7 @@ void MainWindow::on_MainMenu_librarian_clicked()
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 7
-void MainWindow::on_L_logout_clicked()
-{
+void MainWindow::on_L_logout_clicked() {
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(2);
     }
