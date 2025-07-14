@@ -1,4 +1,5 @@
 #include "include/Book_Management_Class.hpp"
+#include "include/Log_And_Validation_Class.hpp"
 #include "Mainwindow_Class.hpp"
 #include <iostream>
 #include <string>
@@ -9,6 +10,7 @@
 #include <QTableWidget>
 #include <QHeaderView>
 #include <QSettings>
+#include <exception>
 using namespace std;
 
 int Book::BID = 1000;
@@ -903,6 +905,7 @@ string Book::getBookInfo(const string& bid) {
     return "";
 }
 
+/// complete
 double Book::fineCalculator(const string& bid, const string& time_stamp) {
     double timeDiff_hour = timeDiff(time_stamp);
     string type = Book::findFileForBID(bid);
@@ -1014,18 +1017,25 @@ void Book::increment_decrement_function(const string& bookID, const BookStatus& 
     }
 }
 
+///complete
 void Book::showAllBooks(QTableWidget *table, const BookStatus& sort_type) {
 
-    vector<BookSortData> allBooks;
+    QSettings settings("settings.ini", QSettings::IniFormat);
     const vector<string> bookFiles = {
-        "CSVs Files/Book/AddTextBook.csv",
-        "CSVs Files/Book/AddMagazine.csv",
-        "CSVs Files/Book/AddReferenceBook.csv"
+        settings.value("Paths/Book_TextBook_File", "CSVs Files/Book/AddTextBook.csv").toString().toStdString(),
+        settings.value("Paths/Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv").toString().toStdString(),
+        settings.value("Paths/Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv").toString().toStdString()
     };
+
+    vector<BookSortData> allBooks;
+     Logger::getInstance().log(DEBUG, "BookData", "Starting to load all books for display. Sort type: " + to_string(sort_type));
 
     for (const auto& filePath : bookFiles) {
         fstream inputFile(filePath, ios::in);
-        if (!inputFile.is_open()) continue;
+        if (!inputFile.is_open()) {
+            Logger::getInstance().log(WARNING, "BookData", "Could not open book data file: " + filePath);
+            continue;
+        }
 
         string h1, h2, line;
         getline(inputFile, h1);
@@ -1062,8 +1072,9 @@ void Book::showAllBooks(QTableWidget *table, const BookStatus& sort_type) {
             try {
                 book.numeric_views = stoi(book.views_str);
                 book.numeric_borrows = stoi(book.borrows_str);
-                book.numeric_rating = stoi(getRate(sum, count));
-            } catch (const std::exception&) {
+                book.numeric_rating = stod(getRate(sum, count));
+            } catch (const exception& e) {
+                Logger::getInstance().log(ERROR, "BookData", "Failed to parse numeric data for book ID " + id + ". Error: " + e.what());
                 book.numeric_views = 0;
                 book.numeric_borrows = 0;
                 book.numeric_rating = 0.0;
@@ -1111,7 +1122,8 @@ void Book::showAllBooks(QTableWidget *table, const BookStatus& sort_type) {
         table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(bookData.published)));
         table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(bookData.views_str)));
         table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(bookData.borrows_str)));
-        table->setItem(row, 8, new QTableWidgetItem(QString::fromStdString(bookData.formatted_rating)));
+        table->setItem(row, 8, new QTableWidgetItem(QString::fromStdString((bookData.formatted_rating + " ⭐"))));
     }
+    Logger::getInstance().log(DEBUG, "BookData", "Finished loading and displaying " + to_string(allBooks.size()) + " books.");
 }
 

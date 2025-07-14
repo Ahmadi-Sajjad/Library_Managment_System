@@ -58,7 +58,7 @@ const string getRate(const string& p_sum, const string& p_count) {
         count_val = stod(cleanString(p_count));
     } catch (const invalid_argument& ia) {
         cout << "error conveting stoi in getRate function \n";
-        return "0 ⭐";
+        return "0";
     }
 
     if (count_val > 0) {
@@ -107,12 +107,11 @@ bool containsCaseInsensitive(const string& t_title, const string& search);
 
 string levelToString(UserLevel level) {
     switch (level) {
-    case HEAD_LIBRARIAN: return "Head Librarian";
+    case HEAD_LIBRARIAN: return "HeadLibrarian";
     case TECHNICIAN:     return "Technician";
     case MANAGER:        return "Manager";
     case ASSISTANT:      return "Assistant";
     case ACCOUNTANT:     return "Accountant";
-    case STAFF:          return "Staff";
     default:             return "Unknown";
     }
 }
@@ -150,6 +149,7 @@ void RegularUser::setBalance(const double &input) { this->balance = input; }
 
 void RegularUser::setFine(const double &input) { this->fine = input; }
 
+///complete
 bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choice) {
     bool check = false;
     QSettings settings("settings.ini", QSettings::IniFormat);
@@ -237,6 +237,7 @@ string RegularUser::getUserID(const string& user_Name) {
 
 /*====================================================================================================================*/
 // Regular user
+///complete
 bool RegularUser::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password) {
     bool pass = false;
     bool pass_1 = false;
@@ -323,6 +324,7 @@ bool RegularUser::addUser(const string& p_name, const string& p_lastName, const 
     }
 }
 
+///complete
 bool RegularUser::dosePasswordMatch(const string &usernameInput, const string &passwordInput) {
     bool check = false;
     QSettings settings("settings.ini", QSettings::IniFormat);
@@ -360,72 +362,71 @@ bool RegularUser::dosePasswordMatch(const string &usernameInput, const string &p
     return check;
 }
 
+///complete
 void RegularUser::showBorrow(const string& UID, QTableWidget *table) {
-    string userPathFile = getUserPathFile(UID);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string borrowDirPath = settings.value("Paths/BorrowDir", "CSVs Files/Regular Users/Borrow/").toString().toStdString();
+    string userPathFile = borrowDirPath + UID + ".csv";
 
     fstream inputFile(userPathFile, ios::in);
-    if (inputFile.is_open()) {
-        string h1, h2, line;
-        getline(inputFile, h1);
-        getline(inputFile, h2);
-
-        while (getline(inputFile, line)) {
-            stringstream ss(line);
-            string time, id, title, writer, category, published, pages, issue, major, view, borrow, sum, count;
-
-            getline(ss, time, ',');
-            getline(ss, id, ',');
-            getline(ss, title, ',');
-            getline(ss, writer, ',');
-            getline(ss, category, ',');
-            getline(ss, published, ',');
-            getline(ss, pages, ',');
-
-            string path = Book::findFileForBID(id);
-            if (path.find("AddTextBook.csv") != string::npos) {
-                getline(ss, major, ',');
-                getline(ss, view, ',');
-                getline(ss, borrow, ',');
-                getline(ss, sum, ',');
-                getline(ss, count, ',');
-
-            } else if (path.find("AddReferenceBook.csv") != string::npos) {
-                getline(ss, view, ',');
-                getline(ss, borrow, ',');
-                getline(ss, sum, ',');
-                getline(ss, count, ',');
-
-            } else if (path.find("AddMagazine.csv") != string::npos) {
-                getline(ss, issue, ',');
-                getline(ss, view, ',');
-                getline(ss, borrow, ',');
-                getline(ss, sum, ',');
-                getline(ss, count, ',');
-            }
-
-            string rate = getRate(sum, count);
-            rate += "  ⭐";
-            int row = table->rowCount();
-            table->insertRow(row);
-
-            table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
-            table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
-            table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
-            table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
-            table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
-            table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
-            table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
-
-            if (path == "CSVs Files/Book/AddTextBook.csv") {
-
-                table->setItem(row, 0, new QTableWidgetItem("Text Book"));
-
-            } else if (path == "CSVs Files/Book/AddMagazine.csv") {
-
-                table->setItem(row, 0, new QTableWidgetItem("Magazine"));
-            }
-        }
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(ERROR, "UserActivity", "Could not open borrow file for user: " + UID);
+        return;
     }
+
+    table->setRowCount(0);
+
+    string h1, h2, line;
+    getline(inputFile, h1);
+    getline(inputFile, h2);
+
+    while (getline(inputFile, line)) {
+        stringstream ss(line);
+        string time, id, title, writer, category, published, pages, issue, major, view, borrow, sum, count;
+
+        getline(ss, time, ',');
+        getline(ss, id, ',');
+        getline(ss, title, ',');
+        getline(ss, writer, ',');
+        getline(ss, category, ',');
+        getline(ss, published, ',');
+        getline(ss, pages, ',');
+
+        string path = Book::findFileForBID(id);
+        if (path.find("AddTextBook.csv") != string::npos) {
+            getline(ss, major, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
+        } else if (path.find("AddMagazine.csv") != string::npos) {
+            getline(ss, issue, ',');
+            getline(ss, view, ',');
+            getline(ss, borrow, ',');
+            getline(ss, sum, ',');
+            getline(ss, count, ',');
+        }
+
+        string rate = getRate(sum, count);
+        rate += " ⭐";
+        int row = table->rowCount();
+        table->insertRow(row);
+
+        if (path.find("AddTextBook.csv") != string::npos) {
+            table->setItem(row, 0, new QTableWidgetItem("Text Book"));
+        } else if (path.find("AddMagazine.csv") != string::npos) {
+            table->setItem(row, 0, new QTableWidgetItem("Magazine"));
+        }
+
+        table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
+        table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
+        table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
+        table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(category))));
+        table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(published))));
+        table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(pages))));
+        table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(rate))));
+    }
+    inputFile.close();
 }
 
 void RegularUser::showReservations(const string& UID, QTableWidget *table) {
@@ -477,14 +478,22 @@ void RegularUser::showReservations(const string& UID, QTableWidget *table) {
     }
 }
 
-void RegularUser::showLoanHistory(const string& UID, QTableWidget *table) {
-    string historyFilePath = "CSVs Files/Regular Users/Loan History/" + UID + ".csv";
+///complete
+int RegularUser::showLoanHistory(const string& UID, QTableWidget *table) {
+    int count = 0;
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string historyDirPath = settings.value("Paths/LoanHistoryDir", "CSVs Files/Regular Users/Loan History/").toString().toStdString();
+    string historyFilePath = historyDirPath + UID + ".csv";
 
     fstream inputFile(historyFilePath, ios::in);
-    if (!inputFile.is_open()) { return; }
+    if (!inputFile.is_open()) {
+         Logger::getInstance().log(ERROR, "UserActivity", "Could not open loan history for user: " + UID);
+        return -1;
+    }
     string line, b_time, r_time, id, title, writer, category, pDate, pages, dump;
 
     while (getline(inputFile, line)) {
+        count++;
 
         stringstream ss(line);
         getline(ss, b_time, ',');
@@ -501,13 +510,25 @@ void RegularUser::showLoanHistory(const string& UID, QTableWidget *table) {
         getline(ss, dump, ',');
         getline(ss, r_time, ',');
 
-        string type = Book::findFileForBID(id);
-
+        string Rdate;
         string Bdate = b_time.substr(0, 10);
-        string Rdate = r_time.substr(0, 10);
+        if (!r_time.empty()) {
+            Rdate = r_time.substr(0, 10);
+        } else {
+            Rdate = "Not Returned Yet.";
+        }
+
 
         int row = table->rowCount();
         table->insertRow(row);
+
+        string type = Book::findFileForBID(id);
+        if (type.find("AddTextBook.csv") != string::npos) {
+            table->setItem(row, 0, new QTableWidgetItem("Text Book"));
+        } else if (type.find("AddMagazine.csv") != string::npos) {
+            table->setItem(row, 0, new QTableWidgetItem("Magazine"));
+        }
+
         table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
         table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
         table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
@@ -515,16 +536,8 @@ void RegularUser::showLoanHistory(const string& UID, QTableWidget *table) {
         table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(pDate))));
         table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(Bdate))));
         table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(Rdate))));
-
-        if (type == "CSVs Files/Book/AddTextBook.csv") {
-
-            table->setItem(row, 0, new QTableWidgetItem("Text Book"));
-
-        } else if (type == "CSVs Files/Book/AddMagazine.csv") {
-
-            table->setItem(row, 0, new QTableWidgetItem("Magazine"));
-        }
     }
+    return count;
 }
 
 string RegularUser::getAvgLoan() {
@@ -1077,14 +1090,19 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID, string&
     return SUCCESS;
 }
 
+///complete
 BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& type, double& returnValue, const BookStatus& choice, const double& amount) {
-    string path = "CSVs Files/General/RegularUsers.csv";
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string path = settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString();
     vector<string> lines;
     string line;
     bool userFound = false;
 
     fstream inputFile(path, ios::in);
-    if (!inputFile.is_open()) { return FILE_ERROR; }
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "UserDB", "Failed to open Regular User file at path: " + path);
+        return FILE_ERROR;
+    }
     while (getline(inputFile, line)) {
         lines.push_back(line);
     }
@@ -1111,18 +1129,29 @@ BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& typ
         try {
             currentBalance = stod(cleanString(balanceStr));
             currentFine = stod(cleanString(fineStr));
-        } catch (const std::exception&) {
+        } catch (const exception& e) {
+            Logger::getInstance().log(ERROR, "UserDB", "Failed to parse financial data for user " + UID + ". Error: " + e.what());
             return FILE_ERROR;
         }
 
         switch (choice) {
             case ADD:
-                if (type == BALANCE) currentBalance += amount;
-                else if (type == FINE) currentFine += amount;
+                if (type == BALANCE) {
+                    Logger::getInstance().log(INFO, "Transaction", "Adding " + to_string(amount) + " to balance for user: " + UID);
+                    currentBalance += amount;
+                } else if (type == FINE) {
+                    Logger::getInstance().log(INFO, "Transaction", "Adding " + to_string(amount) + " to fine for user: " + UID);
+                    currentFine += amount;
+                }
                 break;
             case SUBTRACT:
-                if (type == BALANCE) currentBalance -= amount;
-                else if (type == FINE) currentFine -= amount;
+                if (type == BALANCE) {
+                    Logger::getInstance().log(INFO, "Transaction", "Subtracting " + to_string(amount) + " from balance for user: " + UID);
+                    currentBalance -= amount;
+                } else if (type == FINE) {
+                    Logger::getInstance().log(INFO, "Transaction", "Subtracting " + to_string(amount) + " from fine for user: " + UID);
+                    currentFine -= amount;
+                }
                 break;
             case RETURN:
                 if (type == BALANCE) {
@@ -1147,11 +1176,13 @@ BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& typ
     }
 
     if (!userFound) {
+        Logger::getInstance().log(WARNING, "UserDB", "Attempted a financial transaction for a non-existent user: " + UID);
         return NOT_FOUND;
     }
 
     ofstream outputFile(path, ios::out | ios::trunc);
     if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "UserDB", "Failed to open Regular User file for writing. Path: " + path);
         return FILE_ERROR;
     }
     for (const auto& l : lines) {
@@ -1223,6 +1254,7 @@ void RegularUser::showUserFines(QTableWidget *table) {
 // Librarian
 void Librarian::setRole(const string &input) { this->role = input; }
 
+///complete
 bool Librarian::addUser(const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_role) {
     setUserID("LI");
     setFirstName(p_name);
@@ -1262,6 +1294,7 @@ bool Librarian::addUser(const string& p_name, const string& p_lastName, const st
     }
 }
 
+///complete
 bool Librarian::dosePasswordMatch(const string &usernameInput, const string &passwordInput) {
     bool check = false;
     QSettings settings("settings.ini", QSettings::IniFormat);
@@ -1900,87 +1933,111 @@ bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice
 }
 
 UserLevel Librarian::set_get_level(const string& uid, const General& type, UserLevel newLevel) {
-    string filePath = "CSVs Files/General/Librarians.csv";
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString();
+
     if (type == GET) {
         ifstream inputFile(filePath);
-        if (!inputFile.is_open()) { return LEVEL_NOT_FOUND; }
+        if (!inputFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UserDB", "GET level failed: Could not open librarian file at " + filePath);
+            return LEVEL_NOT_FOUND;
+        }
 
         string line;
+        getline(inputFile, line);
+        getline(inputFile, line);
+
         while (getline(inputFile, line)) {
             stringstream ss(line);
-            string part;
-            vector<string> parts;
-            while (getline(ss, part, ',')) {
-                parts.push_back(part);
-            }
+            string currentId, role, part;
+            getline(ss, currentId, ',');
 
-            if (!parts.empty() && parts[0] == uid) {
-                if (parts.size() > 5) {
-                    string role = cleanString(parts[5]);
+            if (cleanString(currentId) == uid) {
+                getline(ss, part, ',');
+                getline(ss, part, ',');
+                getline(ss, part, ',');
+                getline(ss, part, ',');
+                getline(ss, role, ',');
 
-                    if (role == "HeadLibrarian") return HEAD_LIBRARIAN;
-                    if (role == "Technician")     return TECHNICIAN;
-                    if (role == "Manager")        return MANAGER;
-                    if (role == "Assistant")      return ASSISTANT;
-                    if (role == "Accountant")     return ACCOUNTANT;
-                    if (role == "Staff")          return STAFF;
+                inputFile.close();
+                role = cleanString(role);
 
-                    return LEVEL_NOT_FOUND;
-                }
-                break;
+                if (role == "HeadLibrarian") return HEAD_LIBRARIAN;
+                if (role == "Technician")    return TECHNICIAN;
+                if (role == "Manager")       return MANAGER;
+                if (role == "Assistant")     return ASSISTANT;
+                if (role == "Accountant")    return ACCOUNTANT;
+
+                return LEVEL_NOT_FOUND;
             }
         }
         return LEVEL_NOT_FOUND;
     }
 
     else if (type == SET) {
-        string tempFilePath = "CSVs Files/General/Librarians_temp.csv";
-        ifstream inputFile(filePath);
-        ofstream tempFile(tempFilePath);
+        vector<string> lines;
+        string line;
 
-        if (!inputFile.is_open() || !tempFile.is_open()) { return LEVEL_NOT_FOUND; }
+        ifstream inputFile(filePath);
+        if (!inputFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UserDB", "SET level failed: Could not open librarian file at " + filePath);
+            return LEVEL_NOT_FOUND;
+        }
+        while (getline(inputFile, line)) {
+            lines.push_back(line);
+        }
+        inputFile.close();
 
         bool userFound = false;
-        string line;
-        while (getline(inputFile, line)) {
-            if (line.find(uid) != string::npos) {
+        for (size_t i = 2; i < lines.size(); ++i) {
+            stringstream ss(lines[i]);
+            string currentId;
+            getline(ss, currentId, ',');
+
+            if (cleanString(currentId) == uid) {
                 userFound = true;
                 vector<string> parts;
-                stringstream ss(line);
                 string part;
+                ss.str(lines[i]);
+                ss.clear();
+
                 while (getline(ss, part, ',')) {
                     parts.push_back(part);
                 }
 
                 if (parts.size() > 5) {
-                    string levelNew = levelToString(newLevel);
-                    if (levelNew != "Unknown") {
-                        parts[5] = levelNew;
-                    }
+                    string newRoleStr = levelToString(newLevel);
+                    parts[5] = newRoleStr;
 
-                    for (size_t i = 0; i < parts.size(); ++i) {
-                        tempFile << parts[i] << (i == parts.size() - 1 ? "" : ",");
+                    stringstream updatedLine;
+                    for (size_t j = 0; j < parts.size(); ++j) {
+                        updatedLine << parts[j] << (j == parts.size() - 1 ? "" : ",");
                     }
-                    tempFile << '\n';
-                } else {
-                    tempFile << line << '\n';
+                    lines[i] = updatedLine.str();
+                    Logger::getInstance().log(INFO, "UserManagement", "User '" + uid + "' role changed to " + newRoleStr);
                 }
-            } else {
-                tempFile << line << '\n';
+                break;
             }
         }
 
-        inputFile.close();
-        tempFile.close();
-
-        if (userFound) {
-            if (remove(filePath.c_str()) != 0) { return LEVEL_NOT_FOUND; }
-            if (rename(tempFilePath.c_str(), filePath.c_str()) != 0) { return LEVEL_NOT_FOUND; }
-        } else {
-            remove(tempFilePath.c_str());
+        if (!userFound) {
+            Logger::getInstance().log(WARNING, "UserManagement", "SET level failed: User '" + uid + "' not found.");
+            return LEVEL_NOT_FOUND;
         }
+
+        ofstream outputFile(filePath, ios::out | ios::trunc);
+        if (!outputFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UserDB", "SET level failed: Could not open librarian file for writing.");
+            return LEVEL_NOT_FOUND;
+        }
+        for (const auto& l : lines) {
+            outputFile << l << endl;
+        }
+        outputFile.close();
+
         return DONE;
     }
+
     return LEVEL_NOT_FOUND;
 }
 

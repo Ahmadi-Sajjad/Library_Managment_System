@@ -9,8 +9,10 @@
 #include <vector>
 #include <algorithm>
 #include <QListWidget>
+#include <QSettings>
 using namespace std;
 
+string levelToString(UserLevel level);
 
 int getLogFileNumber(const string& filename, const string& baseName) {
     if (filename.rfind(baseName, 0) == 0) {
@@ -36,7 +38,6 @@ string Logger::levelConvertString(LogLevel level) {
 
 vector<string> getLevelFilters(UserLevel filter) {
     switch (filter) {
-    case STAFF:           return {"[DEBUG]"};
     case ACCOUNTANT:      return {"[DEBUG]", "[INFO]"};
     case ASSISTANT:       return {"[DEBUG]", "[INFO]", "[WARNING]"};
     case MANAGER:         return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]"};
@@ -122,7 +123,9 @@ void Logger::showLogs(QListWidget* listText, UserLevel filter) {
     listText->clear();
     lock_guard<mutex> lock(logMutex);
 
-    string logDir = "CSVs Files/Logs/";
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string logDir = settings.value("Paths/LogDir", "CSVs Files/Logs/").toString().toStdString();
+
     vector<filesystem::path> logFiles;
     try {
         if (filesystem::exists(logDir)) {
@@ -131,27 +134,30 @@ void Logger::showLogs(QListWidget* listText, UserLevel filter) {
                     logFiles.push_back(entry.path());
                 }
             }
+        } else {
+            Logger::getInstance().log(ERROR, "Logger", "Log directory not found at: " + logDir);
+            return;
         }
     } catch (const filesystem::filesystem_error& e) {
-        cout << "CRITICAL: Failed to access log directory: %1";
+        Logger::getInstance().log(CRITICAL, "Logger", "Failed to access log directory: " + std::string(e.what()));
         return;
     }
 
     sort(logFiles.begin(), logFiles.end(), [&](const auto& a, const auto& b) {
         string filenameA = a.filename().string();
         string filenameB = b.filename().string();
-
         int numA = (filenameA == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameA, "app");
         int numB = (filenameB == "app.log") ? numeric_limits<int>::max() : getLogFileNumber(filenameB, "app");
-
         return numA > numB;
     });
 
     vector<string> levelFilters = getLevelFilters(filter);
+    Logger::getInstance().log(DEBUG, "Logger", "Displaying logs for filter level: " + levelToString(filter));
+
     for (const auto& filePath : logFiles) {
         ifstream file(filePath);
         if (!file.is_open()) {
-            cout << "ERROR: Could not open: %1\n";
+            Logger::getInstance().log(ERROR, "Logger", "Could not open log file for reading: " + filePath.string());
             continue;
         }
 
@@ -170,6 +176,7 @@ void Logger::showLogs(QListWidget* listText, UserLevel filter) {
             }
         }
     }
+    Logger::getInstance().log(DEBUG, "Logger", "Finished displaying logs.");
 }
 
 /* -------------------------------------------------------------------------------------------------------*/

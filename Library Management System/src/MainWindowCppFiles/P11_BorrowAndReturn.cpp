@@ -18,6 +18,14 @@ void MainWindow::on_Back_button_clicked() {
 }
 
 void MainWindow::on_Borrow_button_clicked() {
+    ui->Btable->setColumnCount(8);
+
+    QStringList headers;
+    headers << "ID" << "Type" << "Title" << "Writer" << "Category" << "Published" << "Available" << "Issue";
+    ui->Btable->setHorizontalHeaderLabels(headers);
+    ui->Btable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    ui->Btable->setRowCount(0);
+
     if(ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(1);
     }

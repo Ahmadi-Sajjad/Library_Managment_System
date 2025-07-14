@@ -86,7 +86,7 @@ class RegularUser {
 
         static BookStatus returnBook(const string& UID, const string& BID, string& input);
 
-        static void showLoanHistory(const string& UID, QTableWidget *table);
+        static int showLoanHistory(const string& UID, QTableWidget *table);
 
         static BookStatus moneyManagement(const string& UID, const BookStatus& type, double& returnValue, const BookStatus& choice = RETURN, const double& amount = 0);
 

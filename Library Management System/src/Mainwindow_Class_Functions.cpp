@@ -141,23 +141,25 @@ void MainWindow::initializeSettings() {
         QSettings settings(settingsPath, QSettings::IniFormat);
 
         settings.beginGroup("LibraryRules");
-        settings.setValue("MaxLoanDays", 14);
+        settings.setValue("MaxLoanDays_TextBook", 14);
+        settings.setValue("MaxLoanDays_Magazine", 21);
         settings.setValue("FinePerDay_TextBook", 5.0);
         settings.setValue("FinePerDay_Magazine", 2.0);
         settings.endGroup();
-        //--------------------------------------------------------
-        settings.beginGroup("Paths");
-        settings.setValue("IDs_File", "CSVs Files/General/IDs.csv");
 
+        settings.beginGroup("Paths");
+        settings.setValue("ID_File", "CSVs Files/General/IDs.csv");
         settings.setValue("UserFile", "CSVs Files/General/RegularUsers.csv");
         settings.setValue("LibrarianFile", "CSVs Files/General/Librarians.csv");
-
-        settings.setValue("UserFile", "CSVs Files/General/RegularUsers.csv");
         settings.setValue("BorrowDir", "CSVs Files/Regular Users/Borrow/");
         settings.setValue("ReserveDir", "CSVs Files/Regular Users/Reserve/");
         settings.setValue("LoanHistoryDir", "CSVs Files/Regular Users/Loan History/");
+        settings.setValue("Book_TextBook_File", "CSVs Files/Book/AddTextBook.csv");
+        settings.setValue("Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv");
+        settings.setValue("Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv");
+        settings.setValue("LogDir", "CSVs Files/Logs/");
         settings.endGroup();
-        //--------------------------------------------------------
+
         settings.beginGroup("Security");
         settings.setValue("SignUpKey", "Ahmadi");
         settings.setValue("BalanceKey", "Ahmadi");
@@ -551,6 +553,8 @@ void MainWindow::on_Sback_librarian_clicked() {
     ui->Slastname_librarian->clear();
     ui->Susername_librarian->clear();
     ui->Spassword_librarian->clear();
+    ui->SKey->clear();
+    ui->comboBox_Role->setCurrentIndex(0);
 }
 
 void MainWindow::on_signUp_librarian_clicked() {
@@ -644,6 +648,8 @@ void MainWindow::on_signUp_librarian_clicked() {
             Logger::getInstance().log(INFO, "AccountCreation", "Successfully created new librarian account: " + userName + " with role: " + r_role);
             ui->label_25->show();
             ui->label_139->hide();
+            ui->SKey->clear();
+            ui->comboBox_Role->setCurrentIndex(0);
         } else {
             Logger::getInstance().log(CRITICAL, "AccountCreation", "Failed to add librarian '" + userName + "' to CSV file. Check file permissions.");
             ui->label_25->hide();
@@ -669,6 +675,8 @@ void MainWindow::on_MainMenu_librarian_clicked() {
 /* -------------------------------------------------------------------------------------------------------*/
 // page 7
 void MainWindow::on_L_logout_clicked() {
+    string id = ui->userID_librarian->text().toStdString();
+    Logger::getInstance().log(INFO, "Authentication", "Librarian logged out. ID: " + id);
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(2);
     }
@@ -712,7 +720,7 @@ void MainWindow::on_L_log_clicked() {
     }
 
     string id = ui->userID_librarian->text().toStdString();
-    UserLevel level = Librarian::set_get_level(id, GET, STAFF);
+    UserLevel level = Librarian::set_get_level(id, GET, ACCOUNTANT);
 
 
     if (level != LEVEL_NOT_FOUND && level != DONE) {
@@ -735,8 +743,9 @@ void MainWindow::on_L_reports_clicked() {
 
 /* -------------------------------------------------------------------------------------------------------*/
 // page 8
-void MainWindow::on_R_logout_clicked()
-{
+void MainWindow::on_R_logout_clicked() {
+    string id = ui->userID_regular->text().toStdString();
+    Logger::getInstance().log(INFO, "Authentication", "Regular User logged out. ID: " + id);
     if(ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(1);
     }
@@ -747,13 +756,6 @@ void MainWindow::on_R_logout_clicked()
 }
 
 void MainWindow::on_R_borrow_clicked() {
-    ui->Btable->setColumnCount(8);
-    QStringList headers;
-    headers << "ID" << "Type" << "Title" << "Writer" << "Category" << "Published" << "Available" << "Issue";
-    ui->Btable->setHorizontalHeaderLabels(headers);
-    ui->Btable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    ui->Btable->setRowCount(0);
-
     if(ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(11);
     }
@@ -766,6 +768,8 @@ void MainWindow::on_bookShelf_clicked() {
     ui->label_R->hide();
     string uid = ui->userID_regular->text().toStdString();
     ui->B_R_table->setColumnCount(8);
+
+    Logger::getInstance().log(INFO, "UserActivity", "User '" + uid + "' viewed their bookshelf (borrowed books).");
 
     QStringList headers;
     headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages" << "Rating";
@@ -797,7 +801,9 @@ void MainWindow::on_R_popular_books_clicked() {
     ui->popularBooks->setHorizontalHeaderLabels(headers);
     ui->popularBooks->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
+    Logger::getInstance().log(DEBUG, "BookData", "Loading all books into the popular books table.");
     Book::showAllBooks(ui->popularBooks);
+
     ui->checkBox_1->setChecked(true);
     ui->frame_menu->hide();
     count_5 = 1;
@@ -809,6 +815,8 @@ void MainWindow::on_R_loan_history_clicked() {
     ui->widget_29->hide();
     ui->filter->hide();
     string id = ui->userID_regular->text().toStdString();
+
+    Logger::getInstance().log(INFO, "UserActivity", "User '" + id + "' viewed their loan history.");
 
     ui->popularBooks->setColumnCount(8);
     QStringList headers;
@@ -826,29 +834,31 @@ void MainWindow::on_R_loan_history_clicked() {
 }
 
 void MainWindow::on_menu_clicked() {
-    bool check = count_5 % 2 == 0 ? false : true;
+    bool showMenu = (count_5 % 2 == 0);
     string id = ui->userID_regular->text().toStdString();
 
-    ui->P8_fine->clear();
-    ui->P8_balance->clear();
+    Logger::getInstance().log(DEBUG, "UINavigation", "Menu toggled for user: " + id);
 
-    double fine, balance;
+    double fine = 0.0;
+    double balance = 0.0;
     RegularUser::moneyManagement(id, FINE, fine);
     RegularUser::moneyManagement(id, BALANCE, balance);
 
     string fineStr = doubleFormat(to_string(fine)) + " $";
     string balanceStr = doubleFormat(to_string(balance)) + " $";
-    ui->P8_balance->setText(QString::fromStdString(cleanString(balanceStr)));
     ui->P8_fine->setText(QString::fromStdString(cleanString(fineStr)));
+    ui->P8_balance->setText(QString::fromStdString(cleanString(balanceStr)));
 
-    double currentFine = 0.0;
-    RegularUser::moneyManagement(id, FINE, currentFine);
-    if(currentFine == 0) { ui->PAY->setDisabled(true); } else { ui->PAY->setEnabled(true); }
-
-    if(check) {
-        ui->frame_menu->show();
+    if (fine <= 0) {
+        ui->PAY->setDisabled(true);
     } else {
+        ui->PAY->setEnabled(true);
+    }
+
+    if (showMenu) {
         ui->frame_menu->hide();
+    } else {
+        ui->frame_menu->show();
     }
     count_5++;
 }
@@ -870,6 +880,8 @@ void MainWindow::on_ADD_clicked() {
 void MainWindow::on_PAY_clicked() {
     string id = ui->userID_regular->text().toStdString();
 
+    Logger::getInstance().log(INFO, "Transaction", "Payment process initiated for user: " + id);
+
     double currentBalance = 0.0;
     double currentFine = 0.0;
     double dump;
@@ -877,7 +889,9 @@ void MainWindow::on_PAY_clicked() {
     BookStatus fineStatus = RegularUser::moneyManagement(id, FINE, currentFine);
     BookStatus balanceStatus = RegularUser::moneyManagement(id, BALANCE, currentBalance);
 
-    if (balanceStatus != SUCCESS || fineStatus != SUCCESS || currentFine <= 0) {
+    if (balanceStatus != SUCCESS || fineStatus != SUCCESS) { return; }
+    if (currentFine <= 0) {
+        Logger::getInstance().log(DEBUG, "Transaction", "Payment process for user '" + id + "' halted: No outstanding fine.");
         return;
     }
 
@@ -885,14 +899,15 @@ void MainWindow::on_PAY_clicked() {
     ui->frame_64->hide();
 
     if (currentBalance < currentFine) {
+        Logger::getInstance().log(WARNING, "Transaction", "Payment failed for user '" + id + "': Insufficient balance. Has: " + to_string(currentBalance) + ", Needs: " + to_string(currentFine));
         ui->frame_63->show();
         return;
     }
 
+    RegularUser::moneyManagement(id, BALANCE, dump, SUBTRACT, currentFine);
     RegularUser::moneyManagement(id, FINE, dump, SUBTRACT, currentFine);
 
-    RegularUser::moneyManagement(id, BALANCE, dump, SUBTRACT, currentFine);
-
+    Logger::getInstance().log(INFO, "Transaction", "User '" + id + "' successfully paid a fine of " + to_string(currentFine));
     ui->frame_64->show();
     this->on_menu_clicked();
     ui->frame_4->setDisabled(true);
@@ -1224,7 +1239,7 @@ void MainWindow::on_BackLogs_clicked() {
 
 void MainWindow::on_comboBox_currentIndexChanged(int index) {
     string id = ui->userID_librarian->text().toStdString();
-    UserLevel level = Librarian::set_get_level(id, GET, STAFF);
+    UserLevel level = Librarian::set_get_level(id, GET, S_ACCOUNTANT);
     this->updateLogFilterComboBox(level);
     switch(index) {
         case 0 : {
@@ -1237,7 +1252,7 @@ void MainWindow::on_comboBox_currentIndexChanged(int index) {
             break;
         }
         case 1:
-            Logger::getInstance().showLogs(ui->listlogs, STAFF);
+            Logger::getInstance().showLogs(ui->listlogs, S_ACCOUNTANT);
             break;
         case 2:
             Logger::getInstance().showLogs(ui->listlogs, S_ACCOUNTANT);
@@ -1271,13 +1286,6 @@ void MainWindow::updateLogFilterComboBox(UserLevel currentUserLevel) {
     }
 
     switch (currentUserLevel) {
-        case STAFF:
-            model->item(2)->setEnabled(false);
-            model->item(3)->setEnabled(false);
-            model->item(4)->setEnabled(false);
-            model->item(5)->setEnabled(false);
-            break;
-
         case ACCOUNTANT:
             model->item(3)->setEnabled(false);
             model->item(4)->setEnabled(false);
