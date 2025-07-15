@@ -41,7 +41,9 @@ vector<string> getLevelFilters(UserLevel filter) {
     case ACCOUNTANT:      return {"[DEBUG]", "[INFO]"};
     case ASSISTANT:       return {"[DEBUG]", "[INFO]", "[WARNING]"};
     case MANAGER:         return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]"};
+    case TECHNICIAN:
     case HEAD_LIBRARIAN:  return {"[DEBUG]", "[INFO]", "[WARNING]", "[ERROR]", "[CRITICAL]"};
+    case S_STAFF:         return {"[DEBUG]"};
     case S_ACCOUNTANT:    return {"[INFO]"};
     case S_ASSISTANT:     return {"[WARNING]"};
     case S_MANAGER:       return {"[ERROR]"};
@@ -135,11 +137,11 @@ void Logger::showLogs(QListWidget* listText, UserLevel filter) {
                 }
             }
         } else {
-            Logger::getInstance().log(ERROR, "Logger", "Log directory not found at: " + logDir);
+            qDebug() << "Logger ERROR: Log directory not found at:" << QString::fromStdString(logDir);
             return;
         }
     } catch (const filesystem::filesystem_error& e) {
-        Logger::getInstance().log(CRITICAL, "Logger", "Failed to access log directory: " + std::string(e.what()));
+        qDebug() << "Logger CRITICAL: Failed to access log directory:" << e.what();
         return;
     }
 
@@ -152,12 +154,10 @@ void Logger::showLogs(QListWidget* listText, UserLevel filter) {
     });
 
     vector<string> levelFilters = getLevelFilters(filter);
-    Logger::getInstance().log(DEBUG, "Logger", "Displaying logs for filter level: " + levelToString(filter));
-
     for (const auto& filePath : logFiles) {
         ifstream file(filePath);
         if (!file.is_open()) {
-            Logger::getInstance().log(ERROR, "Logger", "Could not open log file for reading: " + filePath.string());
+            qDebug() << "Logger ERROR: Could not open log file for reading:" << QString::fromStdString(filePath.string());
             continue;
         }
 
@@ -176,7 +176,6 @@ void Logger::showLogs(QListWidget* listText, UserLevel filter) {
             }
         }
     }
-    Logger::getInstance().log(DEBUG, "Logger", "Finished displaying logs.");
 }
 
 /* -------------------------------------------------------------------------------------------------------*/

@@ -1548,17 +1548,21 @@ void Librarian::listAllUsers(QTableWidget *tableWidget) {
     }
 }
 
+///complete
 int Librarian::deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name, QLabel *P_LastName, QLabel *P_UserName, QLabel *P_Password, QLabel *P_Balance, QLabel *P_Fine) {
 
-    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
+    Logger::getInstance().log(INFO, "UserSearch", "Searching for user with ID: " + UID + " for Deleting.");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string regularUserPath = settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString();
+    string librarianPath = settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString();
+
+    fstream inputFile_RU(regularUserPath, ios::in);
     if (inputFile_RU.is_open()) {
-        bool isFirstLine = true;
         string line;
+        getline(inputFile_RU, line);
+        getline(inputFile_RU, line);
         while (getline(inputFile_RU, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
 
             stringstream ss(line);
             string id, name, lastName, userName, password, balance, fine;
@@ -1578,21 +1582,21 @@ int Librarian::deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name,
                 P_Password->setText(QString::fromStdString(cleanString(password)));
                 P_Balance->setText(QString::fromStdString(cleanString((doubleFormat(balance) + " $"))));
                 P_Fine->setText(QString::fromStdString(cleanString((doubleFormat(fine) + " $"))));
+                inputFile_RU.close();
                 return 1;
             }
         }
         inputFile_RU.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "UserSearch", "Failed to open user data file: " + regularUserPath);
     }
 
-    fstream inputFile_LU("CSVs Files/General/Librarians.csv", ios::in);
+    fstream inputFile_LU(librarianPath, ios::in);
     if (inputFile_LU.is_open()) {
-        bool isFirstLine = true;
         string line;
+        getline(inputFile_LU, line);
+        getline(inputFile_LU, line);
         while (getline(inputFile_LU, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
 
             stringstream ss(line);
             string id, name, lastName, userName, password, balance, fine;
@@ -1612,11 +1616,15 @@ int Librarian::deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name,
                 P_Password->setText(QString::fromStdString(cleanString(password)));
                 P_Balance->setText(QString::fromStdString(cleanString(balance)));
                 P_Fine->setText(QString::fromStdString(cleanString(fine)));
+                inputFile_LU.close();
                 return 2;
             }
         }
         inputFile_LU.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "UserSearch", "Failed to open librarian data file: " + librarianPath);
     }
+    Logger::getInstance().log(WARNING, "UserSearch", "User with ID '" + UID + "' was not found in any file.");
     return 3;
 }
 

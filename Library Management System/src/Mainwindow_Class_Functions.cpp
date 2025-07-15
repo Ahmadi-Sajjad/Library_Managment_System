@@ -171,6 +171,8 @@ string cleanString(const string &s);
 
 string doubleFormat(const string& number_string);
 
+string levelToString(UserLevel level);
+
 void MainWindow::saveIDs() {
     QSettings settings("settings.ini", QSettings::IniFormat);
     string idFilePath = settings.value("Paths/ID_File", "CSVs Files/General/IDs.csv").toString().toStdString();
@@ -724,11 +726,12 @@ void MainWindow::on_L_log_clicked() {
 
 
     if (level != LEVEL_NOT_FOUND && level != DONE) {
+        Logger::getInstance().log(DEBUG, "Logger", "User '" + id + "' has level " + levelToString(level) + ". Applying default log filter.");
         ui->comboBox->setCurrentIndex(0);
         this->updateLogFilterComboBox(level);
         Logger::getInstance().showLogs(ui->listlogs, level);
     } else {
-        cout << "Error: Could not determine user level for the given ID.";
+        Logger::getInstance().log(CRITICAL, "UserDB", "Could not determine user level for librarian ID: " + id);
     }
 }
 
@@ -1031,18 +1034,41 @@ void MainWindow::on_back_fine_clicked() {
 void MainWindow::on_select_fine_clicked() {
     string id = ui->bookID_search_fine->text().toStdString();
 
+    Logger::getInstance().log(INFO, "UserFineSearch", "Librarian initiated a search for user ID: " + id);
+
     Librarian user;
-    int found = user.deleteUserSearch(id,ui->UID, ui->UID_name, ui->UID_lastName, ui->UID_userName, ui->UID_password, ui->UID_balance, ui->UID_fine);
-    if(found == 1 || found == 2) {
+    int found = user.deleteUserSearch(id, ui->UID, ui->UID_name, ui->UID_lastName, ui->UID_userName, ui->UID_password, ui->UID_balance, ui->UID_fine);
+
+    if (found == 1) {
         ui->frame_59->show();
         ui->frame_33->hide();
-        ui->Edit_fine->setEnabled(true);
-        ui->waive_amount->setEnabled(true);
+
+        string fineStr = ui->UID_fine->text().toStdString();
+        double fine = 0.0;
+        try {
+            fine = stod(fineStr.substr(0, fineStr.find('$')));
+        } catch (const std::exception&) {
+            fine = 0.0;
+        }
+
+        Logger::getInstance().log(DEBUG, "UserFineSearch", "User " + id + " found with fine: " + to_string(fine));
+
+        if (fine > 0) {
+            ui->Edit_fine->setEnabled(true);
+            ui->waive_amount->setEnabled(true);
+        } else {
+            ui->Edit_fine->setDisabled(true);
+            ui->waive_amount->setDisabled(true);
+        }
+
     } else {
+        Logger::getInstance().log(WARNING, "UserFineSearch", "Search for ID '" + id + "' did not find a regular user with fine details.");
         ui->frame_33->show();
+        ui->frame_59->hide();
         ui->Edit_fine->setDisabled(true);
         ui->waive_amount->setDisabled(true);
     }
+
     ui->frame_22->resize(ui->frame_22->width(), original_frame_height);
     ui->table_fine->setRowCount(0);
     ui->name_search_fine->clear();
@@ -1252,7 +1278,7 @@ void MainWindow::on_comboBox_currentIndexChanged(int index) {
             break;
         }
         case 1:
-            Logger::getInstance().showLogs(ui->listlogs, S_ACCOUNTANT);
+            Logger::getInstance().showLogs(ui->listlogs, S_STAFF);
             break;
         case 2:
             Logger::getInstance().showLogs(ui->listlogs, S_ACCOUNTANT);
