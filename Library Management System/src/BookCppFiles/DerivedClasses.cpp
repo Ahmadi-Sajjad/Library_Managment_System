@@ -95,22 +95,24 @@ bool TextBook::addBook(const string& p_title, const string& p_writer, const stri
     return true;
 }
 
+///complete
 bool TextBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_Major, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count) {
+    Logger::getInstance().log(INFO, "BookEdit", "Searching for TextBook with ID '" + BID + "' to edit.");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_TextBook_File").toString().toStdString();
 
     bool pass = false;
 
-    std::fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", std::ios::in);
+    fstream inputFile_TB(filePath, ios::in);
     if (inputFile_TB.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
+        string line;
+        getline(inputFile_TB, line);
+        getline(inputFile_TB, line);
         while (getline(inputFile_TB, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
 
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, major, view, borrow, sum, count;
+            stringstream ss(line);
+            string id, title, writer, category, published, pages, situation, major, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -126,6 +128,8 @@ bool TextBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineE
 
             if (cleanString(BID) == cleanString(id)) {
                 pass = true;
+                Logger::getInstance().log(DEBUG, "BookEdit", "Found Text book " + BID + ". Populating UI for edit.");
+
                 P_BID->setText(QString::fromStdString(cleanString(id)));
                 P_Title->setText(QString::fromStdString(cleanString(title)));
                 P_Writer->setText(QString::fromStdString(cleanString(writer)));
@@ -138,15 +142,29 @@ bool TextBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineE
                 P_Borrow->setText(QString::fromStdString(cleanString(borrow)));
                 P_Sum->setText(QString::fromStdString(cleanString(sum)));
                 P_Count->setText(QString::fromStdString(cleanString(count)));
+                break;
             }
         }
         inputFile_TB.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Failed to open textbook data file: " + filePath);
+        return false;
     }
 
+    if (!pass) {
+        Logger::getInstance().log(WARNING, "BookEdit", "Book with ID '" + BID + "' not found for editing.");
+    }
     return pass;
 }
 
+///complete
 void TextBook::searchBook(const string &input, QTableWidget *tableWidget_TB) {
+    int foundCount = 0;
+    Logger::getInstance().log(INFO, "BookSearch", "Searching for TextBooks with title containing: '" + input + "'");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_TextBook_File", "CSVs Files/Book/AddTextBook.csv").toString().toStdString();
+
     tableWidget_TB->setColumnCount(9);
     QStringList headers;
     headers << "ID" << "Title" << "Writer" << "Category" << "Published"
@@ -155,18 +173,16 @@ void TextBook::searchBook(const string &input, QTableWidget *tableWidget_TB) {
     tableWidget_TB->setHorizontalHeaderLabels(headers);
     tableWidget_TB->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    std::fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", std::ios::in);
+    tableWidget_TB->setRowCount(0);
+    fstream inputFile_TB(filePath, ios::in);
     if (inputFile_TB.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
+        string line;
+        getline(inputFile_TB, line);
+        getline(inputFile_TB, line);
         while (getline(inputFile_TB, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
 
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, major, view, borrow, sum, count;
+            stringstream ss(line);
+            string id, title, writer, category, published, pages, situation, major, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -181,6 +197,7 @@ void TextBook::searchBook(const string &input, QTableWidget *tableWidget_TB) {
             getline(ss, count, ',');
 
             if (containsCaseInsensitive(cleanString(title), input)) {
+                foundCount++;
                 string rate = getRate(sum, count);
                 rate += "  ⭐";
 
@@ -198,54 +215,69 @@ void TextBook::searchBook(const string &input, QTableWidget *tableWidget_TB) {
             }
         }
         inputFile_TB.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "BookSearch", "Failed to open textbook data file: " + filePath);
+        return;
     }
+    Logger::getInstance().log(DEBUG, "BookSearch", "TextBook search found " + to_string(foundCount) + " results.");
 }
 
+///complete
 bool TextBook::editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_major, const string& p_view, const string& p_borrow, const string& p_sum, const string& p_count) {
-    bool deletion_succeeded = Book::deleteBook(BookID, "1");
-    if (!deletion_succeeded) { return false; }
-    setBookIDManual(BookID);
-    setTitle(p_title);
-    setWriter(p_writer);
-    setCategory(p_category);
-    setPublicationDate(p_pDate);
-    setPages(p_pages);
-    setSituation(p_situation);
-    setMajor(p_major);
-    setView(p_view);
-    setBorrow(p_borrow);
-    setSum(stoi(cleanString(p_sum)));
-    setCount(stoi(cleanString(p_count)));
+    Logger::getInstance().log(INFO, "BookEdit", "Saving changes for TextBook ID: " + BookID);
 
-    fstream inputFile("CSVs Files/Book/AddTextBook.csv", ios::in);
-    bool empty = (inputFile.peek() == ifstream::traits_type::eof());
-    inputFile.close();
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_TextBook_File", "CSVs Files/Book/AddTextBook.csv").toString().toStdString();
 
-    fstream outputFileAdd("CSVs Files/Book/AddTextBook.csv", ios::app);
-    if (outputFileAdd.is_open()) {
-        if (empty) {
-            outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Situation,Major,View,Borrow,Sum,Count\n";
-            outputFileAdd << string(177, '-') << '\n';
-        }
+    vector<string> lines;
+    string line;
+    bool bookFound = false;
 
-        outputFileAdd << bookID << ","
-                      << title << ","
-                      << writer << ","
-                      << category << ","
-                      << (publicationDate + ",")
-                      << pages << ","
-                      << (situation ? "YES" : "NO") << ","
-                      << major << ","
-                      << to_string(view) << ","
-                      << to_string(borrow) << ","
-                      << to_string(sum) << ","
-                      << to_string(count) << "\n";
-
-        outputFileAdd.close();
-        return true;
-    } else {
+    fstream inputFile(filePath, ios::in);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Failed to open textbook data file for editing: " + filePath);
         return false;
     }
+    while (getline(inputFile, line)) {
+        lines.push_back(line);
+    }
+    inputFile.close();
+
+    for (size_t i = 0; i < lines.size(); ++i) {
+        stringstream ss(lines[i]);
+        string currentId;
+        getline(ss, currentId, ',');
+
+        if (cleanString(currentId) == cleanString(BookID)) {
+            bookFound = true;
+
+            stringstream updatedLine;
+            updatedLine << BookID << "," << p_title << "," << p_writer << "," << p_category << ","
+                        << p_pDate << "," << p_pages << "," << (p_situation ? "YES" : "NO") << "," << p_major << ","
+                        << p_view << "," << p_borrow << "," << p_sum << "," << p_count;
+
+            lines[i] = updatedLine.str();
+            break;
+        }
+    }
+
+    if (!bookFound) {
+        Logger::getInstance().log(ERROR, "BookEdit", "Could not save changes. Book ID " + BookID + " not found in file.");
+        return false;
+    }
+
+    ofstream outputFile(filePath, ios::out | ios::trunc);
+    if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Could not open textbook data file for writing changes.");
+        return false;
+    }
+    for (const auto& l : lines) {
+        outputFile << l << endl;
+    }
+    outputFile.close();
+
+    Logger::getInstance().log(INFO, "BookEdit", "Successfully saved changes for book " + BookID);
+    return true;
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
@@ -321,7 +353,14 @@ bool Magazine::addBook(const string& p_title, const string& p_writer, const stri
     return true;
 }
 
+///complete
 void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
+    int foundCount = 0;
+    Logger::getInstance().log(INFO, "BookSearch", "Searching for Magazines with title containing: '" + input + "'");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv").toString().toStdString();
+
     tableWidget_M->setColumnCount(9);
     QStringList headers_M;
     headers_M << "ID" << "Title" << "Writer" << "Category" << "Published"
@@ -330,18 +369,16 @@ void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
     tableWidget_M->setHorizontalHeaderLabels(headers_M);
     tableWidget_M->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    std::fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", std::ios::in);
+    tableWidget_M->setRowCount(0);
+    fstream inputFile_M(filePath, ios::in);
     if (inputFile_M.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
+        string line;
+        getline(inputFile_M, line);
+        getline(inputFile_M, line);
         while (getline(inputFile_M, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
 
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, issue, view, borrow, count, sum;
+            stringstream ss(line);
+            string id, title, writer, category, published, pages, situation, issue, view, borrow, count, sum;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -356,6 +393,7 @@ void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
             getline(ss, count, ',');
 
             if (containsCaseInsensitive(title, input)) {
+                foundCount++;
                 string rate = getRate(sum, count);
                 rate += "  ⭐";
 
@@ -373,25 +411,31 @@ void Magazine::searchBook(const string& input, QTableWidget *tableWidget_M) {
             }
         }
         inputFile_M.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "BookSearch", "Failed to open magazine data file: " + filePath);
+        return;
     }
+    Logger::getInstance().log(DEBUG, "BookSearch", "Magazine search found " + to_string(foundCount) + " results.");
 }
 
+///complete
 bool Magazine::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages,QLineEdit *P_Issue, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count) {
 
+    Logger::getInstance().log(INFO, "BookEdit", "Searching for Magazine with ID '" + BID + "' to edit.");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv").toString().toStdString();
+
     bool pass = false;
-
-    std::fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", ios::in);
+    fstream inputFile_M(filePath, ios::in);
     if (inputFile_M.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
+        string line;
+        getline(inputFile_M, line);
+        getline(inputFile_M, line);
         while (getline(inputFile_M, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
 
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, issue, view, borrow, sum, count;
+            stringstream ss(line);
+            string id, title, writer, category, published, pages, situation, issue, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -407,6 +451,8 @@ bool Magazine::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineE
 
             if (cleanString(BID) == cleanString(id)) {
                 pass = true;
+                Logger::getInstance().log(DEBUG, "BookEdit", "Found Magazine " + BID + ". Populating UI for edit.");
+
                 P_BID->setText(QString::fromStdString(cleanString(id)));
                 P_Title->setText(QString::fromStdString(cleanString(title)));
                 P_Writer->setText(QString::fromStdString(cleanString(writer)));
@@ -419,59 +465,75 @@ bool Magazine::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineE
                 P_Borrow->setText(QString::fromStdString(cleanString(borrow)));
                 P_Sum->setText(QString::fromStdString(cleanString(sum)));
                 P_Count->setText(QString::fromStdString(cleanString(count)));
+                break;
             }
         }
         inputFile_M.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Failed to open magazine data file: " + filePath);
+        return false;
     }
-
+    if (!pass) {
+        Logger::getInstance().log(WARNING, "BookEdit", "Magazine with ID '" + BID + "' not found for editing.");
+    }
     return pass;
 }
 
+///complete
 bool Magazine::editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_issue, const string& p_view, const string& p_borrow, const string& p_sum, const string& p_count) {
-    bool deletion_succeeded = Book::deleteBook(BookID, "2");
-    if (!deletion_succeeded) { return false; }
-    setBookIDManual(BookID);
-    setTitle(p_title);
-    setWriter(p_writer);
-    setCategory(p_category);
-    setPublicationDate(p_pDate);
-    setPages(p_pages);
-    setSituation(p_situation);
-    setIssue(p_issue);
-    setView(p_view);
-    setBorrow(p_borrow);
-    setSum(stoi(cleanString(p_sum)));
-    setCount(stoi(cleanString(p_count)));
+    Logger::getInstance().log(INFO, "BookEdit", "Saving changes for Magazine ID: " + BookID);
 
-    fstream inputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
-    bool empty = (inputFile.peek() == ifstream::traits_type::eof());
-    inputFile.close();
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv").toString().toStdString();
 
-    fstream outputFileAdd("CSVs Files/Book/AddMagazine.csv", ios::app);
-    if (outputFileAdd.is_open()) {
-        if (empty) {
-            outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,Issue,View,Borrow,Sum,Count\n";
-            outputFileAdd << string(96, '-') << '\n';
-        }
+    vector<string> lines;
+    string line;
+    bool bookFound = false;
 
-        outputFileAdd << bookID << ","
-                      << title << ","
-                      << writer << ","
-                      << category << ","
-                      << (publicationDate + ",")
-                      << pages << ","
-                      << (situation ? "YES" : "NO") << ","
-                      << issue << ","
-                      << to_string(view) << ","
-                      << to_string(borrow) << ","
-                      << cleanString(to_string(sum)) << ","
-                      << cleanString(to_string(count)) << "\n";
-
-        outputFileAdd.close();
-        return true;
-    } else {
+    fstream inputFile(filePath, ios::in);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Failed to open magazine data file for editing: " + filePath);
         return false;
     }
+    while (getline(inputFile, line)) {
+        lines.push_back(line);
+    }
+    inputFile.close();
+
+    for (size_t i = 0; i < lines.size(); ++i) {
+        stringstream ss(lines[i]);
+        string currentId;
+        getline(ss, currentId, ',');
+
+        if (cleanString(currentId) == cleanString(BookID)) {
+            bookFound = true;
+            stringstream updatedLine;
+            updatedLine << BookID << "," << p_title << "," << p_writer << "," << p_category << ","
+                        << p_pDate << "," << p_pages << "," << (p_situation ? "YES" : "NO") << "," << p_issue << ","
+                        << p_view << "," << p_borrow << "," << p_sum << "," << p_count;
+
+            lines[i] = updatedLine.str();
+            break;
+        }
+    }
+
+    if (!bookFound) {
+        Logger::getInstance().log(ERROR, "BookEdit", "Could not save changes. Magazine ID " + BookID + " not found in file.");
+        return false;
+    }
+
+    ofstream outputFile(filePath, ios::out | ios::trunc);
+    if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Could not open magazine data file for writing changes.");
+        return false;
+    }
+    for (const auto& l : lines) {
+        outputFile << l << endl;
+    }
+    outputFile.close();
+
+    Logger::getInstance().log(INFO, "BookEdit", "Successfully saved changes for magazine " + BookID);
+    return true;
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
@@ -525,21 +587,22 @@ bool ReferenceBook::addBook(const string& p_title, const string& p_writer, const
     }
 }
 
+///complete
 bool ReferenceBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count) {
+    Logger::getInstance().log(INFO, "BookEdit", "Searching for Reference Book with ID '" + BID + "' to edit.");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv").toString().toStdString();
+
     bool pass = false;
-
-    std::fstream inputFile_R("CSVs Files/Book/AddReferenceBook.csv", std::ios::in);
+    fstream inputFile_R(filePath, std::ios::in);
     if (inputFile_R.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
+        string line;
+        getline(inputFile_R, line);
+        getline(inputFile_R, line);
         while (getline(inputFile_R, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
-
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, view, borrow, sum, count;
+            stringstream ss(line);
+            string id, title, writer, category, published, pages, situation, view, borrow, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -554,6 +617,8 @@ bool ReferenceBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, Q
 
             if (cleanString(BID) == cleanString(id)) {
                 pass = true;
+                Logger::getInstance().log(DEBUG, "BookEdit", "Found reference book " + BID + ". Populating UI for edit.");
+
                 P_BID->setText(QString::fromStdString(cleanString(id)));
                 P_Title->setText(QString::fromStdString(cleanString(title)));
                 P_Writer->setText(QString::fromStdString(cleanString(writer)));
@@ -565,14 +630,29 @@ bool ReferenceBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, Q
                 P_Borrow->setText(QString::fromStdString(cleanString(borrow)));
                 P_Sum->setText(QString::fromStdString(cleanString(sum)));
                 P_Count->setText(QString::fromStdString(cleanString(count)));
+                break;
             }
         }
         inputFile_R.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Failed to open reference book data file: " + filePath);
+        return false;
+    }
+
+    if (!pass) {
+        Logger::getInstance().log(WARNING, "BookEdit", "Reference Book with ID '" + BID + "' not found for editing.");
     }
     return pass;
 }
 
+///complete
 void ReferenceBook::searchBook(const string& input, QTableWidget *tableWidget_R) {
+    int foundCount = 0;
+    Logger::getInstance().log(INFO, "BookSearch", "Searching for Reference Books with title containing: '" + input + "'");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv").toString().toStdString();
+
     tableWidget_R->setColumnCount(8);
     QStringList headers_R;
     headers_R << "ID" << "Title" << "Writer" << "Category" << "Published" << "Pages" << "Available" << "Rating";
@@ -580,18 +660,15 @@ void ReferenceBook::searchBook(const string& input, QTableWidget *tableWidget_R)
     tableWidget_R->setHorizontalHeaderLabels(headers_R);
     tableWidget_R->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    std::fstream inputFile_R("CSVs Files/Book/AddReferenceBook.csv", std::ios::in);
+    tableWidget_R->setRowCount(0);
+    fstream inputFile_R(filePath, ios::in);
     if (inputFile_R.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
+        string line;
+        getline(inputFile_R, line);
+        getline(inputFile_R, line);
         while (getline(inputFile_R, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
-
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation, borrow, view, sum, count;
+            stringstream ss(line);
+            string id, title, writer, category, published, pages, situation, borrow, view, sum, count;
             getline(ss, id, ',');
             getline(ss, title, ',');
             getline(ss, writer, ',');
@@ -605,6 +682,7 @@ void ReferenceBook::searchBook(const string& input, QTableWidget *tableWidget_R)
             getline(ss, count, ',');
 
             if (containsCaseInsensitive(title, input)) {
+                foundCount++;
                 string rate = getRate(sum, count);
                 rate += "  ⭐";
 
@@ -621,53 +699,67 @@ void ReferenceBook::searchBook(const string& input, QTableWidget *tableWidget_R)
             }
         }
         inputFile_R.close();
+    } else {
+        Logger::getInstance().log(CRITICAL, "BookSearch", "Failed to open reference book data file: " + filePath);
+        return;
     }
+    Logger::getInstance().log(DEBUG, "BookSearch", "Reference Book search found " + to_string(foundCount) + " results.");
 }
 
+///complete
 bool ReferenceBook::editBook(string& BookID, const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_view, const string& p_borrow, const string& p_sum, const string& p_count) {
-    bool pass = Book::deleteBook(BookID, "3");
-    if(!pass) { return false; }
-    setBookIDManual(BookID);
-    setTitle(p_title);
-    setWriter(p_writer);
-    setCategory(p_category);
-    setPublicationDate(p_pDate);
-    setPages(p_pages);
-    setSituation(p_situation);
-    setView(p_view);
-    setBorrow(p_borrow);
-    setSum(stoi(cleanString(p_sum)));
-    setCount(stoi(cleanString(p_count)));
+    Logger::getInstance().log(INFO, "BookEdit", "Saving changes for Reference Book ID: " + BookID);
 
-    fstream inputFile("CSVs Files/Book/AddReferenceBook.csv", ios::in);
-    bool empty = (inputFile.peek() == ifstream::traits_type::eof());
-    inputFile.close();
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv").toString().toStdString();
 
-    fstream outputFileAdd("CSVs Files/Book/AddReferenceBook.csv", ios::app);
+    vector<string> lines;
+    string line;
+    bool bookFound = false;
 
-    if (outputFileAdd.is_open()) {
-        if (empty) {
-            outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,View,Borrow,Sum,Count\n";
-            outputFileAdd << string(156, '-') << '\n';
-        }
-
-        outputFileAdd << bookID << ","
-                      << title << ","
-                      << writer << ","
-                      << category << ","
-                      << (publicationDate + ",")
-                      << pages << ","
-                      << (situation ? "YES" : "NO") << ","
-                      << to_string(view) << ","
-                      << to_string(borrow) << ","
-                      << to_string(sum) << ","
-                      << to_string(count) << "\n";
-
-        outputFileAdd.close();
-        return true;
-    } else {
+    fstream inputFile(filePath, ios::in);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Failed to open reference book data file for editing: " + filePath);
         return false;
     }
-}
+    while (getline(inputFile, line)) {
+        lines.push_back(line);
+    }
+    inputFile.close();
 
+    for (size_t i = 0; i < lines.size(); ++i) {
+        stringstream ss(lines[i]);
+        string currentId;
+        getline(ss, currentId, ',');
+
+        if (cleanString(currentId) == cleanString(BookID)) {
+            bookFound = true;
+            stringstream updatedLine;
+            updatedLine << BookID << "," << p_title << "," << p_writer << "," << p_category << ","
+                        << p_pDate << "," << p_pages << "," << (p_situation ? "YES" : "NO") << ","
+                        << p_view << "," << p_borrow << "," << p_sum << "," << p_count;
+
+            lines[i] = updatedLine.str();
+            break;
+        }
+    }
+
+    if (!bookFound) {
+        Logger::getInstance().log(ERROR, "BookEdit", "Could not save changes. Reference Book ID " + BookID + " not found in file.");
+        return false;
+    }
+
+    ofstream outputFile(filePath, ios::out | ios::trunc);
+    if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookEdit", "Could not open reference book data file for writing changes.");
+        return false;
+    }
+    for (const auto& l : lines) {
+        outputFile << l << endl;
+    }
+    outputFile.close();
+
+    Logger::getInstance().log(INFO, "BookEdit", "Successfully saved changes for reference book " + BookID);
+    return true;
+}
 /* -------------------------------------------------------------------------------------------------------*/

@@ -165,146 +165,110 @@ void Book::searchAndDisplay(QTableWidget *table, const string& filePath, int boo
     inputFile.close();
 }
 
+///complete
 int Book::deleteBookSearch(const string& BID, QLabel *P_BID, QLabel *P_Title, QLabel *P_Writer, QLabel *P_Category, QLabel *P_PDate, QLabel *P_Pages, QLabel *P_Exist) {
-    int pass = 4;
+    Logger::getInstance().log(INFO, "BookSearch", "Searching for book with ID: " + BID);
 
-    std::fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", std::ios::in);
-    if (inputFile_TB.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
-        while (getline(inputFile_TB, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string tb_path = settings.value("Paths/Book_TextBook_File").toString().toStdString();
+    string m_path = settings.value("Paths/Book_Magazine_File").toString().toStdString();
+    string r_path = settings.value("Paths/Book_ReferenceBook_File").toString().toStdString();
 
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation;
-            getline(ss, id, ',');
-            getline(ss, title, ',');
-            getline(ss, writer, ',');
-            getline(ss, category, ',');
-            getline(ss, published, ',');
-            getline(ss, pages, ',');
-            getline(ss, situation, ',');
+    int result = 4;
+    result = searchInFile(tb_path, BID, 1, P_BID, P_Title, P_Writer, P_Category, P_PDate, P_Pages, P_Exist);
+    if (result != 4) return result;
 
-            if (cleanString(BID) == cleanString(id)) {
-                pass = 1;
-                P_BID->setText(QString::fromStdString(cleanString(id)));
-                P_Title->setText(QString::fromStdString(cleanString(title)));
-                P_Writer->setText(QString::fromStdString(cleanString(writer)));
-                P_Category->setText(QString::fromStdString(cleanString(category)));
-                P_PDate->setText(QString::fromStdString(cleanString(published)));
-                P_Pages->setText(QString::fromStdString(cleanString(pages)));
-                P_Exist->setText(QString::fromStdString(cleanString(situation)));
+    result = searchInFile(m_path, BID, 2, P_BID, P_Title, P_Writer, P_Category, P_PDate, P_Pages, P_Exist);
+    if (result != 4) return result;
 
-            }
+    result = searchInFile(r_path, BID, 3, P_BID, P_Title, P_Writer, P_Category, P_PDate, P_Pages, P_Exist);
+    if (result != 4) return result;
 
-        }
-        inputFile_TB.close();
-    }
-    std::fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", std::ios::in);
-    if (inputFile_M.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
-        while (getline(inputFile_M, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
-
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation;
-            getline(ss, id, ',');
-            getline(ss, title, ',');
-            getline(ss, writer, ',');
-            getline(ss, category, ',');
-            getline(ss, published, ',');
-            getline(ss, pages, ',');
-            getline(ss, situation, ',');
-
-            if (cleanString(BID) == cleanString(id)) {
-                pass = 2;
-                P_BID->setText(QString::fromStdString(cleanString(id)));
-                P_Title->setText(QString::fromStdString(cleanString(title)));
-                P_Writer->setText(QString::fromStdString(cleanString(writer)));
-                P_Category->setText(QString::fromStdString(cleanString(category)));
-                P_PDate->setText(QString::fromStdString(cleanString(published)));
-                P_Pages->setText(QString::fromStdString(cleanString(pages)));
-                P_Exist->setText(QString::fromStdString(cleanString(situation)));
-
-            }
-
-        }
-        inputFile_M.close();
-    }
-    std::fstream inputFile_R("CSVs Files/Book/AddReferenceBook.csv", std::ios::in);
-    if (inputFile_R.is_open()) {
-        bool isFirstLine = true;
-        std::string line;
-        while (getline(inputFile_R, line)) {
-            if (isFirstLine) {
-                isFirstLine = false;
-                continue;
-            }
-
-            std::stringstream ss(line);
-            std::string id, title, writer, category, published, pages, situation;
-            getline(ss, id, ',');
-            getline(ss, title, ',');
-            getline(ss, writer, ',');
-            getline(ss, category, ',');
-            getline(ss, published, ',');
-            getline(ss, pages, ',');
-            getline(ss, situation, ',');
-
-            if (cleanString(BID) == cleanString(id)) {
-                pass = 3;
-                P_BID->setText(QString::fromStdString(cleanString(id)));
-                P_Title->setText(QString::fromStdString(cleanString(title)));
-                P_Writer->setText(QString::fromStdString(cleanString(writer)));
-                P_Category->setText(QString::fromStdString(cleanString(category)));
-                P_PDate->setText(QString::fromStdString(cleanString(published)));
-                P_Pages->setText(QString::fromStdString(cleanString(pages)));
-                P_Exist->setText(QString::fromStdString(cleanString(situation)));
-
-            }
-
-        }
-        inputFile_R.close();
-    }
-    return pass;
+    Logger::getInstance().log(WARNING, "BookSearch", "Book with ID '" + BID + "' was not found in any file.");
+    return 4;
 }
 
+///complete
+int Book::searchInFile(const string& filePath, const string& BID, int successFlag, QLabel *P_BID, QLabel *P_Title, QLabel *P_Writer, QLabel *P_Category, QLabel *P_PDate, QLabel *P_Pages, QLabel *P_Exist) {
+    fstream inputFile(filePath, ios::in);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(ERROR, "BookSearch", "Failed to open book data file: " + filePath);
+        return 4;
+    }
+
+    string line;
+    getline(inputFile, line);
+    getline(inputFile, line);
+
+    while (getline(inputFile, line)) {
+        stringstream ss(line);
+        string id, title, writer, category, published, pages, situation;
+
+        getline(ss, id, ',');
+        if (cleanString(BID) == cleanString(id)) {
+            Logger::getInstance().log(DEBUG, "BookSearch", "Found book ID " + BID + " in file: " + filePath);
+
+            getline(ss, title, ',');
+            getline(ss, writer, ',');
+            getline(ss, category, ',');
+            getline(ss, published, ',');
+            getline(ss, pages, ',');
+            getline(ss, situation, ',');
+
+            P_BID->setText(QString::fromStdString(cleanString(id)));
+            P_Title->setText(QString::fromStdString(cleanString(title)));
+            P_Writer->setText(QString::fromStdString(cleanString(writer)));
+            P_Category->setText(QString::fromStdString(cleanString(category)));
+            P_PDate->setText(QString::fromStdString(cleanString(published)));
+            P_Pages->setText(QString::fromStdString(cleanString(pages)));
+            P_Exist->setText(QString::fromStdString(cleanString(situation)));
+
+            inputFile.close();
+            return successFlag;
+        }
+    }
+    inputFile.close();
+    return 4;
+}
+
+///complete
 bool Book::deleteBook(string& BookID, const string& input, bool deleteIndividualFile) {
     bool check = false;
     int choice = stoi(cleanString(input));
+
+    Logger::getInstance().log(INFO, "BookDelete", "Attempting to delete book ID: " + BookID + " (Type: " + input + ")");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string tb_path = settings.value("Paths/Book_TextBook_File").toString().toStdString();
+    string m_path = settings.value("Paths/Book_Magazine_File").toString().toStdString();
+    string r_path = settings.value("Paths/Book_ReferenceBook_File").toString().toStdString();
+    string IDPath = settings.value("Paths/BookIDs").toString().toStdString();
+
     switch(choice) {
-        case 1:{
-            fstream inputFile_TB("CSVs Files/Book/AddTextBook.csv", ios::in);
+        case 1: {
+            fstream inputFile_TB(tb_path, ios::in);
             fstream inputTempFile_TB("CSVs Files/Book/Temp_TB.csv", ios::out);
             if (inputFile_TB.is_open() && inputTempFile_TB.is_open()) {
-                bool isFirstLine = true;
                 string line;
+                getline(inputFile_TB, line);
+                inputTempFile_TB << line << '\n';
+                getline(inputFile_TB, line);
+                inputTempFile_TB << line << '\n';
                 while (getline(inputFile_TB, line)) {
                     stringstream ss(line);
                     string bookId;
 
-                    if (isFirstLine) {
-                        inputTempFile_TB << line << '\n';
-                        isFirstLine = false;
-                        continue;
-                    }
-
                     getline(ss, bookId, ',');
-                    bookId.erase(std::remove_if(bookId.begin(), bookId.end(), [](char c) { return c == ' ' || c == ','; }), bookId.end());
-                    BookID.erase(std::remove_if(BookID.begin(), BookID.end(), [](char c) { return c == ' ' || c == ','; }), BookID.end());
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
                         if(deleteIndividualFile) {
-                            string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
-                            remove(individualFilePath.c_str());
+                            string individualFilePath = IDPath + cleanString(bookId) + ".csv";
+                            if (remove(individualFilePath.c_str()) == 0) {
+                                Logger::getInstance().log(DEBUG, "BookDelete", "Successfully deleted individual file: " + individualFilePath);
+                            } else {
+                                Logger::getInstance().log(ERROR, "BookDelete", "Failed to delete individual file: " + individualFilePath);
+                            }
                         }
                         continue;
                     }
@@ -312,36 +276,38 @@ bool Book::deleteBook(string& BookID, const string& input, bool deleteIndividual
                 }
                 inputFile_TB.close();
                 inputTempFile_TB.close();
+            } else {
+                Logger::getInstance().log(CRITICAL, "BookDelete", "Failed to open textbook file or its temp file.");
+                return false;
             }
-            remove("CSVs Files/Book/AddTextBook.csv");
-            rename("CSVs Files/Book/Temp_TB.csv", "CSVs Files/Book/AddTextBook.csv");
+            remove(tb_path.c_str());
+            rename("CSVs Files/Book/Temp_TB.csv", tb_path.c_str());
             break;
         }
         case 2:{
-            fstream inputFile_M("CSVs Files/Book/AddMagazine.csv", ios::in);
+            fstream inputFile_M(m_path, ios::in);
             fstream inputTempFile_M("CSVs Files/Book/Temp_M.csv", ios::out);
             if (inputFile_M.is_open() && inputTempFile_M.is_open()) {
-                bool isFirstLine = true;
                 string line;
+                getline(inputFile_M, line);
+                inputTempFile_M << line << '\n';
+                getline(inputFile_M, line);
+                inputTempFile_M << line << '\n';
                 while (getline(inputFile_M, line)) {
                     stringstream ss(line);
                     string bookId;
 
-                    if (isFirstLine) {
-                        inputTempFile_M << line << '\n';
-                        isFirstLine = false;
-                        continue;
-                    }
-
                     getline(ss, bookId, ',');
-                    bookId.erase(std::remove_if(bookId.begin(), bookId.end(), [](char c) { return c == ' ' || c == ','; }), bookId.end());
-                    BookID.erase(std::remove_if(BookID.begin(), BookID.end(), [](char c) { return c == ' ' || c == ','; }), BookID.end());
 
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
                         if(deleteIndividualFile) {
-                            string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
-                            remove(individualFilePath.c_str());
+                            string individualFilePath = IDPath + cleanString(bookId) + ".csv";
+                            if (remove(individualFilePath.c_str()) == 0) {
+                                Logger::getInstance().log(DEBUG, "BookDelete", "Successfully deleted individual file: " + individualFilePath);
+                            } else {
+                                Logger::getInstance().log(ERROR, "BookDelete", "Failed to delete individual file: " + individualFilePath);
+                            }
                         }
                         continue;
                     }
@@ -349,36 +315,37 @@ bool Book::deleteBook(string& BookID, const string& input, bool deleteIndividual
                 }
                 inputFile_M.close();
                 inputTempFile_M.close();
+            } else {
+                Logger::getInstance().log(CRITICAL, "BookDelete", "Failed to open magazine file or its temp file.");
+                return false;
             }
-            remove("CSVs Files/Book/AddMagazine.csv");
-            rename("CSVs Files/Book/Temp_M.csv", "CSVs Files/Book/AddMagazine.csv");
+            remove(m_path.c_str());
+            rename("CSVs Files/Book/Temp_M.csv", m_path.c_str());
             break;
         }
         case 3:{
-            fstream inputFile_R("CSVs Files/Book/AddReferenceBook.csv", ios::in);
+            fstream inputFile_R(r_path, ios::in);
             fstream inputTempFile_R("CSVs Files/Book/Temp_R.csv", ios::out);
             if (inputFile_R.is_open() && inputTempFile_R.is_open()) {
-                bool isFirstLine = true;
                 string line;
+                getline(inputFile_R, line);
+                inputTempFile_R << line << '\n';
+                getline(inputFile_R, line);
+                inputTempFile_R << line << '\n';
                 while (getline(inputFile_R, line)) {
                     stringstream ss(line);
                     string bookId;
 
-                    if (isFirstLine) {
-                        inputTempFile_R << line << '\n';
-                        isFirstLine = false;
-                        continue;
-                    }
-
                     getline(ss, bookId, ',');
-                    bookId.erase(std::remove_if(bookId.begin(), bookId.end(), [](char c) { return c == ' ' || c == ','; }), bookId.end());
-                    BookID.erase(std::remove_if(BookID.begin(), BookID.end(), [](char c) { return c == ' ' || c == ','; }), BookID.end());
-
                     if (cleanString(BookID) == cleanString(bookId)) {
                         check = true;
                         if(deleteIndividualFile) {
-                            string individualFilePath = "CSVs Files/Book/BIDs/" + cleanString(bookId) + ".csv";
-                            remove(individualFilePath.c_str());
+                            string individualFilePath = IDPath + cleanString(bookId) + ".csv";
+                            if (remove(individualFilePath.c_str()) == 0) {
+                                Logger::getInstance().log(DEBUG, "BookDelete", "Successfully deleted individual file: " + individualFilePath);
+                            } else {
+                                Logger::getInstance().log(ERROR, "BookDelete", "Failed to delete individual file: " + individualFilePath);
+                            }
                         }
                         continue;
                     }
@@ -386,11 +353,20 @@ bool Book::deleteBook(string& BookID, const string& input, bool deleteIndividual
                 }
                 inputFile_R.close();
                 inputTempFile_R.close();
+            } else {
+                Logger::getInstance().log(CRITICAL, "BookDelete", "Failed to open referenceBook file or its temp file.");
+                return false;
             }
-            remove("CSVs Files/Book/AddReferenceBook.csv");
-            rename("CSVs Files/Book/Temp_R.csv", "CSVs Files/Book/AddReferenceBook.csv");
+            remove(r_path.c_str());
+            rename("CSVs Files/Book/Temp_R.csv", r_path.c_str());
             break;
         }
+    }
+
+    if (check) {
+        Logger::getInstance().log(INFO, "BookDelete", "Successfully deleted book ID: " + BookID);
+    } else {
+        Logger::getInstance().log(WARNING, "BookDelete", "Could not delete book ID: " + BookID + ". It was not found in the specified file.");
     }
     return check;
 }

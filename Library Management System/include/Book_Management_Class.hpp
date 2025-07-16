@@ -105,6 +105,8 @@ class Book {
 
         int deleteBookSearch(const string& BID, QLabel *P_BID, QLabel *P_Title, QLabel *P_Writer, QLabel *P_Category, QLabel *P_PDate, QLabel *P_Pages, QLabel *P_Exist);
 
+        int searchInFile(const string& filePath, const string& BID, int successFlag, QLabel *P_BID, QLabel *P_Title, QLabel *P_Writer, QLabel *P_Category, QLabel *P_PDate, QLabel *P_Pages, QLabel *P_Exist);
+
         bool deleteBook(string& BookID, const string& input, bool deleteIndividualFile = false);
 
         static void listAllBooks(QTableWidget *table, const General& sort_by = NONE);

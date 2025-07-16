@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>9</number>
+     <number>8</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -2764,7 +2764,7 @@
        <cursorShape>ArrowCursor</cursorShape>
       </property>
       <property name="currentIndex">
-       <number>3</number>
+       <number>4</number>
       </property>
       <widget class="QWidget" name="P1_main">
        <widget class="Line" name="line_11">
@@ -8578,7 +8578,7 @@
          <enum>QTabWidget::TabShape::Rounded</enum>
         </property>
         <property name="currentIndex">
-         <number>1</number>
+         <number>0</number>
         </property>
         <widget class="QWidget" name="TextBook_2">
          <attribute name="title">
@@ -9214,6 +9214,9 @@
               <width>50</width>
               <height>31</height>
              </rect>
+            </property>
+            <property name="readOnly">
+             <bool>true</bool>
             </property>
            </widget>
           </widget>
@@ -10465,6 +10468,9 @@
               <height>31</height>
              </rect>
             </property>
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
            </widget>
           </widget>
           <widget class="QPushButton" name="confirm_edit_5">
@@ -11702,6 +11708,9 @@
               <width>50</width>
               <height>31</height>
              </rect>
+            </property>
+            <property name="readOnly">
+             <bool>true</bool>
             </property>
            </widget>
           </widget>
@@ -19446,7 +19455,7 @@
  <connections/>
  <buttongroups>
   <buttongroup name="buttonGroup"/>
-  <buttongroup name="buttonGroup_2"/>
   <buttongroup name="buttonGroup_3"/>
+  <buttongroup name="buttonGroup_2"/>
  </buttongroups>
 </ui>

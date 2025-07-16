@@ -639,32 +639,36 @@ void MainWindow::on_search_delete_clicked() {
     ui->search_delete->setDisabled(true);
     ui->bookID_search_delete->setDisabled(true);
     string id = ui->bookID_search_delete->text().toStdString();
+
+    Logger::getInstance().log(INFO, "BookDelete", "Librarian initiated a search for book ID '" + id + "' to delete.");
+
     flag = temp.deleteBookSearch(id, ui->C_BID, ui->C_title, ui->C_writer, ui->C_category, ui->C_pDate, ui->C_pages, ui->C_exist);
 
     ui->frame_17->hide();
     ui->S_table_7->setRowCount(0);
     ui->S_table_8->setRowCount(0);
     ui->S_table_9->setRowCount(0);
-    ui->S_table_7->clearContents();
-    ui->S_table_8->clearContents();
-    ui->S_table_9->clearContents();
     ui->title_search_2->clear();
     count = 1;
 
-    bool available = cleanString(ui->C_exist->text().toStdString()) == "YES" ? true : false;
+    bool available = (cleanString(ui->C_exist->text().toStdString()) == "YES");
 
     ui->frame_66->hide();
-    if(!available && !(ui->C_exist->text().toStdString().empty())) {
+    if (!available && !(ui->C_exist->text().toStdString().empty())) {
+        Logger::getInstance().log(WARNING, "BookDelete", "Attempted to delete book '" + id + "', but it is currently unavailable.");
         ui->frame_66->show();
         ui->frame_15->setDisabled(true);
     }
 
-    if(!(flag == 4) ) {
+    if (flag != 4) {
+        Logger::getInstance().log(DEBUG, "BookDelete", "Book '" + id + "' found. Displaying delete confirmation frame.");
         ui->frame_15->show();
     } else {
+        Logger::getInstance().log(WARNING, "BookDelete", "Search for book ID '" + id + "' found no results.");
         ui->notFound->setText("Book Not Found!, Try Searching it First.");
         ui->frame_13->show();
     }
+
     ui->save_num->setText(QString::fromStdString(std::to_string(flag)));
 }
 
@@ -705,12 +709,17 @@ void MainWindow::on_confirm_delete_clicked() {
     bool flag;
     string id = ui->bookID_search_delete->text().toStdString();
     string choice = ui->save_num->text().toStdString();
-    flag = temp.deleteBook(id, choice);
+
+    Logger::getInstance().log(INFO, "BookDelete", "Librarian confirmed deletion for Book ID: '" + id + "'");
+
+    flag = temp.deleteBook(id, choice, true);
     if(flag) {
+        Logger::getInstance().log(INFO, "BookDelete", "Successfully deleted Book ID: '" + id + "'");
         ui->frame_15->hide();
         ui->frame_13->hide();
         ui->frame_16->show();
     } else {
+        Logger::getInstance().log(ERROR, "BookDelete", "The deleteBook method returned false for Book ID: '" + id + "'");
         ui->faild->show();
         ui->frame_15->hide();
         ui->faild->setText("Couldn't Delete The Book, Try Again.");
@@ -763,7 +772,10 @@ void MainWindow::on_search_title_2_clicked() {
     ui->S_table_8->setRowCount(0);
     ui->S_table_9->setRowCount(0);
     Book myBook;
-    std::string title_t = ui->title_search_2->text().toStdString();
+    string title_t = ui->title_search_2->text().toStdString();
+
+    Logger::getInstance().log(INFO, "BookSearch", "User initiated a search for Book Title: '" + title_t + "'");
+
     int input_choice = 2;
     myBook.searchBook(input_choice, title_t, ui->S_table_7, ui->S_table_8, ui->S_table_9);
 }
@@ -794,7 +806,10 @@ void MainWindow::on_search_edit_clicked() {
     bool flag;
     ui->search_edit->setDisabled(true);
     ui->bookID_search_Edit->setDisabled(true);
-    std::string id = ui->bookID_search_Edit->text().toStdString();
+    string id = ui->bookID_search_Edit->text().toStdString();
+
+    Logger::getInstance().log(INFO, "BookEdit", "Librarian initiated search for TextBook ID '" + id + "' to edit.");
+
     flag = temp.search_edit(id, ui->save_BID, ui->title_lineEdit, ui->writer_lineEdit,ui->category_lineEdit,
                             ui->major_lineEdit, ui->pDate_lineEdit, ui->pages_lineEdit,
                             ui->exist_lineEdit, ui->save_view, ui->save_borrow, ui->save_sum_1, ui->save_count_1);
@@ -804,6 +819,7 @@ void MainWindow::on_search_edit_clicked() {
     ui->title_search_3->clear();
     count_1 = 1;
     if(flag) {
+        Logger::getInstance().log(DEBUG, "BookEdit", "TextBook " + id + " found. Displaying edit frame.");
         ui->frame_28->show();
         ui->frame_30->hide();
         ui->t_error->hide();
@@ -813,6 +829,7 @@ void MainWindow::on_search_edit_clicked() {
         ui->pD_error->hide();
         ui->p_error->hide();
     } else {
+        Logger::getInstance().log(WARNING, "BookEdit", "TextBook " + id + " not found for editing.");
         ui->edit_notFound->show();
         ui->edit_notFound->setText("Book Not Found!, Try Searching it First.");
         ui->frame_30->show();
@@ -846,19 +863,23 @@ void MainWindow::on_OK_edit_clicked() {
 }
 
 void MainWindow::on_confirm_edit_clicked() {
-    bool success;
-    std::string i_id = ui->save_BID->text().toStdString();
-    std::string t_title = ui->title_lineEdit->text().toStdString();
-    std::string w_writer = ui->writer_lineEdit->text().toStdString();
-    std::string c_category = ui->category_lineEdit->text().toStdString();
-    std::string p_PDate = ui->pDate_lineEdit->text().toStdString();
-    std::string pa_pages = ui->pages_lineEdit->text().toStdString();
-    std::string m_major = ui->major_lineEdit->text().toStdString();
-    bool s_situation = (ui->exist_lineEdit->text().toStdString()) == "YES" ? true : false;
-    std::string v_view = ui->save_view->text().toStdString();
-    std::string b_borrow = ui->save_borrow->text().toStdString();
-    std::string s_sum = ui->save_sum_1->text().toStdString();
-    std::string c_count = ui->save_count_1->text().toStdString();
+    bool success = false;
+    string i_id = ui->save_BID->text().toStdString();
+    string t_title = ui->title_lineEdit->text().toStdString();
+    string w_writer = ui->writer_lineEdit->text().toStdString();
+    string c_category = ui->category_lineEdit->text().toStdString();
+    string p_PDate = ui->pDate_lineEdit->text().toStdString();
+    QString pa_pages_qs = ui->pages_lineEdit->text();
+    string m_major = ui->major_lineEdit->text().toStdString();
+    string v_view = ui->save_view->text().toStdString();
+    bool s_situation = cleanString(ui->exist_lineEdit->text().toStdString()) == "YES" ? true : false;
+    string b_borrow = ui->save_borrow->text().toStdString();
+    string s_sum = ui->save_sum_1->text().toStdString();
+    string c_count = ui->save_count_1->text().toStdString();
+    string pa_pages = pa_pages_qs.toStdString();
+
+    bool ok_pages = false;
+    int pages_int = pa_pages_qs.trimmed().toInt(&ok_pages);
 
 
     bool isTitleValid = Validation::isValidString(t_title);
@@ -866,54 +887,63 @@ void MainWindow::on_confirm_edit_clicked() {
     bool isCategoryValid = Validation::isValidString(c_category);
     bool isMajorValid = Validation::isValidString(m_major);
     bool isPDateValid = Validation::isValidDate(p_PDate);
-    bool isPagesValid =(stoi(pa_pages) > 0);
+    bool isPagesValid = ok_pages && (pages_int > 0);
 
     if(!isTitleValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid title.");
         ui->t_error->setText("It must be (a-z)/(A-Z).");
         ui->t_error->show();
-
     } else {
         ui->t_error->hide();
-        if(!isWriterValid) {
-            ui->w_error->setText("It must be (a-z)/(A-Z).");
-            ui->w_error->show();
-
-        } else {
-            ui->w_error->hide();
-            if(!isMajorValid) {
-                ui->m_error->setText("It must be (a-z)/(A-Z).");
-                ui->m_error->show();
-
-            } else {
-                ui->m_error->hide();
-                if(!isCategoryValid) {
-                    ui->c_error->setText("It must be (a-z)/(A-Z).");
-                    ui->c_error->show();
-
-                } else {
-                    ui->c_error->hide();
-                    if(!isPDateValid) {
-                        ui->pD_error->setText("Enter a past Date.");
-                        ui->pD_error->show();
-
-                    } else {
-                        ui->pD_error->hide();
-                        if(!isPagesValid) {
-                            ui->p_error->setText("It must be an integer and > 0.");
-                            ui->p_error->show();
-
-                        } else {
-                            ui->p_error->hide();
-                            TextBook book;
-                            success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, m_major, v_view, b_borrow, s_sum, c_count);
-
-                        }
-                    }
-                }
-            }
-        }
     }
+
+    if(!isWriterValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid writer.");
+        ui->w_error->setText("It must be (a-z)/(A-Z).");
+        ui->w_error->show();
+    } else {
+        ui->w_error->hide();
+    }
+
+    if(!isMajorValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid major.");
+        ui->m_error->setText("It must be (a-z)/(A-Z).");
+        ui->m_error->show();
+    } else {
+        ui->m_error->hide();
+    }
+
+    if(!isCategoryValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid category.");
+        ui->c_error->setText("It must be (a-z)/(A-Z).");
+        ui->c_error->show();
+    } else {
+        ui->c_error->hide();
+    }
+
+    if(!isPDateValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid date.");
+        ui->pD_error->setText("Enter a past Date.");
+        ui->pD_error->show();
+    } else {
+        ui->pD_error->hide();
+    }
+
+    if(!isPagesValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid page count.");
+        ui->p_error->setText("It must be an integer and > 0.");
+        ui->p_error->show();
+    } else {
+        ui->p_error->hide();
+    }
+
+    if(isTitleValid && isWriterValid && isCategoryValid && isPDateValid && isPagesValid && isMajorValid) {
+        TextBook book;
+        success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, m_major, v_view, b_borrow, s_sum, c_count);
+    }
+
     if(success) {
+        Logger::getInstance().log(INFO, "BookEdit", "Successfully saved changes for TextBook ID: " + i_id);
         ui->frame_19->show();
         ui->frame_28->hide();
         ui->title_lineEdit->clear();
@@ -926,6 +956,7 @@ void MainWindow::on_confirm_edit_clicked() {
         ui->search_edit->setEnabled(true);
         ui->bookID_search_Edit->setEnabled(true);
     } else {
+        Logger::getInstance().log(ERROR, "BookEdit", "editBook method returned false for ID: " + i_id + ". File write may have failed.");
         ui->edit_notFound->hide();
         ui->edit_faild->show();
         ui->edit_faild->setText("Couldn't Edit The Book, Try Again.");
@@ -1022,7 +1053,7 @@ void MainWindow::on_search_Title_Edit_clicked() {
 void MainWindow::on_search_title_3_clicked() {
     ui->S_table_10->setRowCount(0);
     TextBook myBook;
-    std::string title_t = ui->title_search_3->text().toStdString();
+    string title_t = ui->title_search_3->text().toStdString();
     myBook.searchBook(title_t, ui->S_table_10);
 }
 
@@ -1133,7 +1164,10 @@ void MainWindow::on_search_edit_5_clicked() {
     bool flag;
     ui->search_edit_5->setDisabled(true);
     ui->bookID_search_Edit_5->setDisabled(true);
-    std::string id = ui->bookID_search_Edit_5->text().toStdString();
+    string id = ui->bookID_search_Edit_5->text().toStdString();
+
+     Logger::getInstance().log(INFO, "BookEdit", "Librarian initiated search for Magazine ID '" + id + "' to edit.");
+
     flag = temp.search_edit(id, ui->save_BID_5, ui->title_lineEdit_5, ui->writer_lineEdit_5, ui->category_lineEdit_5, ui->pDate_lineEdit_5,
                             ui->pages_lineEdit_5, ui->issue_lineEdit, ui->exist_lineEdit_5, ui->save_view_5, ui->save_borrow_5, ui->save_sum_2, ui->save_count_2);
 
@@ -1142,6 +1176,7 @@ void MainWindow::on_search_edit_5_clicked() {
     ui->title_search_4->clear();
     count_1 = 1;
     if(flag) {
+        Logger::getInstance().log(DEBUG, "BookEdit", "Magazine " + id + " found. Displaying edit frame.");
         ui->frame_37->show();
         ui->frame_38->hide();
         ui->t_error_5->hide();
@@ -1151,6 +1186,7 @@ void MainWindow::on_search_edit_5_clicked() {
         ui->p_error_5->hide();
         ui->i_error->hide();
     } else {
+        Logger::getInstance().log(WARNING, "BookEdit", "Magazine " + id + " not found for editing.");
         ui->edit_notFound_5->show();
         ui->edit_notFound_5->setText("Book Not Found!, Try Searching it First.");
         ui->frame_38->show();
@@ -1160,7 +1196,7 @@ void MainWindow::on_search_edit_5_clicked() {
 void MainWindow::on_search_title_4_clicked() {
     ui->S_table_14->setRowCount(0);
     Magazine myBook;
-    std::string title_t = ui->title_search_4->text().toStdString();
+    string title_t = ui->title_search_4->text().toStdString();
     myBook.searchBook(title_t, ui->S_table_14);
 }
 
@@ -1184,73 +1220,86 @@ void MainWindow::on_cancelEdit_5_clicked() {
 }
 
 void MainWindow::on_confirm_edit_5_clicked() {
-    bool success;
+    bool success = false;
     string i_id = ui->save_BID_5->text().toStdString();
     string t_title = ui->title_lineEdit_5->text().toStdString();
     string w_writer = ui->writer_lineEdit_5->text().toStdString();
     string c_category = ui->category_lineEdit_5->text().toStdString();
     string p_PDate = ui->pDate_lineEdit_5->text().toStdString();
-    string pa_pages = ui->pages_lineEdit_5->text().toStdString();
+    QString pa_pages_qs = ui->pages_lineEdit_5->text();
     string i_issue = ui->issue_lineEdit->text().toStdString();
-    bool s_situation = (ui->exist_lineEdit_5->text().toStdString()) == "YES" ? true : false;
+    bool s_situation = cleanString(ui->exist_lineEdit_5->text().toStdString()) == "YES" ? true : false;
     string v_view = ui->save_view_5->text().toStdString();
     string b_borrow = ui->save_borrow_5->text().toStdString();
     string s_sum = ui->save_sum_2->text().toStdString();
     string c_count = ui->save_count_2->text().toStdString();
+    string pa_pages = pa_pages_qs.toStdString();
+
+    bool ok_pages = false;
+    int pages_int = pa_pages_qs.trimmed().toInt(&ok_pages);
 
     bool isTitleValid = Validation::isValidString(t_title);
     bool isWriterValid = Validation::isValidString(w_writer);
     bool isCategoryValid = Validation::isValidString(c_category);
     bool isPDateValid = Validation::isValidDate(p_PDate);
-    bool isPagesValid =(stoi(pa_pages) > 0);
+    bool isPagesValid = ok_pages && (pages_int > 0);
     bool isIssueValid = Validation::isValidIssue(i_issue);
 
     if(!isTitleValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid title.");
         ui->t_error_5->setText("It must be (a-z)/(A-Z).");
         ui->t_error_5->show();
-
     } else {
         ui->t_error_5->hide();
-        if(!isWriterValid) {
-            ui->w_error_5->setText("It must be (a-z)/(A-Z).");
-            ui->w_error_5->show();
+    }
 
-        } else {
-            ui->w_error_5->hide();
-            if(!isCategoryValid) {
-                ui->c_error_5->setText("It must be (a-z)/(A-Z).");
-                ui->c_error_5->show();
+    if(!isWriterValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid writer.");
+        ui->w_error_5->setText("It must be (a-z)/(A-Z).");
+        ui->w_error_5->show();
+    } else {
+        ui->w_error_5->hide();
+    }
 
-            } else {
-                ui->c_error_5->hide();
-                if(!isPDateValid) {
-                    ui->pD_error_5->setText("Enter a past Date.");
-                    ui->pD_error_5->show();
+    if(!isCategoryValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid category.");
+        ui->c_error_5->setText("It must be (a-z)/(A-Z).");
+        ui->c_error_5->show();
+    } else {
+        ui->c_error_5->hide();
+    }
 
-                } else {
-                    ui->pD_error_5->hide();
-                    if(!isPagesValid) {
-                        ui->p_error_5->setText("It must be an integer and > 0.");
-                        ui->p_error_5->show();
+    if(!isPDateValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid publication date.");
+        ui->pD_error_5->setText("Enter a past Date.");
+        ui->pD_error_5->show();
+    } else {
+        ui->pD_error_5->hide();
+    }
 
-                    } else {
-                        ui->p_error_5->hide();
-                        if(!isIssueValid) {
-                            ui->i_error->setText("It must be Between 1-10.");
-                            ui->i_error->show();
+    if(!isPagesValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid pages.");
+        ui->p_error_5->setText("It must be an integer and > 0.");
+        ui->p_error_5->show();
+    } else {
+        ui->p_error_5->hide();
+    }
 
-                        } else {
-                            ui->i_error->hide();
-                            Magazine book;
-                            success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, i_issue, v_view, b_borrow, s_sum, c_count);
-                        }
-                    }
-                }
-            }
-        }
+    if(!isIssueValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid issue.");
+        ui->i_error->setText("It must be Between 1-10.");
+        ui->i_error->show();
+    } else {
+        ui->i_error->hide();
+    }
+
+    if(isTitleValid && isWriterValid && isCategoryValid && isPDateValid && isPagesValid && isIssueValid) {
+        Magazine book;
+        success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, i_issue, v_view, b_borrow, s_sum, c_count);
     }
 
     if(success) {
+        Logger::getInstance().log(INFO, "BookEdit", "Successfully saved changes for Magazine ID: " + i_id);
         ui->frame_23->show();
         ui->frame_37->hide();
         ui->title_lineEdit_5->clear();
@@ -1264,6 +1313,7 @@ void MainWindow::on_confirm_edit_5_clicked() {
         ui->search_edit_5->setEnabled(true);
         ui->bookID_search_Edit_5->setEnabled(true);
     } else {
+        Logger::getInstance().log(ERROR, "BookEdit", "editBook method returned false for ID: " + i_id + ". File write may have failed.");
         ui->edit_notFound_5->hide();
         ui->edit_faild_5->show();
         ui->edit_faild_5->setText("Couldn't Edit The Book, Try Again.");
@@ -1366,7 +1416,10 @@ void MainWindow::on_search_edit_6_clicked() {
     bool flag;
     ui->search_edit_6->setDisabled(true);
     ui->bookID_search_Edit_6->setDisabled(true);
-    std::string id = ui->bookID_search_Edit_6->text().toStdString();
+    string id = ui->bookID_search_Edit_6->text().toStdString();
+
+    Logger::getInstance().log(INFO, "BookEdit", "Librarian initiated search for Reference Book ID '" + id + "' to edit.");
+
     flag = temp.search_edit(id, ui->save_BID_6, ui->title_lineEdit_6, ui->writer_lineEdit_6, ui->category_lineEdit_6, ui->pDate_lineEdit_6,
                             ui->pages_lineEdit_6, ui->exist_lineEdit_6, ui->save_view_6, ui->save_borrow_6, ui->save_sum, ui->save_count);
 
@@ -1375,6 +1428,7 @@ void MainWindow::on_search_edit_6_clicked() {
     ui->title_search_5->clear();
     count_2 = 1;
     if(flag) {
+        Logger::getInstance().log(DEBUG, "BookEdit", "Reference Book " + id + " found. Displaying edit frame.");
         ui->frame_42->show();
         ui->frame_44->hide();
         ui->t_error_6->hide();
@@ -1383,6 +1437,7 @@ void MainWindow::on_search_edit_6_clicked() {
         ui->pD_error_6->hide();
         ui->p_error_6->hide();
     } else {
+        Logger::getInstance().log(WARNING, "BookEdit", "Reference Book " + id + " not found for editing.");
         ui->edit_notFound_6->show();
         ui->edit_notFound_6->setText("Book Not Found!, Try Searching it First.");
         ui->frame_44->show();
@@ -1392,7 +1447,7 @@ void MainWindow::on_search_edit_6_clicked() {
 void MainWindow::on_search_title_5_clicked() {
     ui->S_table_15->setRowCount(0);
     ReferenceBook myBook;
-    std::string title_t = ui->title_search_5->text().toStdString();
+    string title_t = ui->title_search_5->text().toStdString();
     myBook.searchBook(title_t, ui->S_table_15);
 }
 
@@ -1414,64 +1469,76 @@ void MainWindow::on_cancelEdit_6_clicked() {
 }
 
 void MainWindow::on_confirm_edit_6_clicked() {
-    bool success;
-    std::string i_id = ui->save_BID_6->text().toStdString();
-    std::string t_title = ui->title_lineEdit_6->text().toStdString();
-    std::string w_writer = ui->writer_lineEdit_6->text().toStdString();
-    std::string c_category = ui->category_lineEdit_6->text().toStdString();
-    std::string p_PDate = ui->pDate_lineEdit_6->text().toStdString();
-    std::string pa_pages = ui->pages_lineEdit_6->text().toStdString();
+    bool success = false;
+    string i_id = ui->save_BID_6->text().toStdString();
+    string t_title = ui->title_lineEdit_6->text().toStdString();
+    string w_writer = ui->writer_lineEdit_6->text().toStdString();
+    string c_category = ui->category_lineEdit_6->text().toStdString();
+    string p_PDate = ui->pDate_lineEdit_6->text().toStdString();
+    QString pa_pages_qs = ui->pages_lineEdit_6->text();
     bool s_situation = (ui->exist_lineEdit_6->text().toStdString()) == "YES" ? true : false;
-    std::string v_view = ui->save_view_6->text().toStdString();
-    std::string b_borrow = ui->save_borrow_6->text().toStdString();
+    string v_view = ui->save_view_6->text().toStdString();
+    string b_borrow = ui->save_borrow_6->text().toStdString();
     string s_sum = ui->save_sum->text().toStdString();
     string c_count = ui->save_count->text().toStdString();
+    string pa_pages = pa_pages_qs.toStdString();
+
+    bool ok_pages = false;
+    int pages_int = pa_pages_qs.trimmed().toInt(&ok_pages);
 
     bool isTitleValid = Validation::isValidString(t_title);
     bool isWriterValid = Validation::isValidString(w_writer);
     bool isCategoryValid = Validation::isValidString(c_category);
     bool isPDateValid = Validation::isValidDate(p_PDate);
-    bool isPagesValid =Validation::isValidPages(cleanString(pa_pages));
+    bool isPagesValid = ok_pages && (pages_int > 0);
 
     if(!isTitleValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid title.");
         ui->t_error_6->setText("It must be (a-z)/(A-Z).");
         ui->t_error_6->show();
-
     } else {
         ui->t_error_6->hide();
-        if(!isWriterValid) {
-            ui->w_error_6->setText("It must be (a-z)/(A-Z).");
-            ui->w_error_6->show();
+    }
 
-        } else {
-            ui->w_error_6->hide();
-            if(!isCategoryValid) {
-                ui->c_error_6->setText("It must be (a-z)/(A-Z).");
-                ui->c_error_6->show();
+    if(!isWriterValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid writer.");
+        ui->w_error_6->setText("It must be (a-z)/(A-Z).");
+        ui->w_error_6->show();
+    } else {
+        ui->w_error_6->hide();
+    }
 
-            } else {
-                ui->c_error_6->hide();
-                if(!isPDateValid) {
-                    ui->pD_error_6->setText("Enter a past Date.");
-                    ui->pD_error_6->show();
+    if(!isCategoryValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid category.");
+        ui->c_error_6->setText("It must be (a-z)/(A-Z).");
+        ui->c_error_6->show();
+    } else {
+        ui->c_error_6->hide();
+    }
 
-                } else {
-                    ui->pD_error_6->hide();
-                    if(!isPagesValid) {
-                        ui->p_error_6->setText("It must be an integer and > 0.");
-                        ui->p_error_6->show();
+    if(!isPDateValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid date.");
+        ui->pD_error_6->setText("Enter a past Date.");
+        ui->pD_error_6->show();
+    } else {
+        ui->pD_error_6->hide();
+    }
 
-                    } else {
-                        ui->p_error_6->hide();
-                        ReferenceBook book;
-                        success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, v_view, b_borrow, s_sum, c_count);
-                    }
-                }
-            }
-        }
+    if(!isPagesValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Edit failed for " + i_id + ": Invalid pages.");
+        ui->p_error_6->setText("It must be an integer and > 0.");
+        ui->p_error_6->show();
+    } else {
+        ui->p_error_6->hide();
+    }
+
+    if(isTitleValid && isWriterValid && isCategoryValid && isPDateValid && isPagesValid) {
+        ReferenceBook book;
+        success = book.editBook(i_id,t_title, w_writer, c_category, p_PDate, pa_pages, s_situation, v_view, b_borrow, s_sum, c_count);
     }
 
     if(success) {
+        Logger::getInstance().log(INFO, "BookEdit", "Successfully saved changes for ReferenceBook ID: " + i_id);
         ui->frame_41->show();
         ui->frame_42->hide();
         ui->title_lineEdit_6->clear();
@@ -1484,6 +1551,7 @@ void MainWindow::on_confirm_edit_6_clicked() {
         ui->search_edit_6->setEnabled(true);
         ui->bookID_search_Edit_6->setEnabled(true);
     } else {
+         Logger::getInstance().log(ERROR, "BookEdit", "editBook method returned false for ID: " + i_id + ". File write may have failed.");
         ui->edit_notFound_6->hide();
         ui->edit_faild_6->show();
         ui->edit_faild_6->setText("Couldn't Edit The Book, Try Again.");
@@ -1514,13 +1582,25 @@ void MainWindow::on_Back_allBook_clicked() {
 }
 
 void MainWindow::on_filterAllBook_clicked() {
+    Logger::getInstance().log(INFO, "BookFilter", "All Books filter applied.");
+
     bool pDate = ui->AcheckBox_3->isChecked();
     bool title = ui->AcheckBox_1->isChecked();
     bool writer = ui->AcheckBox_2->isChecked();
 
-    if(writer) { Book::listAllBooks(ui->allBook, BY_WRITER); }
-    else if(title) { Book::listAllBooks(ui->allBook, BY_TITLE); }
-    else if(pDate) { Book::listAllBooks(ui->allBook, BY_PDATE); }
+    if (writer) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Sorting all books by: Writer");
+        Book::listAllBooks(ui->allBook, BY_WRITER);
+    } else if (title) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Sorting all books by: Title");
+        Book::listAllBooks(ui->allBook, BY_TITLE);
+    } else if (pDate) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Sorting all books by: Publication Date");
+        Book::listAllBooks(ui->allBook, BY_PDATE);
+    } else {
+        Logger::getInstance().log(DEBUG, "BookFilter", "No specific sort selected. Displaying default list.");
+        Book::listAllBooks(ui->allBook, NONE);
+    }
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
