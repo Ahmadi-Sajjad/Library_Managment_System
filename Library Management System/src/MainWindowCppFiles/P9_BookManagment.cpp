@@ -41,6 +41,16 @@ void MainWindow::on_Edit_book_clicked() {
     }
 }
 
+void MainWindow::on_listAllBooks_clicked() {
+    Book::listAllBooks(ui->allBook, NONE);
+    if(ui->stackedWidgetnew) {
+        ui->stackedWidgetnew->setCurrentIndex(5);
+    }
+    ui->AcheckBox_1->setChecked(false);
+    ui->AcheckBox_2->setChecked(false);
+    ui->AcheckBox_3->setChecked(false);
+}
+
 // ==========================================================================
 // page 9 -> 2
 void MainWindow::on_TB_cancel_clicked() {
@@ -420,11 +430,14 @@ void MainWindow::clean() {
 // ==========================================================================
 // page 9 -> 3
 void MainWindow::on_search_bookID_clicked() {
+    string I_ID = ui->bookID_search->text().toStdString();
+    Logger::getInstance().log(INFO, "BookSearch", "User initiated a search for Book ID: '" + I_ID + "'");
+
     ui->S_table->setRowCount(0);
     ui->S_table_3->setRowCount(0);
     ui->S_table_4->setRowCount(0);
+
     Book myBook;
-    string I_ID = ui->bookID_search->text().toStdString();
     int input_choice = 1;
     myBook.searchBook(input_choice, I_ID, ui->S_table, ui->S_table_3, ui->S_table_4);
 }
@@ -453,11 +466,14 @@ void MainWindow::on_MainMenu_textBook_2_clicked() {
 }
 
 void MainWindow::on_search_title_clicked() {
+    string title_t = ui->title_search->text().toStdString();
+    Logger::getInstance().log(INFO, "BookSearch", "User initiated a search for Book Title: '" + title_t + "'");
+
     ui->S_table_2->setRowCount(0);
     ui->S_table_5->setRowCount(0);
     ui->S_table_6->setRowCount(0);
+
     Book myBook;
-    std::string title_t = ui->title_search->text().toStdString();
     int input_choice = 2;
     myBook.searchBook(input_choice, title_t, ui->S_table_2, ui->S_table_6, ui->S_table_5);
 }
@@ -530,18 +546,26 @@ void MainWindow::on_tabWidget_2_currentChanged(int index) {
         ui->S_table_2->setRowCount(0);
         ui->S_table_5->setRowCount(0);
         ui->S_table_6->setRowCount(0);
-        ui->allBook_1->setRowCount(0);
-        ui->allBook_2->setRowCount(0);
-        ui->allBook_3->setRowCount(0);
+        ui->titleAsearch->clear();
+        ui->writerAsearch->clear();
+        ui->errorTitleAsearch->hide();
+        ui->errorWriterAsearch->hide();
+        ui->errorCategoryAsearch->hide();
+        ui->categoryAsearch->clear();
         ui->title_search->clear();
+        ui->table_Asearch->setRowCount(0);
     } else if(index == 1) {
         ui->S_table->setRowCount(0);
         ui->S_table_3->setRowCount(0);
         ui->S_table_4->setRowCount(0);
-        ui->allBook_1->setRowCount(0);
-        ui->allBook_2->setRowCount(0);
-        ui->allBook_3->setRowCount(0);
+        ui->titleAsearch->clear();
+        ui->writerAsearch->clear();
+        ui->errorTitleAsearch->hide();
+        ui->errorWriterAsearch->hide();
+        ui->errorCategoryAsearch->hide();
+        ui->categoryAsearch->clear();
         ui->bookID_search->clear();
+        ui->table_Asearch->setRowCount(0);
     } else if(index == 2) {
         ui->S_table_2->setRowCount(0);
         ui->S_table_5->setRowCount(0);
@@ -551,8 +575,59 @@ void MainWindow::on_tabWidget_2_currentChanged(int index) {
         ui->S_table_3->setRowCount(0);
         ui->S_table_4->setRowCount(0);
         ui->bookID_search->clear();
-        Book temp;
-        temp.listAllBooks(ui->allBook_1, ui->allBook_2, ui->allBook_3);
+    }
+}
+
+void MainWindow::on_BackAsearch_clicked() {
+    ui->titleAsearch->clear();
+    ui->writerAsearch->clear();
+    ui->errorTitleAsearch->hide();
+    ui->errorWriterAsearch->hide();
+    ui->errorCategoryAsearch->hide();
+    ui->categoryAsearch->clear();
+    ui->table_Asearch->setRowCount(0);
+    if(ui->tabWidget_2) {
+        ui->tabWidget_2->setCurrentIndex(0);
+    }
+    if(ui->stackedWidgetnew) {
+        ui->stackedWidgetnew->setCurrentIndex(0);
+    }
+}
+
+void MainWindow::on_searchAsearch_clicked() {
+    string title = ui->titleAsearch->text().toStdString();
+    string writer = ui->writerAsearch->text().toStdString();
+    string category = ui->categoryAsearch->text().toStdString();
+
+    Logger::getInstance().log(INFO, "BookSearch", "Advanced search initiated. Criteria -> Title: '" + title + "', Writer: '" + writer + "', Category: '" + category + "'");
+
+    bool allFieldsAreValid = true;
+    if (!title.empty() && !Validation::isValidString(title)) {
+        allFieldsAreValid = false;
+        ui->errorTitleAsearch->show();
+        Logger::getInstance().log(WARNING, "BookValidation", "Advanced search failed: Invalid title input.");
+    } else {
+        ui->errorTitleAsearch->hide();
+    }
+
+    if (!writer.empty() && !Validation::isValidString(writer)) {
+        allFieldsAreValid = false;
+        ui->errorWriterAsearch->show();
+        Logger::getInstance().log(WARNING, "BookValidation", "Advanced search failed: Invalid writer input.");
+    } else {
+        ui->errorWriterAsearch->hide();
+    }
+
+    if (!category.empty() && !Validation::isValidString(category)) {
+        allFieldsAreValid = false;
+        ui->errorCategoryAsearch->show();
+        Logger::getInstance().log(WARNING, "BookValidation", "Advanced search failed: Invalid category input.");
+    } else {
+        ui->errorCategoryAsearch->hide();
+    }
+
+    if (allFieldsAreValid) {
+        Book::advancedSearch(ui->table_Asearch, title, writer, category);
     }
 }
 
@@ -563,7 +638,7 @@ void MainWindow::on_search_delete_clicked() {
     int flag;
     ui->search_delete->setDisabled(true);
     ui->bookID_search_delete->setDisabled(true);
-    std::string id = ui->bookID_search_delete->text().toStdString();
+    string id = ui->bookID_search_delete->text().toStdString();
     flag = temp.deleteBookSearch(id, ui->C_BID, ui->C_title, ui->C_writer, ui->C_category, ui->C_pDate, ui->C_pages, ui->C_exist);
 
     ui->frame_17->hide();
@@ -575,6 +650,14 @@ void MainWindow::on_search_delete_clicked() {
     ui->S_table_9->clearContents();
     ui->title_search_2->clear();
     count = 1;
+
+    bool available = cleanString(ui->C_exist->text().toStdString()) == "YES" ? true : false;
+
+    ui->frame_66->hide();
+    if(!available && !(ui->C_exist->text().toStdString().empty())) {
+        ui->frame_66->show();
+        ui->frame_15->setDisabled(true);
+    }
 
     if(!(flag == 4) ) {
         ui->frame_15->show();
@@ -605,12 +688,14 @@ void MainWindow::on_MainMenu_Delete_clicked() {
     ui->S_table_8->clearContents();
     ui->S_table_9->clearContents();
     ui->title_search_2->clear();
+    ui->frame_66->hide();
     count = 1;
 }
 
 void MainWindow::on_cancelDelete_clicked() {
     ui->frame_15->hide();
     ui->frame_13->hide();
+    ui->frame_66->hide();
     ui->search_delete->setEnabled(true);
     ui->bookID_search_delete->setEnabled(true);
 }
@@ -618,8 +703,8 @@ void MainWindow::on_cancelDelete_clicked() {
 void MainWindow::on_confirm_delete_clicked() {
     Book temp;
     bool flag;
-    std::string id = ui->bookID_search_delete->text().toStdString();
-    std::string choice = ui->save_num->text().toStdString();
+    string id = ui->bookID_search_delete->text().toStdString();
+    string choice = ui->save_num->text().toStdString();
     flag = temp.deleteBook(id, choice);
     if(flag) {
         ui->frame_15->hide();
@@ -645,6 +730,15 @@ void MainWindow::on_OK_2_clicked() {
     ui->search_delete->setEnabled(true);
     ui->bookID_search_delete->setEnabled(true);
     ui->bookID_search_delete->clear();
+}
+
+void MainWindow::on_OK_3_clicked() {
+    ui->frame_66->hide();
+    ui->search_delete->setEnabled(true);
+    ui->bookID_search_delete->setEnabled(true);
+    ui->bookID_search_delete->clear();
+    ui->frame_15->setEnabled(true);
+    this->on_cancelDelete_clicked();
 }
 
 void MainWindow::on_search_Title_Delete_clicked() {
@@ -1408,6 +1502,25 @@ void MainWindow::on_OK_edit_11_clicked() {
     ui->edit_faild_6->hide();
     ui->search_edit_6->setEnabled(true);
     ui->bookID_search_Edit_6->setEnabled(true);
+}
+
+// ==========================================================================
+// page 9 -> 6
+void MainWindow::on_Back_allBook_clicked() {
+    if(ui->stackedWidgetnew) {
+        ui->stackedWidgetnew->setCurrentIndex(0);
+    }
+    ui->allBook->setRowCount(0);
+}
+
+void MainWindow::on_filterAllBook_clicked() {
+    bool pDate = ui->AcheckBox_3->isChecked();
+    bool title = ui->AcheckBox_1->isChecked();
+    bool writer = ui->AcheckBox_2->isChecked();
+
+    if(writer) { Book::listAllBooks(ui->allBook, BY_WRITER); }
+    else if(title) { Book::listAllBooks(ui->allBook, BY_TITLE); }
+    else if(pDate) { Book::listAllBooks(ui->allBook, BY_PDATE); }
 }
 
 /* -------------------------------------------------------------------------------------------------------*/

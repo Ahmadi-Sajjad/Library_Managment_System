@@ -415,6 +415,18 @@ private slots:
 
     void on_statistical_reportsBack_clicked();
 
+    void on_Back_allBook_clicked();
+
+    void on_listAllBooks_clicked();
+
+    void on_filterAllBook_clicked();
+
+    void on_BackAsearch_clicked();
+
+    void on_searchAsearch_clicked();
+
+    void on_OK_3_clicked();
+
 private:
     void initializeSettings();
 

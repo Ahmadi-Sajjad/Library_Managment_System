@@ -40,6 +40,16 @@ struct BookSortData {
     double numeric_rating;
 };
 
+struct BookListData {
+    std::string type;
+    std::string id;
+    std::string title;
+    std::string writer;
+    std::string category;
+    std::string published;
+    std::string rating;
+};
+
 class Book {
     protected:
         string title;
@@ -97,10 +107,12 @@ class Book {
 
         bool deleteBook(string& BookID, const string& input, bool deleteIndividualFile = false);
 
-        void listAllBooks(QTableWidget* textBookTable, QTableWidget* magazineTable, QTableWidget* referenceBookTable);
+        static void listAllBooks(QTableWidget *table, const General& sort_by = NONE);
 
-        void searchByTitle(const std::string& searchInput, QTableWidget *tableWidget);
-        // virtual void sortBook() = 0;
+        void searchByTitle(const string& searchInput, QTableWidget *tableWidget);
+
+        void searchAndDisplay(QTableWidget *table, const string& filePath, int bookType, const string& searchTerm, int searchChoice);
+
         static BookStatus change_return_Availiblity(const int& choice, const string& bid, const bool& makeAvailable = true);
 
         static string findFileForBID(const string& bid);
@@ -112,6 +124,8 @@ class Book {
         static void increment_decrement_function(const string& bookID, const BookStatus& type, const BookStatus& choice, const int& amount = 1);
 
         static void showAllBooks(QTableWidget *table, const BookStatus& sort_type = ALL);
+
+        static void advancedSearch(QTableWidget* table, const string& title, const string& writer, const string& category);
 };
 
 class TextBook : public Book {

@@ -96,6 +96,11 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->frame_60->hide();
     ui->error_number_2->hide();
     ui->error_key_2->hide();
+    ui->frame_66->hide();
+
+    ui->errorTitleAsearch->hide();
+    ui->errorWriterAsearch->hide();
+    ui->errorCategoryAsearch->hide();
 
     ui->error_name->hide();
     ui->error_lastName->hide();
