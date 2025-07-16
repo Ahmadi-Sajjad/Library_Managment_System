@@ -540,8 +540,14 @@ int RegularUser::showLoanHistory(const string& UID, QTableWidget *table) {
     return count;
 }
 
+///complete
 string RegularUser::getAvgLoan() {
-    string path = "CSVs Files/Regular Users/Loan History/";
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string path = settings.value("Paths/LoanHistoryDir", "CSVs Files/Regular Users/Loan History/").toString().toStdString();
+
+    Logger::getInstance().log(INFO, "Analytics", "Generating loan analytics report from directory: " + path);
+
     double total_duration_seconds = 0;
     int completed_loans_count = 0;
     int on_time_returns = 0;
@@ -549,7 +555,10 @@ string RegularUser::getAvgLoan() {
     for (const auto& entry : fs::directory_iterator(path)) {
         if (entry.is_regular_file() && entry.path().extension() == ".csv") {
             fstream historyFile(entry.path(), ios::in);
-            if (!historyFile.is_open()) continue;
+            if (!historyFile.is_open()) {
+                Logger::getInstance().log(WARNING, "Analytics", "Could not open loan history file: " + entry.path().string());
+                continue;
+            }
 
             string line;
             while (getline(historyFile, line)) {
@@ -586,6 +595,7 @@ string RegularUser::getAvgLoan() {
     }
 
     if (completed_loans_count == 0) {
+        Logger::getInstance().log(WARNING, "Analytics", "No completed loan records found to generate report.");
         return "0.00%,No completed loans found.";
     }
 
@@ -622,12 +632,18 @@ string RegularUser::getAvgLoan() {
         return "Less than a second.";
     }
 
+    Logger::getInstance().log(DEBUG, "Analytics", "Loan report generated. On-time rate: " + to_string(on_time_rate) + "%, Avg duration: " + result);
+
     return rate_ss.str() + result;
 }
 
+///complete
 void RegularUser::reserveQueueCount(QTableWidget *table) {
     table->setRowCount(0);
-    string path = "CSVs Files/Book/BIDs/";
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    std::string path = settings.value("Paths/BookIDs", "CSVs Files/Book/BIDs/").toString().toStdString();
+
+    Logger::getInstance().log(INFO, "Report", "Generating book reservation queue report from: " + path);
 
     for (const auto& entry : fs::directory_iterator(path)) {
         if (entry.is_regular_file() && entry.path().extension() == ".csv") {
@@ -649,6 +665,10 @@ void RegularUser::reserveQueueCount(QTableWidget *table) {
             getline(ss, id, ',');
 
             string info = Book::getBookInfo(id);
+            if (info.empty()) {
+                Logger::getInstance().log(WARNING, "Report", "Could not find book details for a reservation file with ID: " + id);
+                continue;
+            }
 
             stringstream tt(info);
             getline(tt, id, ',');
@@ -668,6 +688,7 @@ void RegularUser::reserveQueueCount(QTableWidget *table) {
             table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(count)));
         }
     }
+    Logger::getInstance().log(DEBUG, "Report", "Reservation queue report generated successfully.");
 }
 
 //========================================================
@@ -1193,13 +1214,19 @@ BookStatus RegularUser::moneyManagement(const string& UID, const BookStatus& typ
     return SUCCESS;
 }
 
+///complete
 void RegularUser::showUserFines(QTableWidget *table) {
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string path = settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString();
+
+    Logger::getInstance().log(INFO, "UserFineReport", "Generating a report of all user fines.");
+
     vector<UserFineData> users;
-    string path = "CSVs Files/General/RegularUsers.csv";
     fstream inputFile(path, ios::in);
 
     if (!inputFile.is_open()) {
-        cout << "Error: Could not open RegularUsers.csv" << endl;
+        Logger::getInstance().log(CRITICAL, "UserFineReport", "Could not open user data file: " + path);
         return;
     }
 
@@ -1224,7 +1251,8 @@ void RegularUser::showUserFines(QTableWidget *table) {
 
         try {
             userData.numeric_fine = stod(cleanString(userData.fineStr));
-        } catch (const exception&) {
+        } catch (const exception& e) {
+            Logger::getInstance().log(ERROR, "UserFineReport", "Failed to parse fine for user ID " + userData.id + ". Error: " + e.what());
             userData.numeric_fine = 0.0;
         }
 
@@ -1248,6 +1276,7 @@ void RegularUser::showUserFines(QTableWidget *table) {
         table->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(doubleFormat(userData.fineStr))) + " $"));
         table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(doubleFormat(userData.balanceStr))) + " $"));
     }
+    Logger::getInstance().log(DEBUG, "UserFineReport", "Successfully displayed " + to_string(users.size()) + " users in the fines report.");
 }
 
 /*====================================================================================================================*/
@@ -1426,7 +1455,13 @@ void Librarian::searchUser(const int& input_choice, const string& input, QTableW
     }
 }
 
+///complete
 void Librarian::searchUserFine(const string& input, QTableWidget *tableWidget) {
+    Logger::getInstance().log(INFO, "UserSearch", "Librarian searched for users with name containing: '" + input + "'");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string userFilePath = settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString();
+
     tableWidget->setColumnCount(6);
     QStringList headers;
     headers << "ID" << "Name" << "Last Name" << "User Name" << "Balance" << "Fines";
@@ -1435,39 +1470,42 @@ void Librarian::searchUserFine(const string& input, QTableWidget *tableWidget) {
 
     tableWidget->setRowCount(0);
 
-    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
-    if (inputFile_RU.is_open()) {
-        string line;
-        getline(inputFile_RU, line);
-        getline(inputFile_RU, line);
-
-        while (getline(inputFile_RU, line)) {
-            if (line.find("---") != string::npos || line.find("===") != string::npos) {
-                continue;
-            }
-            stringstream ss(line);
-            string id, name, lastName, userName, password, balance, fine;
-            getline(ss, id, ',');
-            getline(ss, name, ',');
-            getline(ss, lastName, ',');
-            getline(ss, userName, ',');
-            getline(ss, password, ',');
-            getline(ss, balance, ',');
-            getline(ss, fine, ',');
-
-            if (containsCaseInsensitive(name, input)) {
-                int row = tableWidget->rowCount();
-                tableWidget->insertRow(row);
-                tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(" " + cleanString(id))));
-                tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(" " + cleanString(name))));
-                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(" " + cleanString(lastName))));
-                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(" " + cleanString(userName))));
-                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(" " + cleanString((doubleFormat(balance) + " $")))));
-                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(" " + cleanString((doubleFormat(fine)  + " $")))));
-            }
-        }
-        inputFile_RU.close();
+    fstream inputFile_RU(userFilePath, ios::in);
+    if (!inputFile_RU.is_open()) {
+        Logger::getInstance().log(CRITICAL, "UserSearch", "Failed to open user data file: " + userFilePath);
+        return;
     }
+    int foundCount = 0;
+    string line;
+    getline(inputFile_RU, line);
+    getline(inputFile_RU, line);
+
+    while (getline(inputFile_RU, line)) {
+        stringstream ss(line);
+        string id, name, lastName, userName, password, balance, fine;
+        getline(ss, id, ',');
+        getline(ss, name, ',');
+        getline(ss, lastName, ',');
+        getline(ss, userName, ',');
+        getline(ss, password, ',');
+        getline(ss, balance, ',');
+        getline(ss, fine, ',');
+
+        if (containsCaseInsensitive(name, input)) {
+            foundCount++;
+            int row = tableWidget->rowCount();
+            tableWidget->insertRow(row);
+            tableWidget->setItem(row, 0, new QTableWidgetItem(QString::fromStdString(" " + cleanString(id))));
+            tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(" " + cleanString(name))));
+            tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(" " + cleanString(lastName))));
+            tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(" " + cleanString(userName))));
+            tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(" " + cleanString((doubleFormat(balance) + " $")))));
+            tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(" " + cleanString((doubleFormat(fine)  + " $")))));
+        }
+    }
+    inputFile_RU.close();
+
+    Logger::getInstance().log(DEBUG, "UserSearch", "Search found " + to_string(foundCount) + " results.");
 }
 
 void Librarian::listAllUsers(QTableWidget *tableWidget) {

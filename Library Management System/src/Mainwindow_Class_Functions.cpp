@@ -714,6 +714,9 @@ void MainWindow::on_L_fines_managment_clicked() {
 }
 
 void MainWindow::on_L_log_clicked() {
+    string id = ui->userID_librarian->text().toStdString();
+    Logger::getInstance().log(INFO, "UINavigation", "Librarian '" + id + "' navigated to the Log Viewer.");
+
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(15);
     }
@@ -721,14 +724,12 @@ void MainWindow::on_L_log_clicked() {
         ui->stackedWidget_5->setCurrentIndex(0);
     }
 
-    string id = ui->userID_librarian->text().toStdString();
     UserLevel level = Librarian::set_get_level(id, GET, ACCOUNTANT);
 
-
-    if (level != LEVEL_NOT_FOUND && level != DONE) {
-        Logger::getInstance().log(DEBUG, "Logger", "User '" + id + "' has level " + levelToString(level) + ". Applying default log filter.");
+    if (level != LEVEL_NOT_FOUND) {
         ui->comboBox->setCurrentIndex(0);
         this->updateLogFilterComboBox(level);
+
         Logger::getInstance().showLogs(ui->listlogs, level);
     } else {
         Logger::getInstance().log(CRITICAL, "UserDB", "Could not determine user level for librarian ID: " + id);
@@ -980,15 +981,26 @@ void MainWindow::on_BackPBook_clicked() {
 }
 
 void MainWindow::on_filter_clicked() {
+    Logger::getInstance().log(INFO, "BookFilter", "Filter button clicked.");
+
     bool all = ui->checkBox_1->isChecked();
     bool rating = ui->checkBox_2->isChecked();
     bool view = ui->checkBox_3->isChecked();
     bool borrow = ui->checkBox_4->isChecked();
 
-    if(all) { Book::showAllBooks(ui->popularBooks); }
-    if(rating) { Book::showAllBooks(ui->popularBooks, RATE); }
-    if(view) { Book::showAllBooks(ui->popularBooks, VIEW); }
-    if(borrow) { Book::showAllBooks(ui->popularBooks, BORROW); }
+    if (rating) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Applying sort by Rating.");
+        Book::showAllBooks(ui->popularBooks, RATE);
+    } else if (view) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Applying sort by Views.");
+        Book::showAllBooks(ui->popularBooks, VIEW);
+    } else if (borrow) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Applying sort by Borrows.");
+        Book::showAllBooks(ui->popularBooks, BORROW);
+    } else if (all) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Displaying all books with default sort.");
+        Book::showAllBooks(ui->popularBooks, ALL);
+    }
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
@@ -1116,10 +1128,13 @@ void MainWindow::on_Edit_fine_clicked() {
         return;
     }
 
+    Logger::getInstance().log(INFO, "FineManagement", "Librarian initiated fine waiver for user: " + id);
+
     double currentFine = 0.0;
     BookStatus status = RegularUser::moneyManagement(id, FINE, currentFine);
 
     if (status != SUCCESS) {
+        Logger::getInstance().log(ERROR, "FineManagement", "Failed to retrieve fine for user: " + id);
         return;
     }
 
@@ -1127,25 +1142,34 @@ void MainWindow::on_Edit_fine_clicked() {
     try {
         waiveAmount = stod(waiveAmountStr);
     } catch (const invalid_argument& e) {
+        Logger::getInstance().log(WARNING, "FineManagement", "Invalid waive amount entered: '" + waiveAmountStr + "'");
         ui->error_number->show();
         return;
     }
 
     if (waiveAmount <= 0) {
+        Logger::getInstance().log(WARNING, "FineManagement", "Waive amount must be positive. Entered: " + waiveAmountStr);
         ui->label_40->show();
         return;
     }
 
-    if (waiveAmount > currentFine) { waiveAmount = currentFine; }
+    if (waiveAmount > currentFine) {
+        Logger::getInstance().log(DEBUG, "FineManagement", "Waive amount (" + to_string(waiveAmount) + ") capped to current fine (" + to_string(currentFine) + ") for user: " + id);
+        waiveAmount = currentFine;
+    }
 
     double dump;
+    Logger::getInstance().log(INFO, "FineManagement", "Waiving fine of " + to_string(waiveAmount) + " for user: " + id);
     BookStatus input = RegularUser::moneyManagement(id, FINE, dump, SUBTRACT, waiveAmount);
 
     ui->waive_amount->clear();
     ui->UID_fine->clear();
     ui->UID->clear();
 
-    if(input != SUCCESS){ return; }
+    if(input != SUCCESS){
+        Logger::getInstance().log(ERROR, "FineManagement", "Failed to apply fine waiver for user: " + id);
+        return;
+    }
 
     ui->UID->clear();
     ui->UID_name->clear();
@@ -1160,6 +1184,8 @@ void MainWindow::on_Edit_fine_clicked() {
 }
 
 void MainWindow::on_listAll_fine_clicked() {
+    Logger::getInstance().log(INFO, "UserFineReport", "Librarian requested a list of all users with fines.");
+
     Librarian user;
     user.searchUserFine("", ui->table_fine);
     ui->name_search_fine->clear();
@@ -1192,6 +1218,11 @@ void MainWindow::on_add_balance_clicked() {
     double inputAmount = 0;
     double dump;
 
+    ui->error_number_2->hide();
+    ui->error_key_2->hide();
+
+    Logger::getInstance().log(INFO, "Transaction", "Balance addition process initiated for user: " + id);
+
     if (id.empty() || inputAmountStr.empty()) {
         ui->error_number_2->show();
         return;
@@ -1200,6 +1231,7 @@ void MainWindow::on_add_balance_clicked() {
     try {
         inputAmount = stod(inputAmountStr);
     } catch (const invalid_argument& e) {
+        Logger::getInstance().log(WARNING, "Transaction", "Invalid balance amount entered: '" + inputAmountStr + "' for user " + id);
         ui->error_number_2->show();
         return;
     }
@@ -1207,22 +1239,29 @@ void MainWindow::on_add_balance_clicked() {
     ui->error_number_2->hide();
 
     if (inputAmount <= 0) {
+        Logger::getInstance().log(WARNING, "Transaction", "Non-positive balance amount entered: " + to_string(inputAmount));
         ui->error_number_2->show();
         return;
     }
 
-    if(cleanString(key) == cleanString(balanceKey)) {
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string correctKey = settings.value("Security/BalanceKey", "default_key").toString().toStdString();
+
+    if(cleanString(key) == cleanString(correctKey)) {
         BookStatus done = RegularUser::moneyManagement(id, BALANCE, dump, ADD, inputAmount);
 
         ui->error_key_2->hide();
         if(done == SUCCESS) {
+            Logger::getInstance().log(INFO, "Transaction", "Successfully added " + to_string(inputAmount) + " to balance for user: " + id);
             ui->frame_60->show();
             ui->frame_34->setDisabled(true);
             ui->mainMenu_balance->setDisabled(true);
         } else {
+            Logger::getInstance().log(ERROR, "Transaction", "Failed to add balance for user " + id + ". moneyManagement returned an error.");
             ui->frame_62->show();
         }
     } else {
+        Logger::getInstance().log(ERROR, "Security", "Incorrect balance key entered for user " + id + ". Attempted key: '" + key + "'");
         ui->error_key_2->show();
     }
 }
@@ -1264,44 +1303,29 @@ void MainWindow::on_BackLogs_clicked() {
 }
 
 void MainWindow::on_comboBox_currentIndexChanged(int index) {
-    string id = ui->userID_librarian->text().toStdString();
-    UserLevel level = Librarian::set_get_level(id, GET, S_ACCOUNTANT);
-    this->updateLogFilterComboBox(level);
-    switch(index) {
-        case 0 : {
-            if (level != LEVEL_NOT_FOUND && level != DONE) {
-                this->updateLogFilterComboBox(level);
-                Logger::getInstance().showLogs(ui->listlogs, level);
-            } else {
-                cout << "Error: Could not determine user level for the given ID.";
-            }
-            break;
-        }
-        case 1:
-            Logger::getInstance().showLogs(ui->listlogs, S_STAFF);
-            break;
-        case 2:
-            Logger::getInstance().showLogs(ui->listlogs, S_ACCOUNTANT);
-            break;
+    map<int, UserLevel> filterMap = {
+        {1, S_STAFF},
+        {2, S_ACCOUNTANT},
+        {3, S_ASSISTANT},
+        {4, S_MANAGER},
+        {5, S_HEAD_LIBRARIAN}
+    };
 
-        case 3:
-            Logger::getInstance().showLogs(ui->listlogs, S_ASSISTANT);
-            break;
-
-        case 4:
-            Logger::getInstance().showLogs(ui->listlogs, S_MANAGER);
-            break;
-
-        case 5:
-            Logger::getInstance().showLogs(ui->listlogs, S_HEAD_LIBRARIAN);
-            break;
-
-        default:
-            break;
+    UserLevel selectedFilter;
+    if (index == 0) {
+        string id = ui->userID_librarian->text().toStdString();
+        selectedFilter = Librarian::set_get_level(id, GET, ACCOUNTANT);
+    } else {
+        selectedFilter = filterMap[index];
     }
+
+    Logger::getInstance().log(DEBUG, "LoggerView", "Log filter changed. Showing view for level.");
+    Logger::getInstance().showLogs(ui->listlogs, selectedFilter);
 }
 
 void MainWindow::updateLogFilterComboBox(UserLevel currentUserLevel) {
+    Logger::getInstance().log(DEBUG, "UIAccess", "Updating log filter combo box for user level: " + levelToString(currentUserLevel));
+
     QStandardItemModel* model = qobject_cast<QStandardItemModel*>(ui->comboBox->model());
     if (!model) return;
 
@@ -1392,16 +1416,25 @@ void MainWindow::on_userFInes_clicked() {
 }
 
 void MainWindow::on_analysis_clicked() {
+    Logger::getInstance().log(INFO, "AnalyticsReport", "User navigated to the main analysis page.");
+
     ui->avgTime->clear();
     if(ui->stackedWidget_5) {
         ui->stackedWidget_5->setCurrentIndex(3);
     }
-    string rate, time;
-    string output = RegularUser::getAvgLoan();
 
-    stringstream ss(output);
-    getline(ss, rate, ',');
-    getline(ss, time);
+    string output = RegularUser::getAvgLoan();
+    string rate;
+    string time;
+
+    size_t commaPos = output.find(',');
+    if (commaPos != string::npos) {
+        rate = output.substr(0, commaPos);
+        time = output.substr(commaPos + 1);
+    } else {
+        rate = "N/A";
+        time = output;
+    }
 
     ui->tableQueueline->setColumnCount(7);
     QStringList headers;
@@ -1424,15 +1457,26 @@ void MainWindow::on_BackPopularBook_clicked() {
 }
 
 void MainWindow::on_filterPopularBook_clicked() {
+    Logger::getInstance().log(INFO, "BookFilter", "Popular books filter applied.");
+
     bool all = ui->all->isChecked();
     bool rating = ui->rate->isChecked();
     bool view = ui->view->isChecked();
     bool borrow = ui->borrow->isChecked();
 
-    if(all) { Book::showAllBooks(ui->popularBooks_3); }
-    if(rating) { Book::showAllBooks(ui->popularBooks_3, RATE); }
-    if(view) { Book::showAllBooks(ui->popularBooks_3, VIEW); }
-    if(borrow) { Book::showAllBooks(ui->popularBooks_3, BORROW); }
+    if (rating) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Sorting popular books by: Rating");
+        Book::showAllBooks(ui->popularBooks_3, RATE);
+    } else if (view) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Sorting popular books by: Views");
+        Book::showAllBooks(ui->popularBooks_3, VIEW);
+    } else if (borrow) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Sorting popular books by: Borrows");
+        Book::showAllBooks(ui->popularBooks_3, BORROW);
+    } else if (all) {
+        Logger::getInstance().log(DEBUG, "BookFilter", "Displaying all popular books with default sort.");
+        Book::showAllBooks(ui->popularBooks_3, ALL);
+    }
 }
 
 // ==========================================================================

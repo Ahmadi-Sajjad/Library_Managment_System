@@ -422,7 +422,6 @@ private:
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;
     int original_frame_height = 91;
-    string balanceKey = "Ahmadi";
     QIcon gold_star;
     QIcon black_star;
     QIcon white_star;

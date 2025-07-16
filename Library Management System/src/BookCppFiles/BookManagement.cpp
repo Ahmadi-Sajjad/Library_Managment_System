@@ -843,11 +843,15 @@ BookStatus Book::change_return_Availiblity(const int& choice, const string& bid,
     }
 }
 
+///complete
 string Book::findFileForBID(const string& bid) {
+    Logger::getInstance().log(DEBUG, "BookData", "Searching for source file for book ID: " + bid);
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
     const vector<string> files = {
-        "CSVs Files/Book/AddTextBook.csv",
-        "CSVs Files/Book/AddMagazine.csv",
-        "CSVs Files/Book/AddReferenceBook.csv"
+        settings.value("Paths/Book_TextBook_File", "CSVs Files/Book/AddTextBook.csv").toString().toStdString(),
+        settings.value("Paths/Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv").toString().toStdString(),
+        settings.value("Paths/Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv").toString().toStdString()
     };
 
     for (const auto& file : files) {
@@ -861,14 +865,21 @@ string Book::findFileForBID(const string& bid) {
                 }
             }
             inputFile.close();
+        } else {
+            Logger::getInstance().log(WARNING, "BookData", "Could not open book data file for searching: " + file);
         }
     }
     return "";
 }
 
+///complete
 string Book::getBookInfo(const string& bid) {
     string path = Book::findFileForBID(bid);
+
+    Logger::getInstance().log(DEBUG, "BookData", "Fetching info for book ID: " + bid);
+
     if (path.empty()) {
+        Logger::getInstance().log(WARNING, "BookData", "Could not find a source file for book ID: " + bid);
         return "";
     }
 
@@ -901,6 +912,9 @@ string Book::getBookInfo(const string& bid) {
             }
         }
         inputFile.close();
+        Logger::getInstance().log(WARNING, "BookData", "Book ID " + bid + " not found in file: " + path);
+    } else {
+        Logger::getInstance().log(ERROR, "FileSystem", "Failed to open book data file: " + path);
     }
     return "";
 }
