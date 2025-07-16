@@ -1,4 +1,5 @@
 #include "include/Book_Management_Class.hpp"
+#include "include/Log_And_Validation_Class.hpp"
 #include <iostream>
 #include <string>
 #include <iomanip>
@@ -7,6 +8,7 @@
 #include <vector>
 #include <QLineEdit>
 #include <QHeaderView>
+#include <QSettings>
 using namespace std;
 
 string cleanString(const string &s);
@@ -19,6 +21,7 @@ bool containsCaseInsensitive(const string& t_title, const string& search);
 // Text Book
 void TextBook::setMajor(const string& input) { this->major = input; }
 
+///complete
 bool TextBook::addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& p_major) {
     Book::setBookID();
     setTitle(p_title);
@@ -31,11 +34,17 @@ bool TextBook::addBook(const string& p_title, const string& p_writer, const stri
     setSum(5);
     setCount(1);
 
-    fstream inputFile("CSVs Files/Book/AddTextBook.csv", ios::in);
+    Logger::getInstance().log(INFO, "BookManagement", "Adding new TextBook '" + title + "' with generated ID: " + bookID);
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string textBookFilePath = settings.value("Paths/Book_TextBook_File", "CSVs Files/Book/AddTextBook.csv").toString().toStdString();
+    string IDPath = settings.value("Paths/BookIDs", "CSVs Files/Book/BIDs/").toString().toStdString();
+
+    fstream inputFile(textBookFilePath, ios::in);
     bool empty = (inputFile.peek() == ifstream::traits_type::eof());
     inputFile.close();
 
-    fstream outputFileAdd("CSVs Files/Book/AddTextBook.csv", ios::app);
+    fstream outputFileAdd(textBookFilePath, ios::app);
     if (outputFileAdd.is_open()) {
         if (empty) {
             outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Situation,Major,View,Borrow,Sum,Count\n";
@@ -56,11 +65,13 @@ bool TextBook::addBook(const string& p_title, const string& p_writer, const stri
                       << to_string(count) << "\n";
 
         outputFileAdd.close();
-    }  else {
+        Logger::getInstance().log(DEBUG, "BookManagement", "Successfully wrote new book " + bookID + " to main textbook file.");
+    } else {
+        Logger::getInstance().log(CRITICAL, "BookManagement", "Failed to open textbook data file for writing. Path: " + textBookFilePath);
         return false;
     }
 
-    string IDFilePath = "CSVs Files/Book/BIDs/" + bookID + ".csv";
+    string IDFilePath = IDPath + bookID + ".csv";
     fstream outputFileIndividual(IDFilePath, ios::out);
 
     if (outputFileIndividual.is_open()) {
@@ -76,10 +87,12 @@ bool TextBook::addBook(const string& p_title, const string& p_writer, const stri
         outputFileIndividual << string(140, '-') << '\n';
 
         outputFileIndividual.close();
+        Logger::getInstance().log(DEBUG, "BookManagement", "Successfully created reservation file for book " + bookID);
     } else {
+        Logger::getInstance().log(ERROR, "BookManagement", "Failed to create individual reservation file for book " + bookID + " at path: " + IDFilePath);
         return false;
     }
-return true;
+    return true;
 }
 
 bool TextBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_Major, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count) {
@@ -239,6 +252,7 @@ bool TextBook::editBook(string& BookID, const string& p_title, const string& p_w
 // Magazine
 void Magazine::setIssue(const string& input) { this->issue = input; }
 
+///complete
 bool Magazine::addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation, const string& i_issue) {
     Book::setBookID();
     setTitle(p_title);
@@ -251,11 +265,17 @@ bool Magazine::addBook(const string& p_title, const string& p_writer, const stri
     setSum(5);
     setCount(1);
 
-    fstream inputFile("CSVs Files/Book/AddMagazine.csv", ios::in);
+    Logger::getInstance().log(INFO, "BookManagement", "Adding new Magazine '" + title + "' with generated ID: " + bookID);
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string magazineFilePath = settings.value("Paths/Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv").toString().toStdString();
+    string IDPath = settings.value("Paths/BookIDs", "CSVs Files/Book/BIDs/").toString().toStdString();
+
+    fstream inputFile(magazineFilePath, ios::in);
     bool empty = (inputFile.peek() == ifstream::traits_type::eof());
     inputFile.close();
 
-    fstream outputFileAdd("CSVs Files/Book/AddMagazine.csv", ios::app);
+    fstream outputFileAdd(magazineFilePath, ios::app);
     if (outputFileAdd.is_open()) {
         if (empty) {
             outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,Issue,View,Borrow,Sum,Count\n";
@@ -274,11 +294,13 @@ bool Magazine::addBook(const string& p_title, const string& p_writer, const stri
                       << to_string(sum) << ","
                       << to_string(count) << "\n";
         outputFileAdd.close();
+        Logger::getInstance().log(DEBUG, "BookManagement", "Successfully wrote new magazine " + bookID + " to main magazine file.");
     } else {
+        Logger::getInstance().log(CRITICAL, "BookManagement", "Failed to open magazine data file for writing. Path: " + magazineFilePath);
         return false;
     }
 
-    string IDFilePath = "CSVs Files/Book/BIDs/" + bookID + ".csv";
+    string IDFilePath = IDPath + bookID + ".csv";
     fstream outputFileIndividual(IDFilePath, ios::out);
     if (outputFileIndividual.is_open()) {
         outputFileIndividual << "Magazine"
@@ -290,7 +312,10 @@ bool Magazine::addBook(const string& p_title, const string& p_writer, const stri
                              << pages << "\n";
         outputFileIndividual << string(96, '-') << '\n';
         outputFileIndividual.close();
+
+        Logger::getInstance().log(DEBUG, "BookManagement", "Successfully created reservation file for magazine " + bookID);
     } else {
+        Logger::getInstance().log(ERROR, "BookManagement", "Failed to create individual reservation file for magazine " + bookID + " at path: " + IDFilePath);
         return false;
     }
     return true;
@@ -451,7 +476,7 @@ bool Magazine::editBook(string& BookID, const string& p_title, const string& p_w
 
 /* -------------------------------------------------------------------------------------------------------*/
 // Reference Book
-
+///complete
 bool ReferenceBook::addBook(const string& p_title, const string& p_writer, const string& p_category, const string& p_pDate, const string& p_pages, const bool& p_situation) {
     Book::setBookID();
     setTitle(p_title);
@@ -463,11 +488,17 @@ bool ReferenceBook::addBook(const string& p_title, const string& p_writer, const
     setSum(5);
     setCount(1);
 
-    fstream inputFile("CSVs Files/Book/AddReferenceBook.csv", ios::in);
+    Logger::getInstance().log(INFO, "BookManagement", "Adding new Reference Book '" + title + "' with generated ID: " + bookID);
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string referenceBookFilePath = settings.value("Paths/Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv").toString().toStdString();
+
+
+    fstream inputFile(referenceBookFilePath, ios::in);
     bool empty = (inputFile.peek() == ifstream::traits_type::eof());
     inputFile.close();
 
-    fstream outputFileAdd("CSVs Files/Book/AddReferenceBook.csv", ios::app);
+    fstream outputFileAdd(referenceBookFilePath, ios::app);
     if (outputFileAdd.is_open()) {
         if (empty) {
             outputFileAdd << "Book ID,Title,Writer,Category,PublicationDate,Pages,Available,View,Borrow,Sum,Count\n";
@@ -485,10 +516,13 @@ bool ReferenceBook::addBook(const string& p_title, const string& p_writer, const
                       << to_string(sum) << ","
                       << to_string(count) << "\n";
         outputFileAdd.close();
+
+        Logger::getInstance().log(DEBUG, "BookManagement", "Successfully wrote new reference book " + bookID + " to main file.");
+        return true;
     } else {
+        Logger::getInstance().log(CRITICAL, "BookManagement", "Failed to open reference book data file for writing. Path: " + referenceBookFilePath);
         return false;
     }
-    return true;
 }
 
 bool ReferenceBook::search_edit(string BID, QLabel *P_BID, QLineEdit *P_Title, QLineEdit *P_Writer, QLineEdit *P_Category, QLineEdit *P_PDate, QLineEdit *P_Pages, QLineEdit *P_Exist, QLabel *P_View, QLabel *P_Borrow, QLabel *P_Sum, QLabel *P_Count) {

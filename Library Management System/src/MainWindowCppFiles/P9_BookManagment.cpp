@@ -61,18 +61,19 @@ void MainWindow::on_TB_back_clicked() {
 }
 
 void MainWindow::on_TB_addBook_clicked() {
+    Logger::getInstance().log(INFO, "BookManagement", "Attempting to add a new TextBook.");
     bool success;
     string id;
 
-    std::string t_title = ui->TB_title->text().toStdString();
-    std::string w_writer = ui->TB_writer_2->text().toStdString();
-    std::string c_category = ui->TB_category->text().toStdString();
-    std::string p_PDate = ui->TB_pDate->date().toString("yyyy-MM-dd").toStdString();
+    string t_title = ui->TB_title->text().toStdString();
+    string w_writer = ui->TB_writer_2->text().toStdString();
+    string c_category = ui->TB_category->text().toStdString();
+    string p_PDate = ui->TB_pDate->date().toString("yyyy-MM-dd").toStdString();
     bool ok = false;
     int pa_pages = ui->TB_pages->text().trimmed().toInt(&ok);
 
     QString qmajor = ui->TB_major->text();
-    std::string m_major = qmajor.toStdString();
+    string m_major = qmajor.toStdString();
 
     bool s_situation = ui->TB_situation->isChecked();
     bool isTitleValid = Validation::isValidString(t_title);
@@ -83,6 +84,7 @@ void MainWindow::on_TB_addBook_clicked() {
     bool isPagesValid = ok && (pa_pages > 0);
 
     if(!isTitleValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add TextBook failed: Invalid title input.");
         ui->title_error->setText("It must be (a-z)/(A-Z).");
         ui->title_error->show();
     } else {
@@ -90,6 +92,7 @@ void MainWindow::on_TB_addBook_clicked() {
     }
 
     if(!isWriterValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add TextBook failed: Invalid writer input.");
         ui->writer_error->setText("It must be (a-z)/(A-Z).");
         ui->writer_error->show();
     } else {
@@ -97,6 +100,7 @@ void MainWindow::on_TB_addBook_clicked() {
     }
 
     if(!isMajorValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add TextBook failed: Invalid major input.");
         ui->major_error->setText("It must be (a-z)/(A-Z).");
         ui->major_error->show();
     } else {
@@ -104,6 +108,7 @@ void MainWindow::on_TB_addBook_clicked() {
     }
 
     if(!isCategoryValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add TextBook failed: Invalid category input.");
         ui->category_error->setText("It must be (a-z)/(A-Z).");
         ui->category_error->show();
     } else {
@@ -111,6 +116,7 @@ void MainWindow::on_TB_addBook_clicked() {
     }
 
     if(!isPDateValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add TextBook failed: Invalid date input.");
         ui->pDate_error->setText("Enter a past Date.");
         ui->pDate_error->show();
     } else {
@@ -118,18 +124,21 @@ void MainWindow::on_TB_addBook_clicked() {
     }
 
     if(!isPagesValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add TextBook failed: Invalid pages input.");
         ui->pages_error->setText("It must be an integer and > 0.");
         ui->pages_error->show();
     } else {
         ui->pages_error->hide();
     }
 
-    if(isTitleValid && isWriterValid && isMajorValid && isCategoryValid && isCategoryValid && isPDateValid && isPagesValid) {
+    if(isTitleValid && isWriterValid && isMajorValid && isCategoryValid && isPDateValid && isPagesValid) {
         TextBook book;
         success = book.addBook(t_title, w_writer, c_category, p_PDate, to_string(pa_pages), s_situation, m_major);
         id = book.getBookID();
 
         if(success) {
+            Logger::getInstance().log(INFO, "BookManagement", "Successfully added new TextBook. ID: " + id + ", Title: " + t_title);
+
             ui->frame_5->hide();
             ui->Addsuccess_text->show();
 
@@ -142,6 +151,8 @@ void MainWindow::on_TB_addBook_clicked() {
             ui->S_pages->setText(QString::fromStdString(to_string(pa_pages)));
             s_situation ? ui->S_exist->setText("YES") : ui->S_exist->setText("NO");
             MainWindow::clean();
+        } else {
+            Logger::getInstance().log(ERROR, "BookManagement", "Failed to add new TextBook to file. Check file permissions or data format.");
         }
     }
 }
@@ -176,16 +187,18 @@ void MainWindow::on_M_cancel_clicked() {
 }
 
 void MainWindow::on_M_addBook_clicked() {
-    std::string t_title = ui->M_title->text().toStdString();
-    std::string w_writer = ui->M_writer->text().toStdString();
-    std::string c_category = ui->M_category->text().toStdString();
-    std::string p_PDate = ui->M_pDate->date().toString("yyyy-MM-dd").toStdString();
+    Logger::getInstance().log(INFO, "BookManagement", "Attempting to add a new Magazine.");
+
+    string t_title = ui->M_title->text().toStdString();
+    string w_writer = ui->M_writer->text().toStdString();
+    string c_category = ui->M_category->text().toStdString();
+    string p_PDate = ui->M_pDate->date().toString("yyyy-MM-dd").toStdString();
 
     bool ok = false;
     int pa_pages = ui->M_pages->text().trimmed().toInt(&ok);
 
     int q_issue = ui->M_issue->value();
-    std::string i_issue = to_string(q_issue);
+    string i_issue = to_string(q_issue);
 
     bool s_situation = ui->M_situation->isChecked();
 
@@ -197,6 +210,7 @@ void MainWindow::on_M_addBook_clicked() {
     bool isIssueValid = Validation::isValidIssue(i_issue);
 
     if (!isTitleValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Magazine failed: Invalid title input.");
         ui->M_title_error->setText("It must be (a-z)/(A-Z).");
         ui->M_title_error->show();
     } else {
@@ -204,6 +218,7 @@ void MainWindow::on_M_addBook_clicked() {
     }
 
     if (!isWriterValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Magazine failed: Invalid writer input.");
         ui->M_writer_error->setText("It must be (a-z)/(A-Z).");
         ui->M_writer_error->show();
     } else {
@@ -211,6 +226,7 @@ void MainWindow::on_M_addBook_clicked() {
     }
 
     if (!isCategoryValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Magazine failed: Invalid category input.");
         ui->M_category_error->setText("It must be (a-z)/(A-Z).");
         ui->M_category_error->show();
     } else {
@@ -218,6 +234,7 @@ void MainWindow::on_M_addBook_clicked() {
     }
 
     if (!isPDateValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Magazine failed: Invalid date input.");
         ui->M_pDate_error->setText("Enter a past Date.");
         ui->M_pDate_error->show();
     } else {
@@ -225,6 +242,7 @@ void MainWindow::on_M_addBook_clicked() {
     }
 
     if (!isPagesValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Magazine failed: Invalid pages input.");
         ui->M_pages_error->setText("It must be an integer and > 0.");
         ui->M_pages_error->show();
     } else {
@@ -237,6 +255,8 @@ void MainWindow::on_M_addBook_clicked() {
         string id = newbook.getBookID();
 
         if (success) {
+            Logger::getInstance().log(INFO, "BookManagement", "Successfully added new Magazine. ID: " + id + ", Title: " + t_title);
+
             ui->frame_9->hide();
             ui->Addsuccess_text_2->show();
 
@@ -249,6 +269,8 @@ void MainWindow::on_M_addBook_clicked() {
             ui->S_Issue->setText(QString::fromStdString(i_issue));
             s_situation ? ui->S_exist_2->setText("YES") : ui->S_exist_2->setText("NO");
             MainWindow::clean();
+        } else {
+            Logger::getInstance().log(ERROR, "BookManagement", "Failed to add new Magazine to file. Check file permissions or data format.");
         }
     }
 }
@@ -283,10 +305,12 @@ void MainWindow::on_R_back_clicked() {
 }
 
 void MainWindow::on_R_addBook_clicked() {
-    std::string t_title = ui->R_title->text().toStdString();
-    std::string w_writer = ui->R_writer->text().toStdString();
-    std::string c_category = ui->R_category->text().toStdString();
-    std::string p_PDate = ui->R_pDate->date().toString("yyyy-MM-dd").toStdString();
+    Logger::getInstance().log(INFO, "BookManagement", "Attempting to add a new Reference Book.");
+
+    string t_title = ui->R_title->text().toStdString();
+    string w_writer = ui->R_writer->text().toStdString();
+    string c_category = ui->R_category->text().toStdString();
+    string p_PDate = ui->R_pDate->date().toString("yyyy-MM-dd").toStdString();
     bool ok = false;
     int pa_pages = ui->R_pages->text().trimmed().toInt(&ok);
     bool s_situation = ui->R_situation->isChecked();
@@ -298,6 +322,7 @@ void MainWindow::on_R_addBook_clicked() {
     bool isPagesValid = ok && (pa_pages > 0);
 
     if (!isTitleValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Reference Book failed: Invalid title input.");
         ui->R_title_error->setText("It must be (a-z)/(A-Z).");
         ui->R_title_error->show();
     } else {
@@ -305,6 +330,7 @@ void MainWindow::on_R_addBook_clicked() {
     }
 
     if (!isWriterValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Reference Book failed: Invalid writer input.");
         ui->R_writer_error->setText("It must be (a-z)/(A-Z).");
         ui->R_writer_error->show();
     } else {
@@ -312,6 +338,7 @@ void MainWindow::on_R_addBook_clicked() {
     }
 
     if (!isCategoryValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Reference Book failed: Invalid category input.");
         ui->R_category_error->setText("It must be (a-z)/(A-Z).");
         ui->R_category_error->show();
     } else {
@@ -319,6 +346,7 @@ void MainWindow::on_R_addBook_clicked() {
     }
 
     if (!isPDateValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Reference Book failed: Invalid date input.");
         ui->R_pDate_error->setText("Enter a past Date.");
         ui->R_pDate_error->show();
     } else {
@@ -326,6 +354,7 @@ void MainWindow::on_R_addBook_clicked() {
     }
 
     if (!isPagesValid) {
+        Logger::getInstance().log(WARNING, "BookValidation", "Add Reference Book failed: Invalid pages input.");
         ui->R_pages_error->setText("It must be an integer and > 0.");
         ui->R_pages_error->show();
     } else {
@@ -338,6 +367,8 @@ void MainWindow::on_R_addBook_clicked() {
         string id = newbook.getBookID();
 
         if (success) {
+            Logger::getInstance().log(INFO, "BookManagement", "Successfully added new Reference Book. ID: " + id + ", Title: " + t_title);
+
             ui->frame_11->hide();
             ui->Addsuccess_text_3->show();
 
@@ -349,6 +380,8 @@ void MainWindow::on_R_addBook_clicked() {
             ui->S_pages_3->setText(QString::fromStdString(to_string(pa_pages)));
             s_situation ? ui->S_exist_3->setText("YES") : ui->S_exist_3->setText("NO");
             MainWindow::clean();
+        } else {
+            Logger::getInstance().log(ERROR, "BookManagement", "Failed to add new Reference Book to file. Check file permissions or data format.");
         }
     }
 }
@@ -391,7 +424,7 @@ void MainWindow::on_search_bookID_clicked() {
     ui->S_table_3->setRowCount(0);
     ui->S_table_4->setRowCount(0);
     Book myBook;
-    std::string I_ID = ui->bookID_search->text().toStdString();
+    string I_ID = ui->bookID_search->text().toStdString();
     int input_choice = 1;
     myBook.searchBook(input_choice, I_ID, ui->S_table, ui->S_table_3, ui->S_table_4);
 }
