@@ -95,6 +95,8 @@ class RegularUser {
         static string getAvgLoan();
 
         static void reserveQueueCount(QTableWidget *table);
+
+        static void removeUserFromReservationQueues(const string& UID);
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {
@@ -107,17 +109,17 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
 
         bool dosePasswordMatch(const string &usernameInput, const string &passwordInput) override;
 
-        void searchUser(const int& input_choice, const std::string& input, QTableWidget *tableWidget);
+        void searchUser(const General& input_choice, const std::string& input, QTableWidget *tableWidget);
 
         void listAllUsers(QTableWidget *tableWidget);
 
         int deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name, QLabel *P_LastName, QLabel *P_UserName, QLabel *P_Password, QLabel *P_Balance, QLabel *P_Fine);
 
-        bool deleteUser(string& userID, const string& input);
+        bool deleteUser(string& userID, const General& choice);
 
         bool search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_Name, QLineEdit *P_LastName, QLineEdit *P_UserName, QLineEdit *P_Password, QLineEdit *P_Balance, QLineEdit *P_Fine, QLabel *P_UserType);
 
-        bool editUser(string& p_uid, const string& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine);
+        bool editUser(string& p_uid, const General& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine);
 
         static bool add_subtract_fine(const string& userID, const BookStatus& choice, const double& amount);
 

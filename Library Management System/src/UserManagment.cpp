@@ -1361,98 +1361,80 @@ bool Librarian::dosePasswordMatch(const string &usernameInput, const string &pas
     return check;
 }
 
-void Librarian::searchUser(const int& input_choice, const string& input, QTableWidget *tableWidget) {
+///complete
+void Librarian::searchUser(const General& input_choice, const string& input, QTableWidget *tableWidget) {
+    Logger::getInstance().log(INFO, "UserSearch", "Librarian searched for users. Choice: " + to_string(input_choice) + ", Input: '" + input + "'");
+    tableWidget->setRowCount(0);
     tableWidget->setColumnCount(8);
     QStringList headers;
     headers << "User Type" << "ID" << "Name" << "Last Name" << "UserName" << "Password" << "Balance" << "Fines";
     tableWidget->setHorizontalHeaderLabels(headers);
     tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    tableWidget->setRowCount(0);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    const vector<string> userFiles = {
+        settings.value("Paths/UserFile").toString().toStdString(),
+        settings.value("Paths/LibrarianFile").toString().toStdString()
+    };
 
-    std::fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", std::ios::in);
-    if (inputFile_RU.is_open()) {
-        std::string line;
-        std::getline(inputFile_RU, line);
-        std::getline(inputFile_RU, line);
+    int foundCount = 0;
+    for (const auto& filePath : userFiles) {
+        fstream inputFile(filePath, ios::in);
+        if (!inputFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UserSearch", "Failed to open user data file: " + filePath);
+            continue;
+        }
 
-        while (getline(inputFile_RU, line)) {
-            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
-                continue;
-            }
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password, balance, fine;
+        string line;
+        getline(inputFile, line);
+        getline(inputFile, line);
+        while (getline(inputFile, line)) {
+            stringstream ss(line);
+            string id, name, lastName, userName, password, balance, fine;
+
+            bool isRegularUser = (filePath.find("RegularUsers") != string::npos);
+
             getline(ss, id, ',');
             getline(ss, name, ',');
             getline(ss, lastName, ',');
             getline(ss, userName, ',');
             getline(ss, password, ',');
-            getline(ss, balance, ',');
-            getline(ss, fine, ',');
+            if (isRegularUser) {
+                getline(ss, balance, ',');
+                getline(ss, fine, ',');
+            }
 
             bool match = false;
-            if (input_choice == 1 && cleanString(input) == cleanString(id)) {
+            if (input_choice == BY_ID && cleanString(input) == cleanString(id)) {
                 match = true;
-            } else if (input_choice == 2 && containsCaseInsensitive(name, input)) {
+            } else if (input_choice == BY_NAME && containsCaseInsensitive(name, input)) {
                 match = true;
             }
 
             if (match) {
+                foundCount++;
                 int row = tableWidget->rowCount();
                 tableWidget->insertRow(row);
-                tableWidget->setItem(row, 0, new QTableWidgetItem("Regular User"));
+
+                tableWidget->setItem(row, 0, new QTableWidgetItem(isRegularUser ? "Regular User" : "Librarian"));
                 tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
                 tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
                 tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
                 tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
                 tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
-                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString((doubleFormat(balance) + " $")))));
-                tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString((doubleFormat(fine) + " $")))));
+
+                if (isRegularUser) {
+                    tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(doubleFormat(balance) + " $")));
+                    tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(doubleFormat(fine) + " $")));
+                } else {
+                    tableWidget->setItem(row, 6, new QTableWidgetItem("N/A"));
+                    tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+                }
             }
         }
-        inputFile_RU.close();
+        inputFile.close();
     }
-
-    std::fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
-    if (inputFile_LU.is_open()) {
-        std::string line;
-        std::getline(inputFile_LU, line);
-        std::getline(inputFile_LU, line);
-
-        while (getline(inputFile_LU, line)) {
-            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
-                continue;
-            }
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password;
-            getline(ss, id, ',');
-            getline(ss, name, ',');
-            getline(ss, lastName, ',');
-            getline(ss, userName, ',');
-            getline(ss, password, ',');
-
-            bool match = false;
-            if (input_choice == 1 && cleanString(input) == cleanString(id)) {
-                match = true;
-            } else if (input_choice == 2 && containsCaseInsensitive(name, input)) {
-                match = true;
-            }
-
-            if (match) {
-                int row = tableWidget->rowCount();
-                tableWidget->insertRow(row);
-                tableWidget->setItem(row, 0, new QTableWidgetItem("Librarian"));
-                tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
-                tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
-                tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
-                tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
-                tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
-                tableWidget->setItem(row, 6, new QTableWidgetItem("N/A"));
-                tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
-            }
-        }
-        inputFile_LU.close();
-    }
+    Logger::getInstance().log(DEBUG, "UserSearch", "User search found " + to_string(foundCount) + " results.");
 }
 
 ///complete
@@ -1508,82 +1490,74 @@ void Librarian::searchUserFine(const string& input, QTableWidget *tableWidget) {
     Logger::getInstance().log(DEBUG, "UserSearch", "Search found " + to_string(foundCount) + " results.");
 }
 
+///complete
 void Librarian::listAllUsers(QTableWidget *tableWidget) {
+    Logger::getInstance().log(INFO, "UserReport", "Librarian generated a list of all users.");
+
+    tableWidget->setRowCount(0);
     tableWidget->setColumnCount(8);
     QStringList headers;
     headers << "User Type" << "ID" << "Name" << "Last Name" << "UserName" << "Password" << "Balance" << "Fines";
     tableWidget->setHorizontalHeaderLabels(headers);
     tableWidget->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
 
-    tableWidget->setRowCount(0);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    const vector<string> userFiles = {
+        settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString(),
+        settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString()
+    };
 
-    std::fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", std::ios::in);
-    if (inputFile_RU.is_open()) {
-        std::string line;
-        std::getline(inputFile_RU, line);
-        std::getline(inputFile_RU, line);
+    int userCount = 0;
 
-        while (getline(inputFile_RU, line)) {
-            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
-                continue;
-            }
+    for (const auto& filePath : userFiles) {
+        fstream inputFile(filePath, ios::in);
+        if (!inputFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UserReport", "Failed to open user data file: " + filePath);
+            continue;
+        }
 
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password, balance, fine;
+        string line;
+        getline(inputFile, line);
+        getline(inputFile, line);
+        while (getline(inputFile, line)) {
+            userCount++;
+            stringstream ss(line);
+            string id, name, lastName, userName, password, balance, fine;
+
+            bool isRegularUser = (filePath.find("RegularUsers") != string::npos);
+
             getline(ss, id, ',');
             getline(ss, name, ',');
             getline(ss, lastName, ',');
             getline(ss, userName, ',');
             getline(ss, password, ',');
-            getline(ss, balance, ',');
-            getline(ss, fine, ',');
-
-            int row = tableWidget->rowCount();
-            tableWidget->insertRow(row);
-            tableWidget->setItem(row, 0, new QTableWidgetItem("Regular User"));
-            tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
-            tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
-            tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
-            tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
-            tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
-            tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(balance))));
-            tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(fine))));
-        }
-        inputFile_RU.close();
-    }
-
-    std::fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
-    if (inputFile_LU.is_open()) {
-        std::string line;
-        std::getline(inputFile_LU, line);
-        std::getline(inputFile_LU, line);
-
-        while (getline(inputFile_LU, line)) {
-            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
-                continue;
+            if (isRegularUser) {
+                getline(ss, balance, ',');
+                getline(ss, fine, ',');
             }
 
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password;
-            getline(ss, id, ',');
-            getline(ss, name, ',');
-            getline(ss, lastName, ',');
-            getline(ss, userName, ',');
-            getline(ss, password, ',');
-
             int row = tableWidget->rowCount();
             tableWidget->insertRow(row);
-            tableWidget->setItem(row, 0, new QTableWidgetItem("Librarian"));
+
+            tableWidget->setItem(row, 0, new QTableWidgetItem(isRegularUser ? "Regular User" : "Librarian"));
             tableWidget->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
             tableWidget->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(name))));
             tableWidget->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(lastName))));
             tableWidget->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(cleanString(userName))));
             tableWidget->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(password))));
-            tableWidget->setItem(row, 6, new QTableWidgetItem("N/A"));
-            tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+
+            if (isRegularUser) {
+                tableWidget->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(doubleFormat(balance) + " $")));
+                tableWidget->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(doubleFormat(fine) + " $")));
+            } else {
+                tableWidget->setItem(row, 6, new QTableWidgetItem("N/A"));
+                tableWidget->setItem(row, 7, new QTableWidgetItem("N/A"));
+            }
         }
-        inputFile_LU.close();
+        inputFile.close();
     }
+
+    Logger::getInstance().log(DEBUG, "UserReport", "Displayed " + to_string(userCount) + " total users.");
 }
 
 ///complete
@@ -1666,238 +1640,302 @@ int Librarian::deleteUserSearch(const string& UID, QLabel *P_ID, QLabel *P_Name,
     return 3;
 }
 
-bool Librarian::deleteUser(string& userID, const string& input) {
-    bool check = false;
-    int choice = stoi(cleanString(input));
+///complete
+bool Librarian::deleteUser(string& userID, const General& choice) {
+    Logger::getInstance().log(INFO, "UserDelete", "Attempting to delete user ID: " + userID);
 
-    switch (choice) {
-    case 1: {
-        fstream inputFile("CSVs Files/General/RegularUsers.csv", ios::in);
-        fstream tempFile("CSVs Files/General/Temp_RU.csv", ios::out);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string mainFilePath;
+    if (choice == R_USER) {
+        mainFilePath = settings.value("Paths/UserFile").toString().toStdString();
+    } else if (choice == L_USER) {
+        mainFilePath = settings.value("Paths/LibrarianFile").toString().toStdString();
+    } else {
+        Logger::getInstance().log(ERROR, "UserDelete", "Invalid user type choice provided.");
+        return false;
+    }
 
-        if (inputFile.is_open() && tempFile.is_open()) {
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string currentUserId;
-                getline(ss, currentUserId, ',');
+    if (choice == R_USER) {
+        string borrowPath = settings.value("Paths/BorrowDir").toString().toStdString() + userID + ".csv";
+        fstream borrowFile(borrowPath, ios::in);
+        if (borrowFile.is_open()) {
 
-                if (cleanString(userID) == cleanString(currentUserId)) {
-                    check = true;
-                    continue;
-                }
-                tempFile << line << "\n";
+            string borrow_line;
+            getline(borrowFile, borrow_line);
+            getline(borrowFile, borrow_line);
+
+            while (getline(borrowFile, borrow_line)) {
+                if(borrow_line.empty()) continue;
+                stringstream ss(borrow_line);
+                string borrow_timestamp, borrowed_book_id;
+
+                getline(ss, borrow_timestamp, ',');
+                getline(ss, borrowed_book_id, ',');
+
+                Book::change_return_Availiblity(2, borrowed_book_id, true);
+                Logger::getInstance().log(INFO, "BookStatus", "Book " + borrowed_book_id + " returned to stock due to user deletion.");
             }
-            inputFile.close();
-            tempFile.close();
-
-            remove("CSVs Files/General/RegularUsers.csv");
-            rename("CSVs Files/General/Temp_RU.csv", "CSVs Files/General/RegularUsers.csv");
-
-            if (check) {
-                string userFilePath = "CSVs Files/Regular Users/" + cleanString(userID) + ".csv";
-                remove(userFilePath.c_str());
-            }
+            borrowFile.close();
         }
-        break;
+        RegularUser::removeUserFromReservationQueues(userID);
     }
-    case 2: {
-        fstream inputFile("CSVs Files/General/Librarians.csv", ios::in);
-        fstream tempFile("CSVs Files/General/Temp_L.csv", ios::out);
 
-        if (inputFile.is_open() && tempFile.is_open()) {
-            string line;
-            while (getline(inputFile, line)) {
-                stringstream ss(line);
-                string currentUserId;
-                getline(ss, currentUserId, ',');
+    vector<string> lines;
+    string line;
+    fstream inputFile(mainFilePath, ios::in);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "UserDelete", "Could not open main user file for deletion: " + mainFilePath);
+        return false;
+    }
+    while (getline(inputFile, line)) {
+        lines.push_back(line);
+    }
+    inputFile.close();
 
-                if (cleanString(userID) == cleanString(currentUserId)) {
-                    check = true;
-                    continue;
-                }
-                tempFile << line << "\n";
-            }
-            inputFile.close();
-            tempFile.close();
+    vector<string> updatedLines;
+    bool userFound = false;
+    for (const auto& current_line : lines) {
+        stringstream ss(current_line);
+        string currentId;
+        getline(ss, currentId, ',');
 
-            remove("CSVs Files/General/Librarians.csv");
-            rename("CSVs Files/General/Temp_L.csv", "CSVs Files/General/Librarians.csv");
+        if (cleanString(userID) == cleanString(currentId)) {
+            userFound = true;
+            continue;
         }
-        break;
+        updatedLines.push_back(current_line);
     }
-    }
-    return check;
-}
 
-bool Librarian::search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_Name, QLineEdit *P_LastName, QLineEdit *P_UserName, QLineEdit *P_Password, QLineEdit *P_Balance, QLineEdit *P_Fine, QLabel *P_UserType) {
-    std::fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", std::ios::in);
-    if (inputFile_RU.is_open()) {
-        std::string line;
-        getline(inputFile_RU, line);
-
-        while (getline(inputFile_RU, line)) {
-            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
-                continue;
-            }
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password, balance, fine;
-            getline(ss, id, ',');
-            getline(ss, name, ',');
-            getline(ss, lastName, ',');
-            getline(ss, userName, ',');
-            getline(ss, password, ',');
-            getline(ss, balance, ',');
-            getline(ss, fine, ',');
-
-            if (cleanString(UID) == cleanString(id)) {
-                P_ID->setText(QString::fromStdString(cleanString(id)));
-                P_Name->setText(QString::fromStdString(cleanString(name)));
-                P_LastName->setText(QString::fromStdString(cleanString(lastName)));
-                P_UserName->setText(QString::fromStdString(cleanString(userName)));
-                P_Password->setText(QString::fromStdString(cleanString(password)));
-                P_Balance->setText(QString::fromStdString(cleanString(balance)));
-                P_Fine->setText(QString::fromStdString(cleanString(fine)));
-                P_UserType->setText("Regular User");
-                inputFile_RU.close();
-                return true;
-            }
+    if (userFound) {
+        ofstream outputFile(mainFilePath, ios::out | ios::trunc);
+        if (!outputFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UserDelete", "Could not open main user file for writing: " + mainFilePath);
+            return false;
         }
-        inputFile_RU.close();
-    }
-    fstream inputFile_LU("CSVs Files/General/Librarians.csv", std::ios::in);
-    if (inputFile_LU.is_open()) {
-        std::string line;
-        getline(inputFile_LU, line);
-
-        while (getline(inputFile_LU, line)) {
-            if (line.find("---") != std::string::npos || line.find("===") != std::string::npos) {
-                continue;
-            }
-            std::stringstream ss(line);
-            std::string id, name, lastName, userName, password;
-            getline(ss, id, ',');
-            getline(ss, name, ',');
-            getline(ss, lastName, ',');
-            getline(ss, userName, ',');
-            getline(ss, password, ',');
-
-            if (cleanString(UID) == cleanString(id)) {
-                P_ID->setText(QString::fromStdString(cleanString(id)));
-                P_Name->setText(QString::fromStdString(cleanString(name)));
-                P_LastName->setText(QString::fromStdString(cleanString(lastName)));
-                P_UserName->setText(QString::fromStdString(cleanString(userName)));
-                P_Password->setText(QString::fromStdString(cleanString(password)));
-                P_Balance->setText("N/A");
-                P_Fine->setText("N/A");
-                P_UserType->setText("Librarian");
-                P_Balance->setReadOnly(true);
-                P_Fine->setReadOnly(true);
-                inputFile_LU.close();
-                return true;
-            }
+        for (const auto& l : updatedLines) {
+            outputFile << l << endl;
         }
-        inputFile_LU.close();
+        outputFile.close();
+
+        if (choice == R_USER) {
+            string borrowPath = settings.value("Paths/BorrowDir").toString().toStdString() + userID + ".csv";
+            string reservePath = settings.value("Paths/ReserveDir").toString().toStdString() + userID + ".csv";
+            string historyPath = settings.value("Paths/LoanHistoryDir").toString().toStdString() + userID + ".csv";
+
+            if (fs::remove(borrowPath)) Logger::getInstance().log(DEBUG, "UserDelete", "Deleted borrow file: " + borrowPath);
+            if (fs::remove(reservePath)) Logger::getInstance().log(DEBUG, "UserDelete", "Deleted reserve file: " + reservePath);
+            if (fs::remove(historyPath)) Logger::getInstance().log(DEBUG, "UserDelete", "Deleted history file: " + historyPath);
+        }
+
+        Logger::getInstance().log(INFO, "UserDelete", "Successfully deleted user ID: " + userID);
+        return true;
     }
+
+    Logger::getInstance().log(WARNING, "UserDelete", "Could not delete user ID: " + userID + ". User not found.");
     return false;
 }
 
-bool Librarian::editUser(string& p_uid, const string& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine) {
-    bool pass = false;
-    bool pass_1 = false;
+///complete
+void RegularUser::removeUserFromReservationQueues(const string& UID) {
+    Logger::getInstance().log(INFO, "UserDelete", "Starting removal of user " + UID + " from all reservation queues.");
 
-    Librarian::deleteUser(p_uid, input) ? pass = true : pass = false;
-    if(!pass) { return pass; }
-    pass = false;
-    int choice = stoi(input);
-    switch(choice) {
-        case 1: {
-            setUserIDManual(p_uid);
-            setFirstName(p_name);
-            setLastName(p_lastName);
-            setUserName(p_userName);
-            setPassword(p_password);
-            setBalance(stod(p_balance));
-            setFine(stod(p_fine));
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string reserveDirPath = settings.value("Paths/ReserveDir").toString().toStdString();
+    string userReserveFile = reserveDirPath + UID + ".csv";
 
-            fstream outputFile_main("CSVs Files/General/RegularUsers.csv", ios::in);
-            bool empty_main = (outputFile_main.peek() == ifstream::traits_type::eof());
-            outputFile_main.close();
+    vector<string> reservedBookIDs;
+    fstream inputFile(userReserveFile, ios::in);
+    if (inputFile.is_open()) {
+        string line;
+        getline(inputFile, line);
+        getline(inputFile, line);
 
-            fstream outputFileAdd_main("CSVs Files/General/RegularUsers.csv", ios::app);
-            if (outputFileAdd_main.is_open()) {
-                if (empty_main) {
-                    outputFileAdd_main << "User_ID,FirstName,LastName,UserName,Password,Balance,Fines\n";
-                    outputFileAdd_main << string(89, '-') << '\n';
-                }
-                outputFileAdd_main << id << ","
-                                   << firstName << ","
-                                   << lastName << ","
-                                   << username << ","
-                                   << password << ","
-                                   << to_string(balance) << ","
-                                   << to_string(fine) << "\n";
-
-                outputFileAdd_main.close();
-                pass = true;
-            }
-
-            fstream outputFile("CSVs Files/Regular Users/" + id + ".csv", ios::in);
-            bool empty = (outputFile.peek() == ifstream::traits_type::eof());
-            outputFile.close();
-
-            fstream outputFileAdd("CSVs Files/Regular Users/" + id + ".csv", ios::app);
-            if (outputFileAdd.is_open()) {
-                if (empty) {
-                    outputFileAdd << "User_ID,FirstName,LastName,UserName,Password,Balance,Fines\n";
-                    outputFileAdd << string(89, '-') << '\n';
-                }
-                outputFileAdd << id << ","
-                              << firstName << ","
-                              << lastName << ","
-                              << username << ","
-                              << password << ","
-                              << to_string(balance) << ","
-                              << to_string(fine) << "\n";
-
-                outputFileAdd << string(64, '=') << '\n';
-                outputFileAdd.close();
-                pass_1 = true;
-            }
-            break;
+        while (getline(inputFile, line)) {
+            if (line.empty()) continue;
+            reservedBookIDs.push_back(line.substr(0, line.find(',')));
         }
-        case 2: {
-            setUserIDManual(p_uid);
-            setFirstName(p_name);
-            setLastName(p_lastName);
-            setUserName(p_userName);
-            setPassword(p_password);
+        inputFile.close();
+    } else {
+        Logger::getInstance().log(WARNING, "UserDelete", "User " + UID + " had no reservation file to process.");
+        return;
+    }
 
-            fstream inputFile_main("CSVs Files/General/Librarians.csv", ios::in);
-            bool empty_main = (inputFile_main.peek() == ifstream::traits_type::eof());
-            inputFile_main.close();
+    if (reservedBookIDs.empty()) {
+        Logger::getInstance().log(DEBUG, "UserDelete", "User " + UID + " had no active reservations.");
+        return;
+    }
 
-            fstream outputFileAdd_main("CSVs Files/General/Librarians.csv", ios::app);
-            if (outputFileAdd_main.is_open()) {
-                if (empty_main) {
-                    outputFileAdd_main << "User_ID,FirstName,LastName,UserName,Password\n";
-                    outputFileAdd_main << string(64, '-') << '\n';
-                }
-                outputFileAdd_main << id << ","
-                                   << firstName << ","
-                                   << lastName << ","
-                                   << username << ","
-                                   << password << "\n";
+    string bookQueuePath = settings.value("Paths/BookIDs").toString().toStdString();
 
-                outputFileAdd_main.close();
-                pass = true;
+    for (const auto& bookID : reservedBookIDs) {
+        string bookQueueFile = bookQueuePath + bookID + ".csv";
+        vector<string> lines;
+        string line;
+
+        fstream bookInput(bookQueueFile, ios::in);
+        if (!bookInput.is_open()) {
+            Logger::getInstance().log(WARNING, "UserDelete", "Could not open reservation queue file for book: " + bookID);
+            continue;
+        }
+        while (getline(bookInput, line)) {
+            lines.push_back(line);
+        }
+        bookInput.close();
+
+        ofstream bookOutput(bookQueueFile, ios::out | ios::trunc);
+        if (!bookOutput.is_open()) {
+            Logger::getInstance().log(ERROR, "UserDelete", "Could not open reservation queue file for writing: " + bookID);
+            continue;
+        }
+        for (const auto& current_line : lines) {
+            if (current_line.rfind(UID, 0) != 0) {
+                bookOutput << current_line << "\n";
             }
+        }
+        bookOutput.close();
+        Logger::getInstance().log(DEBUG, "UserDelete", "Removed user " + UID + " from reservation queue for book " + bookID);
+    }
+}
+
+///complete
+bool Librarian::search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_Name, QLineEdit *P_LastName, QLineEdit *P_UserName, QLineEdit *P_Password, QLineEdit *P_Balance, QLineEdit *P_Fine, QLabel *P_UserType) {
+    Logger::getInstance().log(INFO, "UserEdit", "Searching for user with ID: " + UID + " to edit.");
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    const vector<string> userFiles = {
+        settings.value("Paths/UserFile", "CSVs Files/General/RegularUsers.csv").toString().toStdString(),
+        settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString()
+    };
+
+    for (const auto& filePath : userFiles) {
+        fstream inputFile(filePath, ios::in);
+        if (!inputFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UserEdit", "Failed to open user data file: " + filePath);
+            continue;
+        }
+
+        string line;
+        getline(inputFile, line);
+        getline(inputFile, line);
+
+        while (getline(inputFile, line)) {
+            stringstream ss(line);
+            string id, name, lastName, userName, password, balance, fine;
+
+            getline(ss, id, ',');
+            if (cleanString(UID) != cleanString(id)) {
+                continue;
+            }
+
+            bool isRegularUser = (filePath.find("RegularUsers") != string::npos);
+
+            getline(ss, name, ',');
+            getline(ss, lastName, ',');
+            getline(ss, userName, ',');
+            getline(ss, password, ',');
+
+            P_ID->setText(QString::fromStdString(cleanString(id)));
+            P_Name->setText(QString::fromStdString(cleanString(name)));
+            P_LastName->setText(QString::fromStdString(cleanString(lastName)));
+            P_UserName->setText(QString::fromStdString(cleanString(userName)));
+            P_Password->setText(QString::fromStdString(cleanString(password)));
+
+            if (isRegularUser) {
+                getline(ss, balance, ',');
+                getline(ss, fine, ',');
+                P_UserType->setText("Regular User");
+                P_Balance->setText(QString::fromStdString(doubleFormat(cleanString(balance)) + " $"));
+                P_Fine->setText(QString::fromStdString(doubleFormat(cleanString(fine)) + " $"));
+                P_Balance->setReadOnly(false);
+                P_Fine->setReadOnly(false);
+            } else {
+                P_UserType->setText("Librarian");
+                P_Balance->setText("N/A");
+                P_Fine->setText("N/A");
+                P_Balance->setReadOnly(true);
+                P_Fine->setReadOnly(true);
+            }
+
+            inputFile.close();
+            Logger::getInstance().log(DEBUG, "UserEdit", "Found user " + UID + ". Populating UI for edit.");
+            return true;
+        }
+        inputFile.close();
+    }
+
+    Logger::getInstance().log(WARNING, "UserEdit", "User with ID '" + UID + "' was not found in any file.");
+    return false;
+}
+
+///complete
+bool Librarian::editUser(string& p_uid, const General& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine) {
+
+    Logger::getInstance().log(INFO, "UserEdit", "Attempting to save edits for user ID: " + p_uid);
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath;
+
+    if (input == R_USER) {
+        filePath = settings.value("Paths/UserFile").toString().toStdString();
+    } else if (input == L_USER) {
+        filePath = settings.value("Paths/LibrarianFile").toString().toStdString();
+    } else {
+        Logger::getInstance().log(ERROR, "UserEdit", "Invalid user type provided for edit operation.");
+        return false;
+    }
+
+    vector<string> lines;
+    string line;
+    bool userFound = false;
+
+    fstream inputFile(filePath, ios::in);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "UserEdit", "Could not open user file for editing: " + filePath);
+        return false;
+    }
+    while (getline(inputFile, line)) {
+        lines.push_back(line);
+    }
+    inputFile.close();
+
+    for (size_t i = 0; i < lines.size(); ++i) {
+        stringstream ss(lines[i]);
+        string currentId;
+        getline(ss, currentId, ',');
+
+        if (cleanString(currentId) == cleanString(p_uid)) {
+            userFound = true;
+
+            stringstream updatedLine;
+            if (input == R_USER) {
+                updatedLine << p_uid << "," << p_name << "," << p_lastName << "," << p_userName << ","
+                            << p_password << "," << p_balance << "," << p_fine;
+            } else {
+                updatedLine << p_uid << "," << p_name << "," << p_lastName << "," << p_userName << "," << p_password;
+            }
+
+            lines[i] = updatedLine.str();
             break;
         }
     }
-    if(pass && pass_1) {
-        return true;
-    } else { return false; }
+
+    if (!userFound) {
+        Logger::getInstance().log(ERROR, "UserEdit", "Could not save changes. User ID " + p_uid + " not found in file.");
+        return false;
+    }
+
+    ofstream outputFile(filePath, ios::out | ios::trunc);
+    if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "UserEdit", "Could not open user file for writing changes.");
+        return false;
+    }
+    for (const auto& l : lines) {
+        outputFile << l << endl;
+    }
+    outputFile.close();
+
+    Logger::getInstance().log(INFO, "UserEdit", "Successfully saved changes for user " + p_uid);
+    return true;
 }
 
 bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice, const double& amount) {
@@ -1961,6 +1999,7 @@ bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice
             break;
         }
     }
+
 
     if (!userFound) {
         cout << "Error: User with ID " << userID << " not found." << endl;
