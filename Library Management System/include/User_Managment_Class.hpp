@@ -17,6 +17,8 @@ struct UserFineData {
 };
 
 class RegularUser {
+    private:
+        void processReservationFile(const string& filePath, const bool& loadToQueue);
     protected:
         string firstName;
         string lastName;

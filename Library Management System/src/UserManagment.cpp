@@ -78,16 +78,6 @@ const string getRate(const string& p_sum, const string& p_count) {
     return result;
 }
 
-string getUserPathFile(const string &uid) {
-    string userFilePath;
-    if (uid.rfind("UI", 0) == 0) {
-        userFilePath = "CSVs Files/Regular Users/Borrow/" + uid + ".csv";
-    } else if (uid.rfind("LI", 0) == 0) {
-        userFilePath = "CSVs Files/Librarians/Borrow/" + uid + ".csv";
-    }
-    return userFilePath;
-}
-
 string doubleFormat(const string& number_string) {
 
     double number;
@@ -429,9 +419,15 @@ void RegularUser::showBorrow(const string& UID, QTableWidget *table) {
     inputFile.close();
 }
 
+///complete
 void RegularUser::showReservations(const string& UID, QTableWidget *table) {
-    string userPathFile = "CSVs Files/Regular Users/Reserve/" + UID + ".csv";
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string reserveDirPath = settings.value("Paths/ReserveDir", "CSVs Files/Regular Users/Reserve/").toString().toStdString();
+    string userPathFile = reserveDirPath + UID + ".csv";
 
+    Logger::getInstance().log(INFO, "UserActivity", "Loading reservation list for user: " + UID);
+
+    table->setRowCount(0);
     fstream inputFile(userPathFile, ios::in);
     if (inputFile.is_open()) {
         string h1, h2, line, id, timeStamp, title, writer, category, published;
@@ -453,11 +449,21 @@ void RegularUser::showReservations(const string& UID, QTableWidget *table) {
             getline(tt, category, ',');
             getline(tt, published, ',');
 
-            string date = timeStamp.substr(0, 10);
-            string time = timeStamp.substr(11, 2) + ":" + timeStamp.substr(14, 2);
+            string date = "N/A", time = "N/A";
+            if (timeStamp.length() >= 16) {
+                date = timeStamp.substr(0, 10);
+                time = timeStamp.substr(11, 2) + ":" + timeStamp.substr(14, 2);
+            }
 
             int row = table->rowCount();
             table->insertRow(row);
+
+            if (type == "CSVs Files/Book/AddTextBook.csv") {
+                table->setItem(row, 0, new QTableWidgetItem("Text Book"));
+            } else if (type == "CSVs Files/Book/AddMagazine.csv") {
+                table->setItem(row, 0, new QTableWidgetItem("Magazine"));
+            }
+
             table->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(cleanString(id))));
             table->setItem(row, 2, new QTableWidgetItem(QString::fromStdString(cleanString(title))));
             table->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(cleanString(writer))));
@@ -466,15 +472,11 @@ void RegularUser::showReservations(const string& UID, QTableWidget *table) {
             table->setItem(row, 6, new QTableWidgetItem(QString::fromStdString(cleanString(date))));
             table->setItem(row, 7, new QTableWidgetItem(QString::fromStdString(cleanString(time))));
 
-            if (type == "CSVs Files/Book/AddTextBook.csv") {
-
-                table->setItem(row, 0, new QTableWidgetItem("Text Book"));
-
-            } else if (type == "CSVs Files/Book/AddMagazine.csv") {
-
-                table->setItem(row, 0, new QTableWidgetItem("Magazine"));
-            }
         }
+    } else {
+        Logger::getInstance().log(WARNING, "UserActivity", "No reservation file found for user: " + UID);
+        table->setRowCount(0);
+        return;
     }
 }
 
@@ -693,35 +695,39 @@ void RegularUser::reserveQueueCount(QTableWidget *table) {
 
 //========================================================
 // borrow and reservation section
+///complete
 bool RegularUser::reserveBook(const string& BID, const string& UID) {
 
-    if (UID.rfind("UI", 0) != 0 && UID.rfind("LI", 0) != 0) { return false; }
+    string bookFilePath = settings.value("Paths/BookIDs").toString().toStdString() + BID + ".csv";
+    string userFilePath = settings.value("Paths/ReserveDir").toString().toStdString() + UID + ".csv";
 
     string infoLine_book = UID + "," + get_timestamp();
     string infoLine_user = BID + "," + get_timestamp();
-    string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
-    string userFilePath;
-
-    if (UID.rfind("UI", 0) == 0) {
-        userFilePath = "CSVs Files/Regular Users/Reserve/" + UID + ".csv";
-    } else {
-        userFilePath = "CSVs Files/Librarians/Reserve/" + UID + ".csv";
-    }
 
     ifstream bookCheck(bookFilePath);
-    if (!bookCheck.is_open()) { return false; }
+    if (!bookCheck.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookReserve", "Failed to open book file: " + bookFilePath);
+        return false;
+    }
     bookCheck.close();
 
     ifstream userCheck(userFilePath);
-    if (!userCheck.is_open()) { return false; }
+    if (!userCheck.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookReserve", "Failed to open user file: " + userFilePath);
+        return false;
+    }
     userCheck.close();
 
     ofstream bookFile(bookFilePath, ios::app);
-    if (!bookFile.is_open()) { return false; }
+    if (!bookFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookReserve", "Failed to open book file for writing: " + bookFilePath);
+        return false;
+    }
 
     ofstream userFile(userFilePath, ios::app);
     if (!userFile.is_open()) {
         bookFile.close();
+        Logger::getInstance().log(CRITICAL, "BookReserve", "Failed to open user file for writing: " + userFilePath);
         return false;
     }
 
@@ -733,13 +739,33 @@ bool RegularUser::reserveBook(const string& BID, const string& UID) {
     return true;
 }
 
+///complete
 bool RegularUser::loadReservations(const string& BID, const string& UID) {
-    string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
-    string header1, header2;
-    vector<string> reservations;
+    string bookReservePath = settings.value("Paths/BookIDs").toString().toStdString();
+    string userReservePath = settings.value("Paths/ReserveDir").toString().toStdString();
 
-    fstream inputFile(bookFilePath, ios::in);
-    if (!inputFile.is_open()) { return false; }
+    string bookFilePath = bookReservePath + BID + ".csv";
+    string userFilePath = userReservePath + UID + ".csv";
+
+    processReservationFile(bookFilePath, true);
+    processReservationFile(userFilePath, false);
+
+    return true;
+}
+
+///complete
+void RegularUser::processReservationFile(const string& filePath, const bool& loadToQueue) {
+    vector<string> reservations;
+    string header1, header2;
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    int expiryHours = settings.value("LibraryRules/ReservationExpiryHours", 24).toInt();
+
+    ifstream inputFile(filePath);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(ERROR, "Reservations", "Could not open reservation file for reading: " + filePath);
+        return;
+    }
 
     getline(inputFile, header1);
     getline(inputFile, header2);
@@ -751,226 +777,208 @@ bool RegularUser::loadReservations(const string& BID, const string& UID) {
     }
     inputFile.close();
 
-    if (!reservations.empty()) {
+    while (!reservations.empty()) {
         stringstream ss(reservations.front());
         string id, timestamp;
         getline(ss, id, ',');
         getline(ss, timestamp);
 
-        if (timeDiff(timestamp) > 24) {
+        if (timeDiff(timestamp) > expiryHours) {
             reservations.erase(reservations.begin());
-
-            for (int i = 0; i < reservations.size(); ++i) {
-                stringstream line_ss(reservations[i]);
-                string current_id;
-                getline(line_ss, current_id, ',');
-                reservations[i] = current_id + "," + get_timestamp();
-            }
-            if (reservations.empty()) {
-                Book::change_return_Availiblity(2,BID, true);
-            }
+            Logger::getInstance().log(INFO, "Reservations", "Removed expired reservation for user '" + id + "' from file: " + filePath);
+        } else {
+            break;
         }
     }
-    while(!this->reserve_queue.empty()) { this->reserve_queue.pop();}
 
-    fstream outputFile(bookFilePath, ios::out);
-    if (!outputFile.is_open()) { return false; }
+    for (size_t i = 0; i < reservations.size(); ++i) {
+        stringstream line_ss(reservations[i]);
+        string current_id;
+        getline(line_ss, current_id, ',');
+        reservations[i] = current_id + "," + get_timestamp();
+    }
+
+    ofstream outputFile(filePath);
+    if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "Reservations", "Could not open reservation file for writing: " + filePath);
+        return;
+    }
 
     outputFile << header1 << "\n";
     outputFile << header2 << "\n";
     for (const auto& reservationLine : reservations) {
         outputFile << reservationLine << "\n";
-        stringstream ss(reservationLine);
-        string id;
-        getline(ss, id, ',');
-        this->reserve_queue.push(id);
     }
     outputFile.close();
 
 
-    string userFilePath;
+    if (loadToQueue) {
+        while(!this->reserve_queue.empty()) { this->reserve_queue.pop(); }
 
-    if (UID.rfind("UI", 0) == 0) {
-        userFilePath = "CSVs Files/Regular Users/Reserve/" + UID + ".csv";
-    } else {
-        userFilePath = "CSVs Files/Librarians/Reserve/" + UID + ".csv";
-    }
-    string header_user_1, header_user_2;
-    vector<string> reservations_user;
-
-    fstream inputFile_user(userFilePath, ios::in);
-    if (!inputFile_user.is_open()) { return false; }
-
-    getline(inputFile_user, header_user_1);
-    getline(inputFile_user, header_user_2);
-    string line_user;
-    while (getline(inputFile_user, line_user)) {
-        if (!line_user.empty()) {
-            reservations_user.push_back(line_user);
+        for (const auto& reservationLine : reservations) {
+            std::stringstream ss(reservationLine);
+            std::string id;
+            getline(ss, id, ',');
+            this->reserve_queue.push(id);
         }
+        Logger::getInstance().log(INFO, "Reservations", "Successfully processed and loaded reservation queue for: " + filePath);
     }
-    inputFile_user.close();
+}
 
-    if (!reservations_user.empty()) {
-        stringstream ss(reservations_user.front());
-        string id, timestamp;
-        getline(ss, id, ',');
-        getline(ss, timestamp);
+///complete
+void RegularUser::updateReservationFileAfterBorrow(const string& BID, const string& UID) {
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string bookReservePath = settings.value("Paths/BookIDs").toString().toStdString();
+    string userReservePath = settings.value("Paths/ReserveDir").toString().toStdString();
 
-        if (timeDiff(timestamp) > 24) {
-            reservations_user.erase(reservations_user.begin());
+    {
+        string bookFilePath = bookReservePath + BID + ".csv";
+        string header_book_1, header_book_2;
+        vector<string> reservations_book;
 
-            for (int i = 0; i < reservations_user.size(); ++i) {
-                stringstream line_ss(reservations_user[i]);
-                string current_id;
-                getline(line_ss, current_id, ',');
-                reservations_user[i] = current_id + "," + get_timestamp();
+        ifstream inputFile_book(bookFilePath, ios::in);
+        if (!inputFile_book.is_open()) {
+            Logger::getInstance().log(ERROR, "UpdateReservation", "Could not open book reservation file: " + bookFilePath);
+            return;
+        }
+
+        getline(inputFile_book, header_book_1);
+        getline(inputFile_book, header_book_2);
+        string line_book;
+        while (getline(inputFile_book, line_book)) {
+            if (!line_book.empty()) {
+                reservations_book.push_back(line_book);
             }
         }
+        inputFile_book.close();
+
+        if (!reservations_book.empty()) {
+            reservations_book.erase(reservations_book.begin());
+        }
+
+        for (size_t i = 0; i < reservations_book.size(); ++i) {
+            stringstream line_ss(reservations_book[i]);
+            string current_id;
+            getline(line_ss, current_id, ',');
+            reservations_book[i] = current_id + "," + get_timestamp();
+        }
+
+        ofstream outputFile_book(bookFilePath, ios::out);
+        if (!outputFile_book.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UpdateReservation", "Could not write to book reservation file: " + bookFilePath);
+            return;
+        }
+
+        outputFile_book << header_book_1 << "\n";
+        outputFile_book << header_book_2 << "\n";
+        for (const auto& reservationLine : reservations_book) {
+            outputFile_book << reservationLine << "\n";
+        }
+        outputFile_book.close();
+        Logger::getInstance().log(INFO, "UpdateReservation", "Updated book reservation file: " + bookFilePath);
     }
 
-    fstream outputFile_user(userFilePath, ios::out);
-    if (!outputFile_user.is_open()) { return false; }
+    {
+        string userFilePath = userReservePath + UID + ".csv";
+        string header_user_1, header_user_2;
+        vector<string> reservations_user;
 
-    outputFile_user << header_user_1 << "\n";
-    outputFile_user << header_user_2 << "\n";
-    for (const auto& reservationLine : reservations_user) {
-        outputFile_user << reservationLine << "\n";
+        ifstream inputFile_user(userFilePath, ios::in);
+        if (!inputFile_user.is_open()) {
+            Logger::getInstance().log(ERROR, "UpdateReservation", "Could not open user reservation file: " + userFilePath);
+            return;
+        }
+
+        getline(inputFile_user, header_user_1);
+        getline(inputFile_user, header_user_2);
+        string line_user;
+        while (getline(inputFile_user, line_user)) {
+            if (!line_user.empty()) {
+                reservations_user.push_back(line_user);
+            }
+        }
+        inputFile_user.close();
+
+        reservations_user.erase(remove_if(reservations_user.begin(), reservations_user.end(),
+                                [&](const string& line) { return line.rfind(BID, 0) == 0 })
+                                , reservations_user.end());
+
+        for (size_t i = 0; i < reservations_user.size(); ++i) {
+            stringstream line_ss(reservations_user[i]);
+            string current_id;
+            getline(line_ss, current_id, ',');
+            reservations_user[i] = current_id + "," + get_timestamp();
+        }
+
+        ofstream outputFile_user(userFilePath, ios::out);
+        if (!outputFile_user.is_open()) {
+            Logger::getInstance().log(CRITICAL, "UpdateReservation", "Could not write to user reservation file: " + userFilePath);
+            return;
+        }
+
+        outputFile_user << header_user_1 << "\n";
+        outputFile_user << header_user_2 << "\n";
+        for (const auto& reservationLine : reservations_user) {
+            outputFile_user << reservationLine << "\n";
+        }
+        outputFile_user.close();
+        Logger::getInstance().log(INFO, "UpdateReservation", "Updated user reservation file: " + userFilePath);
     }
-    outputFile_user.close();
-
-    return true;
 }
 
-void RegularUser::updateReservationFileAfterBorrow(const string& BID, const string& UID) {
-
-    string bookFilePath = "CSVs Files/Book/BIDs/" + BID + ".csv";
-    string header_book_1, header_book_2;
-    vector<string> reservations_book;
-    fstream inputFile_book(bookFilePath, ios::in);
-    if (!inputFile_book.is_open()) { return; }
-    getline(inputFile_book, header_book_1);
-    getline(inputFile_book, header_book_2);
-    string line_book;
-    while (getline(inputFile_book, line_book)) {
-        if (!line_book.empty()) {
-            reservations_book.push_back(line_book);
-        }
-    }
-    inputFile_book.close();
-
-    if (!reservations_book.empty()) {
-        reservations_book.erase(reservations_book.begin());
-    }
-    for (size_t i = 0; i < reservations_book.size(); ++i) {
-        stringstream line_ss(reservations_book[i]);
-        string current_id;
-        getline(line_ss, current_id, ',');
-        reservations_book[i] = current_id + "," + get_timestamp();
-    }
-
-    fstream outputFile_book(bookFilePath, ios::out);
-    if (!outputFile_book.is_open()) { return; }
-
-    outputFile_book << header_book_1 << "\n";
-    outputFile_book << header_book_2 << "\n";
-    for (const auto& reservationLine : reservations_book) {
-        outputFile_book << reservationLine << "\n";
-    }
-    outputFile_book.close();
-
-
-    string userFilePath;
-
-    if (UID.rfind("UI", 0) == 0) {
-        userFilePath = "CSVs Files/Regular Users/Reserve/" + UID + ".csv";
-    } else {
-        userFilePath = "CSVs Files/Librarians/Reserve/" + UID + ".csv";
-    }
-    string header_user_1, header_user_2;
-    vector<string> reservations_user;
-    fstream inputFile_user(userFilePath, ios::in);
-    if (!inputFile_user.is_open()) { return; }
-    getline(inputFile_user, header_user_1);
-    getline(inputFile_user, header_user_2);
-    string line_user;
-    while (getline(inputFile_user, line_user)) {
-        if (!line_user.empty()) {
-            reservations_user.push_back(line_user);
-        }
-    }
-    inputFile_user.close();
-
-    if (!reservations_user.empty()) {
-        reservations_user.erase(reservations_user.begin());
-    }
-    for (size_t i = 0; i < reservations_user.size(); ++i) {
-        stringstream line_ss(reservations_user[i]);
-        string current_id;
-        getline(line_ss, current_id, ',');
-        reservations_user[i] = current_id + "," + get_timestamp();
-    }
-
-    fstream outputFile_user(userFilePath, ios::out);
-    if (!outputFile_user.is_open()) { return; }
-
-    outputFile_user << header_user_1 << "\n";
-    outputFile_user << header_user_2 << "\n";
-    for (const auto& reservationLine : reservations_user) {
-        outputFile_user << reservationLine << "\n";
-    }
-    outputFile_user.close();
-}
-
+///complete
 BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
 
     auto borrow = [&](const string& uid, const string& bid) -> BookStatus {
-        double fine;
-        this->moneyManagement(UID,FINE, fine);
-        if(fine > 120) { return FINE; }
-
-        string userFilePath = getUserPathFile(uid);
-        fstream userFile(userFilePath, ios::app);
-        if (!userFile.is_open()) { return FILE_ERROR; }
-
+        double fine = 0.0;
+        this->moneyManagement(uid, FINE, fine);
+        if (fine > 30) {
+            Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + uid + "': Outstanding fine of " + to_string(fine) + " exceeds limit.");
+            return FINE;
+        }
         string bookInfo = Book::getBookInfo(bid);
-        if (bookInfo.empty()) {
-            userFile.close();
+        if (bookInfo.empty()) { return FILE_ERROR; }
+
+        QSettings settings("settings.ini", QSettings::IniFormat);
+        string userFilePath = settings.value("Paths/BorrowDir").toString().toStdString() + uid + ".csv";
+        string path = settings.value("Paths/LoanHistoryDir").toString().toStdString() + uid + ".csv";
+
+        fstream userFile(userFilePath, ios::app);
+        if (!userFile.is_open()) {
+            Logger::getInstance().log(CRITICAL, "BookBorrow", "Failed to open user borrow file for writing: " + userFilePath);
             return FILE_ERROR;
         }
-
         userFile << get_timestamp() << "," << bookInfo << "\n";
         userFile.close();
 
-        string path = "CSVs Files/Regular Users/Loan History/" + uid + ".csv";
         fstream userFile_loanHistory(path, ios::app);
-        if (!userFile_loanHistory.is_open()) { return FILE_ERROR; }
+        if (!userFile_loanHistory.is_open()) {
+            Logger::getInstance().log(CRITICAL, "BookBorrow", "Failed to open loan history file for writing: " + path);
 
-        if (bookInfo.empty()) {
+        } else {
+            userFile_loanHistory << get_timestamp() << "," << bookInfo << "\n";
             userFile_loanHistory.close();
-            cout << "b\n";
-            return FILE_ERROR;
         }
-
-        userFile_loanHistory << get_timestamp() << "," << bookInfo << "\n";
-        userFile_loanHistory.close();
 
         Book::change_return_Availiblity(2, bid, false);
         Book::increment_decrement_function(bid, BORROW, ADD);
-
         if (!this->reserve_queue.empty()) {
             this->updateReservationFileAfterBorrow(bid, uid);
         }
+
+        Logger::getInstance().log(INFO, "BookBorrow", "User '" + uid + "' successfully borrowed book '" + bid + "'.");
         return SUCCESS;
     };
 
     string type = Book::findFileForBID(BID);
-
-    if(type == "CSVs Files/Book/AddReferenceBook.csv") {
+    if (type.find("AddReferenceBook.csv") != string::npos) {
+        Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + UID + "': Book '" + BID + "' is a non-borrowable Reference Book.");
         return IMPOSSIBLE;
     }
 
-    string userFilePath = getUserPathFile(UID);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string userFilePath = settings.value("Paths/BorrowDir", "CSVs Files/Regular Users/Borrow/").toString().toStdString() + UID + ".csv";
+
     fstream inputFile(userFilePath, ios::in);
     if (inputFile.is_open()) {
         string line;
@@ -978,29 +986,38 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         getline(inputFile, line);
 
         while (getline(inputFile, line)) {
-            if (line.find(BID) != string::npos) {
+            stringstream ss(line);
+            string timestamp, bookId;
+
+            getline(ss, timestamp, ',');
+            getline(ss, bookId, ',');
+
+            if (cleanString(bookId) == cleanString(BID)) {
                 inputFile.close();
-                cout << "c\n";
+                Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + UID + "': Book '" + BID + "' is already in their inventory.");
                 return INBORROW;
             }
         }
         inputFile.close();
     }
 
-    if (!this->loadReservations(BID, UID)) { return FILE_ERROR; cout << "a\n"; }
+    if (!this->loadReservations(BID, UID)) {
+        Logger::getInstance().log(ERROR, "BookBorrow", "Failed to load reservation data for book '" + BID + "'.");
+        return FILE_ERROR;
+    }
 
     BookStatus availability = Book::change_return_Availiblity(1, BID);
 
     if(!this->reserve_queue.empty()) {
-        if(availability == AVAILABLE && this->reserve_queue.front() == UID) {
+        if(this->reserve_queue.front() == UID) {
+            if(availability == AVAILABLE) {
+                return borrow(UID,BID);
+            } else {
+                Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + UID + "': Their reserved book '" + BID + "' is not yet available.");
+                return RESERVED_NOT_YOUR_TURN;
+            }
 
-            return borrow(UID,BID);
-
-        } else if(availability != AVAILABLE && this->reserve_queue.front() == UID) {
-            return RESERVED_NOT_YOUR_TURN;
-
-        } else if(this->reserve_queue.front() != UID) {
-
+        } else {
             queue<string> temp_queue = this->reserve_queue;
             bool user_in_queue = false;
             while (!temp_queue.empty()) {
@@ -1018,18 +1035,19 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
             }
         }
     }
-
     if (availability != AVAILABLE) {
+        Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + UID + "': Book '" + BID + "' is currently unavailable.");
         return UNAVAILABLE;
     }
-
     return borrow(UID,BID);
 }
 
 //========================================================
 // return and fines section
 BookStatus RegularUser::returnBook(const string& UID, const string& BID, string& input) {
-    string userFilePath = getUserPathFile(UID);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string userFilePath = settings.value("Paths/BorrowDir", "CSVs Files/Regular Users/Borrow/").toString().toStdString() + UID + ".csv";
+
     vector<string> all_borrowed_books;
     string header1, header2, line;
     string timeStamp;

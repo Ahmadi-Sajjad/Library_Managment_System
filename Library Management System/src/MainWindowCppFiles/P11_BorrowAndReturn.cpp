@@ -1,9 +1,12 @@
-#include "Mainwindow_Class.hpp"
-#include <QMainWindow>
-#include "ui_mainwindow.h"
+#include "include/Log_And_Validation_Class.hpp"
 #include "include/Book_Management_Class.hpp"
 #include "include/User_Managment_Class.hpp"
+#include "Mainwindow_Class.hpp"
+#include "ui_mainwindow.h"
+#include <QMainWindow>
 #include <filesystem>
+
+using namespace std;
 
 string cleanString(const string &s);
 
@@ -18,8 +21,10 @@ void MainWindow::on_Back_button_clicked() {
 }
 
 void MainWindow::on_Borrow_button_clicked() {
-    ui->Btable->setColumnCount(8);
+    string title = ui->BsearchInput->text().toStdString();
+    Logger::getInstance().log(INFO, "BookSearch", "User initiated a search for borrowing. Title: '" + title + "'");
 
+    ui->Btable->setColumnCount(9);
     QStringList headers;
     headers << "ID" << "Type" << "Title" << "Writer" << "Category" << "Published" << "Available" << "Issue";
     ui->Btable->setHorizontalHeaderLabels(headers);
@@ -29,8 +34,8 @@ void MainWindow::on_Borrow_button_clicked() {
     if(ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(1);
     }
+
     Book book;
-    std::string title = ui->BsearchInput->text().toStdString();
     book.searchByTitle(title, ui->Btable);
 }
 
@@ -38,8 +43,10 @@ void MainWindow::on_Reserve_button_clicked() {
     ui->label_B->hide();
     ui->label_R->show();
     string uid = ui->userID_regular->text().toStdString();
-    ui->B_R_table->setColumnCount(8);
 
+    Logger::getInstance().log(INFO, "UserActivity", "User '" + uid + "' viewed their reservation list.");
+
+    ui->B_R_table->setColumnCount(8);
     QStringList headers;
     headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Reserve Date" << "Reserve Time";
     ui->B_R_table->setHorizontalHeaderLabels(headers);
@@ -59,8 +66,8 @@ void MainWindow::on_Return_button_clicked() {
     }
 
     string uid = ui->userID_regular->text().toStdString();
-    ui->Rtable->setColumnCount(8);
 
+    ui->Rtable->setColumnCount(8);
     QStringList headers;
     headers << "Book Type" << "ID" << "Title" << "Writer" << "Category" << "Publish Year" << "Pages" << "Rating";
     ui->Rtable->setHorizontalHeaderLabels(headers);
@@ -161,6 +168,8 @@ void MainWindow::on_Bnext_clicked() {
     string uid = ui->userID_regular->text().toStdString();
     if (uid.empty()) { return; }
 
+    Logger::getInstance().log(INFO, "BorrowAction", "User '" + uid + "' initiated borrow attempt for book '" + bid + "'.");
+
     RegularUser user;
     BookStatus result = user.borrowBook(uid, bid);
 
@@ -178,27 +187,33 @@ void MainWindow::on_Bnext_clicked() {
     switch (result) {
         case SUCCESS: {
             ui->bookBorrowed->show();
+            Logger::getInstance().log(INFO, "BorrowResult", "Borrow successful for user '" + uid + "', book '" + bid + "'.");
             break;
         }
         case UNAVAILABLE:
             ui->bookUnavailable->show();
+            Logger::getInstance().log(INFO, "BorrowResult", "Borrow failed: Book '" + bid + "' is unavailable.");
             break;
         case RESERVED_NOT_YOUR_TURN:
             ui->bookUnavailable_2->show();
+            Logger::getInstance().log(INFO, "BorrowResult", "Borrow failed: Book '" + bid + "' is reserved and it is not user '" + uid + "'s turn.");
             break;
         case INBORROW:
             ui->BBookShelf_2->setEnabled(true);
             ui->label_210->setText("The Book is already in your inventory");
             ui->alreadyInInventory->show();
+            Logger::getInstance().log(WARNING, "BorrowResult", "Borrow failed: User '" + uid + "' already has book '" + bid + "' in their inventory.");
             break;
         case IMPOSSIBLE:
             ui->BBookShelf_2->setDisabled(true);
             ui->label_210->setText("You Cannot Borrow a Reference Book");
             ui->alreadyInInventory->show();
+            Logger::getInstance().log(WARNING, "BorrowResult", "Borrow failed: User '" + uid + "' attempted to borrow non-borrowable reference book '" + bid + "'.");
             break;
         case FILE_ERROR:
         case GENERAL_ERROR:
             ui->error_fileSystem->show();
+            Logger::getInstance().log(ERROR, "BorrowResult", "Borrow failed for book '" + bid + "' due to a file system or general error.");
             break;
         case FINE: {
             double fine;
@@ -207,9 +222,11 @@ void MainWindow::on_Bnext_clicked() {
             string finestr = doubleFormat(to_string(fine));
             ui->fine_line_edit_2->clear();
             ui->fine_line_edit_2->setText(QString::fromStdString(finestr));
+            Logger::getInstance().log(WARNING, "BorrowResult", "Borrow failed: User '" + uid + "' has an outstanding fine of " + finestr + ".");
             break;
         }
         default:
+            Logger::getInstance().log(ERROR, "BorrowResult", "Borrow action for book '" + bid + "' resulted in an unknown status.");
             break;
     }
 
