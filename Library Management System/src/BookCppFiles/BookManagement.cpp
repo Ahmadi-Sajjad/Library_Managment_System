@@ -11,7 +11,12 @@
 #include <QHeaderView>
 #include <QSettings>
 #include <exception>
+#include <cstdio>
+#include <filesystem>
+
 using namespace std;
+
+namespace fs = std::filesystem;
 
 int Book::BID = 1000;
 
@@ -649,73 +654,101 @@ void Book::searchByTitle(const string& searchInput, QTableWidget *tableWidget) {
     Logger::getInstance().log(DEBUG, "BookSearch", "Title search found " + to_string(foundCount) + " results.");
 }
 
+///complete
 BookStatus Book::change_return_Availiblity(const int& choice, const string& bid, const bool& makeAvailable) {
-
     string path = findFileForBID(bid);
     if (path.empty()) {
+        Logger::getInstance().log(WARNING, "BookStatus", "Could not find a file for BID '" + bid + "'.");
         return GENERAL_ERROR;
     }
 
     switch(choice) {
-    case 1: {
-        fstream mainFile(path, ios::in);
-        if (!mainFile.is_open()) { return FILE_ERROR; }
-        string line;
-        while(getline(mainFile, line)) {
-            if (line.rfind(bid, 0) == 0) {
-                stringstream ss(line);
-                vector<string> parts;
-                string part;
-                while(getline(ss, part, ',')) { parts.push_back(part); }
-                mainFile.close();
-                if (parts.size() > 6) {
-                    return (parts[6] == "YES") ? AVAILABLE : UNAVAILABLE;
+        case 1: {
+            ifstream mainFile(path);
+            if (!mainFile.is_open()) {
+                Logger::getInstance().log(ERROR, "BookStatus", "GET failed: Could not open book file: " + path);
+                return FILE_ERROR;
+            }
+
+            string line;
+            while(getline(mainFile, line)) {
+                if (line.rfind(bid, 0) == 0) {
+                    stringstream ss(line);
+                    vector<string> parts;
+                    string part;
+                    while(getline(ss, part, ',')) { parts.push_back(part); }
+
+                    mainFile.close();
+
+                    if (parts.size() > 6) {
+                        string status = cleanString(parts[6]);
+                        Logger::getInstance().log(INFO, "BookStatus", "Status for book '" + bid + "' is '" + status + "'.");
+                        return (status == "YES") ? AVAILABLE : UNAVAILABLE;
+                    }
+                    return GENERAL_ERROR;
                 }
             }
+            mainFile.close();
+            Logger::getInstance().log(WARNING, "BookStatus", "GET failed: Book with BID '" + bid + "' not found in file: " + path);
+            return GENERAL_ERROR;
         }
-        mainFile.close();
-        return GENERAL_ERROR;
-    }
-    case 2: {
-        string tempPath = "CSVs Files/Book/temp_status_change.csv";
-        fstream mainFile(path, ios::in);
-        fstream tempFile(tempPath, ios::out);
-        if (!mainFile.is_open() || !tempFile.is_open()) { return FILE_ERROR; }
 
-        string status = makeAvailable ? "YES" : "NO";
-        string line;
-        bool found = false;
-        while(getline(mainFile, line)) {
-            if (line.rfind(bid, 0) == 0) {
-                found = true;
-                stringstream line_ss(line);
-                vector<string> parts;
-                string part;
-                while(getline(line_ss, part, ',')) { parts.push_back(part); }
-                if (parts.size() > 6) { parts[6] = status; }
-                for (size_t i = 0; i < parts.size(); ++i) {
-                    tempFile << parts[i] << (i == parts.size() - 1 ? "" : ",");
+
+        case 2: {
+            string tempPath = "CSVs Files/Book/temp_status_change.csv";
+            ifstream mainFile(path);
+            ofstream tempFile(tempPath);
+
+            if (!mainFile.is_open() || !tempFile.is_open()) {
+                Logger::getInstance().log(CRITICAL, "BookStatus", "SET failed: Could not open files for modification.");
+                return FILE_ERROR;
+            }
+
+            string status = makeAvailable ? "YES" : "NO";
+            string line;
+            bool found = false;
+            while(getline(mainFile, line)) {
+                if (!found && line.rfind(bid, 0) == 0) {
+                    found = true;
+                    stringstream line_ss(line);
+                    vector<string> parts;
+                    string part;
+                    while(getline(line_ss, part, ',')) { parts.push_back(part); }
+
+                    if (parts.size() > 6) { parts[6] = status; }
+
+                    for (size_t i = 0; i < parts.size(); ++i) {
+                        tempFile << parts[i] << (i == parts.size() - 1 ? "" : ",");
+                    }
+                    tempFile << "\n";
+                } else {
+                    tempFile << line << "\n";
                 }
-                tempFile << "\n";
+            }
+            mainFile.close();
+            tempFile.close();
+
+            if (found) {
+                try {
+                    fs::remove(path);
+                    fs::rename(tempPath, path);
+                } catch (const fs::filesystem_error& e) {
+                    Logger::getInstance().log(CRITICAL, "BookStatus", "SET failed during file operation: " + string(e.what()));
+                    return FILE_ERROR;
+                }
+                Logger::getInstance().log(INFO, "BookStatus", "Successfully changed availability for book '" + bid + "' to '" + status + "'.");
+                return SUCCESS;
             } else {
-                tempFile << line << "\n";
+                fs::remove(tempPath);
+                Logger::getInstance().log(WARNING, "BookStatus", "SET failed: Book with BID '" + bid + "' not found in file: " + path);
+                return FILE_ERROR;
             }
         }
-        mainFile.close();
-        tempFile.close();
 
-        if (found) {
-            remove(path.c_str());
-            rename(tempPath.c_str(), path.c_str());
-            return SUCCESS;
-        } else {
-            remove(tempPath.c_str());
-            return FILE_ERROR;
+        default: {
+            Logger::getInstance().log(ERROR, "BookStatus", "Invalid choice provided to function for BID '" + bid + "'.");
+            return GENERAL_ERROR;
         }
-    }
-    default: {
-        return GENERAL_ERROR;
-    }
     }
 }
 
@@ -821,12 +854,16 @@ double Book::fineCalculator(const string& bid, const string& time_stamp) {
     return (fineAmount > 0.0) ? fineAmount : 0.0;
 }
 
+///complete
 void Book::increment_decrement_function(const string& bookID, const BookStatus& type, const BookStatus& choice, const int& amount) {
     string path = findFileForBID(bookID);
     if (path.empty()) { return; }
 
     fstream file(path, ios::in);
-    if (!file.is_open()) { return; }
+    if (!file.is_open()) {
+        Logger::getInstance().log(ERROR, "BookStats", "Could not open book file for reading: " + path);
+        return;
+    }
 
     vector<string> lines;
     string line;
@@ -886,7 +923,7 @@ void Book::increment_decrement_function(const string& bookID, const BookStatus& 
                     }
                     lines[i] = updatedLine.str();
                 } catch (const std::invalid_argument& ia) {
-                    cout << "error converting stoi in increment decrement function" << endl;
+                    Logger::getInstance().log(CRITICAL, "BookStats", "Could not convert '" + parts[index] + "' to a number for BID '" + bookID + "'.");
                     return;
                 }
             }
@@ -901,9 +938,12 @@ void Book::increment_decrement_function(const string& bookID, const BookStatus& 
                 outFile << l << endl;
             }
             outFile.close();
+            Logger::getInstance().log(INFO, "BookStats", "Successfully updated stats for book '" + bookID + "'.");
         } else {
-            cout << "writing in file in increment decrement function failed" << endl;
+            Logger::getInstance().log(CRITICAL, "BookStats", "Failed to open book file for writing: " + path);
         }
+    } else {
+        Logger::getInstance().log(WARNING, "BookStats", "Could not find book '" + bookID + "' in file " + path + " to update stats.");
     }
 }
 
@@ -1017,3 +1057,29 @@ void Book::showAllBooks(QTableWidget *table, const BookStatus& sort_type) {
     Logger::getInstance().log(DEBUG, "BookData", "Finished loading and displaying " + to_string(allBooks.size()) + " books.");
 }
 
+///complete
+int Book::getBorrowCountForUser(const string& uid) {
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string userFilePath = settings.value("Paths/BorrowDir").toString().toStdString() + uid + ".csv";
+
+    ifstream userFile(userFilePath);
+    if (!userFile.is_open()) {
+        Logger::getInstance().log(INFO, "BorrowCount", "User '" + uid + "' has no borrow file. Count is 0.");
+        return 0;
+    }
+
+    int borrowCount = 0;
+    string line;
+    getline(userFile, line);
+    getline(userFile, line);
+
+    while (getline(userFile, line)) {
+        if (!line.empty()) {
+            borrowCount++;
+        }
+    }
+    userFile.close();
+
+    Logger::getInstance().log(INFO, "BorrowCount", "User '" + uid + "' has " + std::to_string(borrowCount) + " books currently borrowed.");
+    return borrowCount;
+}

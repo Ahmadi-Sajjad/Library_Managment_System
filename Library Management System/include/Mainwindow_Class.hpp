@@ -427,6 +427,14 @@ private slots:
 
     void on_OK_3_clicked();
 
+    void on_deleteAccount_clicked();
+
+    void on_DCancel_clicked();
+
+    void on_DConfirm_clicked();
+
+    void on_DOK_clicked();
+
 private:
     void initializeSettings();
 

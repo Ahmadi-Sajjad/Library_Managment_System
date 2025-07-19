@@ -200,28 +200,41 @@ bool RegularUser::doseUserNameExist(const string &usernameInput, const int& choi
     return check;
 }
 
+///complete
 string RegularUser::getUserID(const string& user_Name) {
-    fstream inputFile_RU("CSVs Files/General/RegularUsers.csv", ios::in);
-    if (inputFile_RU.is_open()) {
-        string line;
-        getline(inputFile_RU, line);
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/UserFile").toString().toStdString();
 
-        while (getline(inputFile_RU, line)) {
-            stringstream ss(line);
-            string current_id, first_name, last_name, current_user_name, pass_word;
+    Logger::getInstance().log(INFO, "UserIDLookup", "Attempting to find User ID for regular user: '" + user_Name + "'.");
 
-            getline(ss, current_id, ',');
-            getline(ss, first_name, ',');
-            getline(ss, last_name, ',');
-            getline(ss, current_user_name, ',');
-
-            if (cleanString(current_user_name) == cleanString(user_Name)) {
-                inputFile_RU.close();
-                return cleanString(current_id);
-            }
-        }
-        inputFile_RU.close();
+    fstream inputFile_RU(filePath, ios::in);
+    if (!inputFile_RU.is_open()) {
+        Logger::getInstance().log(ERROR, "UserIDLookup", "Failed to open regular user data file: " + filePath);
+        return "";
     }
+
+    string line;
+    getline(inputFile_RU, line);
+
+    while (getline(inputFile_RU, line)) {
+        stringstream ss(line);
+        string current_id, first_name, last_name, current_user_name;
+
+        getline(ss, current_id, ',');
+        getline(ss, first_name, ',');
+        getline(ss, last_name, ',');
+        getline(ss, current_user_name, ',');
+
+        if (cleanString(current_user_name) == cleanString(user_Name)) {
+            inputFile_RU.close();
+            string foundId = cleanString(current_id);
+            Logger::getInstance().log(INFO, "UserIDLookup", "Found match. Username: '" + user_Name + "' corresponds to ID: '" + foundId + "'.");
+            return foundId;
+        }
+    }
+    inputFile_RU.close();
+
+    Logger::getInstance().log(WARNING, "UserIDLookup", "Regular user '" + user_Name + "' not found in the system.");
     return "";
 }
 
@@ -697,7 +710,7 @@ void RegularUser::reserveQueueCount(QTableWidget *table) {
 // borrow and reservation section
 ///complete
 bool RegularUser::reserveBook(const string& BID, const string& UID) {
-
+    QSettings settings("settings.ini", QSettings::IniFormat);
     string bookFilePath = settings.value("Paths/BookIDs").toString().toStdString() + BID + ".csv";
     string userFilePath = settings.value("Paths/ReserveDir").toString().toStdString() + UID + ".csv";
 
@@ -741,6 +754,7 @@ bool RegularUser::reserveBook(const string& BID, const string& UID) {
 
 ///complete
 bool RegularUser::loadReservations(const string& BID, const string& UID) {
+    QSettings settings("settings.ini", QSettings::IniFormat);
     string bookReservePath = settings.value("Paths/BookIDs").toString().toStdString();
     string userReservePath = settings.value("Paths/ReserveDir").toString().toStdString();
 
@@ -900,7 +914,7 @@ void RegularUser::updateReservationFileAfterBorrow(const string& BID, const stri
         inputFile_user.close();
 
         reservations_user.erase(remove_if(reservations_user.begin(), reservations_user.end(),
-                                [&](const string& line) { return line.rfind(BID, 0) == 0 })
+                                [&](const string& line) { return line.rfind(BID, 0) == 0; })
                                 , reservations_user.end());
 
         for (size_t i = 0; i < reservations_user.size(); ++i) {
@@ -1044,9 +1058,12 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
 
 //========================================================
 // return and fines section
+///complete
 BookStatus RegularUser::returnBook(const string& UID, const string& BID, string& input) {
+
     QSettings settings("settings.ini", QSettings::IniFormat);
-    string userFilePath = settings.value("Paths/BorrowDir", "CSVs Files/Regular Users/Borrow/").toString().toStdString() + UID + ".csv";
+    string userFilePath = settings.value("Paths/BorrowDir").toString().toStdString() + UID + ".csv";
+    string historyFilePath = settings.value("Paths/LoanHistoryDir").toString().toStdString() + UID + ".csv";
 
     vector<string> all_borrowed_books;
     string header1, header2, line;
@@ -1054,6 +1071,7 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID, string&
 
     fstream inputFile(userFilePath, ios::in);
     if (!inputFile.is_open()) {
+        Logger::getInstance().log(ERROR, "BookReturn", "Could not open user borrow file: " + userFilePath);
         return FILE_ERROR;
     }
 
@@ -1069,33 +1087,40 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID, string&
     vector<string> updated_borrow_list;
     bool bookWasFound = false;
     for (const auto& borrowed_line : all_borrowed_books) {
-        if (borrowed_line.find(BID) == string::npos) {
-            updated_borrow_list.push_back(borrowed_line);
+        stringstream ss(borrowed_line);
+        string current_timestamp, current_bid;
+        getline(ss, current_timestamp, ',');
+        getline(ss, current_bid, ',');
 
-        } else {
+        if (cleanString(current_bid) == cleanString(BID)) {
             bookWasFound = true;
-            stringstream ss(borrowed_line);
-            getline(ss, timeStamp, ',');
+            timeStamp = current_timestamp;
+        } else {
+            updated_borrow_list.push_back(borrowed_line);
         }
     }
 
     if (!bookWasFound) {
+        Logger::getInstance().log(WARNING, "BookReturn", "Return failed: User '" + UID + "' has not borrowed book '" + BID + "'.");
         return NOT_BORROWED;
     }
 
-    string historyFilePath = "CSVs Files/Regular Users/Loan History/" + UID + ".csv";
     vector<string> history_lines;
-    string line_1;
 
     fstream inputFile_history(historyFilePath, ios::in);
     if (inputFile_history.is_open()) {
-        while (getline(inputFile_history, line_1)) { if (!line_1.empty()) { history_lines.push_back(line_1); } }
+        string line_1;
+        while (getline(inputFile_history, line_1)) {
+            if (!line_1.empty()) {
+                history_lines.push_back(line_1);
+            }
+        }
         inputFile_history.close();
     }
 
-    for (int i = history_lines.size() - 1; i >= 0; --i) {
-        if (history_lines[i].find(BID) != string::npos) {
-            history_lines[i] += "," + get_timestamp();
+    for (auto& record : history_lines) {
+        if (record.rfind(timeStamp, 0) == 0 && record.find("," + BID + ",") != std::string::npos) {
+            record += "," + get_timestamp();
             break;
         }
     }
@@ -1111,6 +1136,7 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID, string&
 
     fstream outputFile(userFilePath, ios::out);
     if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "BookReturn", "Failed to write to user borrow file: " + userFilePath);
         return FILE_ERROR;
     }
     outputFile << header1 << "\n";
@@ -1120,11 +1146,14 @@ BookStatus RegularUser::returnBook(const string& UID, const string& BID, string&
     }
     outputFile.close();
 
-    double send = Book::fineCalculator(BID, timeStamp);
-    input = doubleFormat(to_string(send));
-    Librarian::add_subtract_fine(UID, ADD, send);
+    double fineAmount = Book::fineCalculator(BID, timeStamp);
+    input = doubleFormat(to_string(fineAmount));
+    if (fineAmount > 0) {
+        Librarian::add_subtract_fine(UID, ADD, fineAmount);
+    }
 
     Book::change_return_Availiblity(2, BID, true);
+    Logger::getInstance().log(INFO, "BookReturn", "User '" + UID + "' successfully returned book '" + BID + "'. Fine assessed: " + input);
 
     return SUCCESS;
 }
@@ -1956,14 +1985,21 @@ bool Librarian::editUser(string& p_uid, const General& input, const string& p_na
     return true;
 }
 
+///complete
 bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice, const double& amount) {
-    string path = "CSVs Files/General/RegularUsers.csv";
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string path = settings.value("Paths/UserFile").toString().toStdString();
+
     vector<string> lines;
     string line;
     bool userFound = false;
 
     fstream inputFile(path, ios::in);
-    if (!inputFile.is_open()) { return false; }
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(ERROR, "FineManagement", "Failed to open user data file for reading: " + path);
+        return false;
+    }
+
     while (getline(inputFile, line)) {
         lines.push_back(line);
     }
@@ -1974,24 +2010,22 @@ bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice
         string uid;
         getline(ss, uid, ',');
 
-        if (uid == userID) {
+        if (cleanString(uid) == cleanString(userID)) {
             userFound = true;
             string firstName, lastName, username, password, balance, fine;
             double currentFine;
 
-            stringstream full_ss(lines[i]);
-            getline(full_ss, uid, ',');
-            getline(full_ss, firstName, ',');
-            getline(full_ss, lastName, ',');
-            getline(full_ss, username, ',');
-            getline(full_ss, password, ',');
-            getline(full_ss, balance, ',');
-            getline(full_ss, fine);
+            getline(ss, firstName, ',');
+            getline(ss, lastName, ',');
+            getline(ss, username, ',');
+            getline(ss, password, ',');
+            getline(ss, balance, ',');
+            getline(ss, fine);
 
             try {
                 currentFine = stod(cleanString(fine));
             } catch (const std::invalid_argument& e) {
-                cout << "Error: Could not convert fine to number for user " << userID << endl;
+                Logger::getInstance().log(CRITICAL, "FineManagement", "Could not convert fine '" + fine + "' to a number for user '" + userID + "'.");
                 return false;
             }
 
@@ -2005,109 +2039,77 @@ bool Librarian::add_subtract_fine(const string& userID, const BookStatus& choice
             }
 
             stringstream updated_line_ss;
-            updated_line_ss << uid << ","
-                            << firstName << ","
-                            << lastName << ","
-                            << username << ","
-                            << password << ","
-                            << balance << ","
-                            << to_string(currentFine);
+            updated_line_ss << uid << "," << firstName << "," << lastName << "," << username << ","
+                            << password << "," << balance << "," << to_string(currentFine);
 
             lines[i] = updated_line_ss.str();
+            Logger::getInstance().log(INFO, "FineManagement", "Updated fine for user '" + userID + "'. New fine: " + std::to_string(currentFine));
             break;
         }
     }
 
 
     if (!userFound) {
-        cout << "Error: User with ID " << userID << " not found." << endl;
+        Logger::getInstance().log(WARNING, "FineManagement", "User with ID '" + userID + "' not found in " + path);
         return false;
     }
 
     ofstream outputFile(path, ios::out | ios::trunc);
-    if (!outputFile.is_open()) { return false; }
+    if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "FineManagement", "Failed to open user data file for writing: " + path);
+        return false;
+    }
 
     for (const auto& l : lines) {
-        outputFile << l << endl;
+        outputFile << l << "\n";
     }
     outputFile.close();
 
     return true;
 }
 
+///complete
 UserLevel Librarian::set_get_level(const string& uid, const General& type, UserLevel newLevel) {
     QSettings settings("settings.ini", QSettings::IniFormat);
-    string filePath = settings.value("Paths/LibrarianFile", "CSVs Files/General/Librarians.csv").toString().toStdString();
+    string filePath = settings.value("Paths/LibrarianFile").toString().toStdString();
 
-    if (type == GET) {
-        ifstream inputFile(filePath);
-        if (!inputFile.is_open()) {
-            Logger::getInstance().log(CRITICAL, "UserDB", "GET level failed: Could not open librarian file at " + filePath);
-            return LEVEL_NOT_FOUND;
-        }
-
-        string line;
-        getline(inputFile, line);
-        getline(inputFile, line);
-
-        while (getline(inputFile, line)) {
-            stringstream ss(line);
-            string currentId, role, part;
-            getline(ss, currentId, ',');
-
-            if (cleanString(currentId) == uid) {
-                getline(ss, part, ',');
-                getline(ss, part, ',');
-                getline(ss, part, ',');
-                getline(ss, part, ',');
-                getline(ss, role, ',');
-
-                inputFile.close();
-                role = cleanString(role);
-
-                if (role == "HeadLibrarian") return HEAD_LIBRARIAN;
-                if (role == "Technician")    return TECHNICIAN;
-                if (role == "Manager")       return MANAGER;
-                if (role == "Assistant")     return ASSISTANT;
-                if (role == "Accountant")    return ACCOUNTANT;
-
-                return LEVEL_NOT_FOUND;
-            }
-        }
+    vector<string> lines;
+    string line;
+    ifstream inputFile(filePath);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "UserDB", "Could not open librarian file at " + filePath);
         return LEVEL_NOT_FOUND;
     }
+    while (getline(inputFile, line)) {
+        lines.push_back(line);
+    }
+    inputFile.close();
 
-    else if (type == SET) {
-        vector<string> lines;
-        string line;
+    for (size_t i = 2; i < lines.size(); ++i) {
+        stringstream ss(lines[i]);
+        vector<string> parts;
+        string part;
 
-        ifstream inputFile(filePath);
-        if (!inputFile.is_open()) {
-            Logger::getInstance().log(CRITICAL, "UserDB", "SET level failed: Could not open librarian file at " + filePath);
-            return LEVEL_NOT_FOUND;
+        while (getline(ss, part, ',')) {
+            parts.push_back(part);
         }
-        while (getline(inputFile, line)) {
-            lines.push_back(line);
-        }
-        inputFile.close();
 
-        bool userFound = false;
-        for (size_t i = 2; i < lines.size(); ++i) {
-            stringstream ss(lines[i]);
-            string currentId;
-            getline(ss, currentId, ',');
+        if (parts.size() > 0 && cleanString(parts[0]) == uid) {
 
-            if (cleanString(currentId) == uid) {
-                userFound = true;
-                vector<string> parts;
-                string part;
-                ss.str(lines[i]);
-                ss.clear();
+            if (type == GET) {
+                if (parts.size() > 5) {
+                    string role = cleanString(parts[5]);
 
-                while (getline(ss, part, ',')) {
-                    parts.push_back(part);
+                    if (role == "Head Librarian") return HEAD_LIBRARIAN;
+                    if (role == "Technician")     return TECHNICIAN;
+                    if (role == "Manager")        return MANAGER;
+                    if (role == "Assistant")      return ASSISTANT;
+                    if (role == "Accountant")     return ACCOUNTANT;
                 }
+                return LEVEL_NOT_FOUND;
+            }
 
+            else if (type == SET) {
                 if (parts.size() > 5) {
                     string newRoleStr = levelToString(newLevel);
                     parts[5] = newRoleStr;
@@ -2117,63 +2119,65 @@ UserLevel Librarian::set_get_level(const string& uid, const General& type, UserL
                         updatedLine << parts[j] << (j == parts.size() - 1 ? "" : ",");
                     }
                     lines[i] = updatedLine.str();
+
+                    ofstream outputFile(filePath);
+                    if (!outputFile.is_open()) {
+                        Logger::getInstance().log(CRITICAL, "UserDB", "SET level failed: Could not open for writing.");
+                        return LEVEL_NOT_FOUND;
+                    }
+                    for (const auto& l : lines) {
+                        outputFile << l << "\n";
+                    }
+                    outputFile.close();
+
                     Logger::getInstance().log(INFO, "UserManagement", "User '" + uid + "' role changed to " + newRoleStr);
+
+                    return DONE;
                 }
-                break;
             }
         }
-
-        if (!userFound) {
-            Logger::getInstance().log(WARNING, "UserManagement", "SET level failed: User '" + uid + "' not found.");
-            return LEVEL_NOT_FOUND;
-        }
-
-        ofstream outputFile(filePath, ios::out | ios::trunc);
-        if (!outputFile.is_open()) {
-            Logger::getInstance().log(CRITICAL, "UserDB", "SET level failed: Could not open librarian file for writing.");
-            return LEVEL_NOT_FOUND;
-        }
-        for (const auto& l : lines) {
-            outputFile << l << endl;
-        }
-        outputFile.close();
-
-        return DONE;
     }
 
+    Logger::getInstance().log(WARNING, "UserManagement", "Action failed: User '" + uid + "' not found.");
     return LEVEL_NOT_FOUND;
 }
 
-string Librarian::getUserID(const string &user_Name){
-    fstream inputFile_L("CSVs Files/General/Librarians.csv", ios::in);
-    if (inputFile_L.is_open()) {
-        string line;
-        getline(inputFile_L, line);
+///complete
+string Librarian::getUserID(const string &user_Name) {
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string filePath = settings.value("Paths/LibrarianFile").toString().toStdString();
 
-        while (getline(inputFile_L, line)) {
-            stringstream ss(line);
-            string current_id, first_name, last_name, current_user_name, pass_word;
+    Logger::getInstance().log(INFO, "UserIDLookup", "Attempting to find User ID for username: '" + user_Name + "'.");
 
-            getline(ss, current_id, ',');
-            getline(ss, first_name, ',');
-            getline(ss, last_name, ',');
-            getline(ss, current_user_name, ',');
-
-            if (cleanString(current_user_name) == cleanString(user_Name)) {
-                inputFile_L.close();
-                return cleanString(current_id);
-            }
-        }
-        inputFile_L.close();
+    fstream inputFile_L(filePath, ios::in);
+    if (!inputFile_L.is_open()) {
+        Logger::getInstance().log(ERROR, "UserIDLookup", "Failed to open librarian data file: " + filePath);
+        return "";
     }
+
+    string line;
+    getline(inputFile_L, line);
+
+    while (getline(inputFile_L, line)) {
+        stringstream ss(line);
+        string current_id, first_name, last_name, current_user_name;
+
+        getline(ss, current_id, ',');
+        getline(ss, first_name, ',');
+        getline(ss, last_name, ',');
+        getline(ss, current_user_name, ',');
+
+        if (cleanString(current_user_name) == cleanString(user_Name)) {
+            inputFile_L.close();
+            string foundId = cleanString(current_id);
+            Logger::getInstance().log(INFO, "UserIDLookup", "Found match. Username: '" + user_Name + "' corresponds to ID: '" + foundId + "'.");
+            return foundId;
+        }
+    }
+    inputFile_L.close();
+
+    Logger::getInstance().log(WARNING, "UserIDLookup", "Username '" + user_Name + "' was not found in the system.");
     return "";
 }
 
 /*====================================================================================================================*/
-
-
-
-
-
-
-

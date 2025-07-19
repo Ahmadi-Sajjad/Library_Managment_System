@@ -120,6 +120,11 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->frame_63->hide();
     ui->frame_64->hide();
 
+    ui->frame_67->hide();
+    ui->frame_68->hide();
+    ui->label_265->hide();
+    ui->label_266->hide();
+
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/Book/BIDs");
@@ -685,7 +690,7 @@ void MainWindow::on_L_logout_clicked() {
     string id = ui->userID_librarian->text().toStdString();
     Logger::getInstance().log(INFO, "Authentication", "Librarian logged out. ID: " + id);
     if (ui->stackedWidget) {
-        ui->stackedWidget->setCurrentIndex(2);
+        ui->stackedWidget->setCurrentIndex(0);
     }
     ui->username_librarian->clear();
     ui->password_librarian->clear();
@@ -756,7 +761,7 @@ void MainWindow::on_R_logout_clicked() {
     string id = ui->userID_regular->text().toStdString();
     Logger::getInstance().log(INFO, "Authentication", "Regular User logged out. ID: " + id);
     if(ui->stackedWidget) {
-        ui->stackedWidget->setCurrentIndex(1);
+        ui->stackedWidget->setCurrentIndex(0);
     }
     ui->username_regular->clear();
     ui->password_regular->clear();
@@ -950,6 +955,72 @@ void MainWindow::on_P8_addBalance_clicked() {
     ui->error_key_2->hide();
     count_5 = 1;
     this->on_menu_clicked();
+}
+
+void MainWindow::on_deleteAccount_clicked() {
+    ui->frame_67->show();
+    ui->frame_menu->setDisabled(true);
+    ui->frame_4->setDisabled(true);
+    ui->menu->setDisabled(true);
+}
+
+void MainWindow::on_DCancel_clicked() {
+    ui->frame_67->hide();
+    this->on_menu_clicked();
+}
+
+void MainWindow::on_DConfirm_clicked() {
+    double fine;
+    Librarian user;
+
+    string id = ui->userID_regular->text().toStdString();
+    int borrowCount = Book::getBorrowCountForUser(id);
+    RegularUser::moneyManagement(id, FINE, fine);
+
+    ui->frame_67->hide();
+    ui->label_265->hide();
+    ui->label_266->hide();
+
+    if(borrowCount > 0) {
+        ui->label_265->clear();
+        ui->label_265->setText("Please Return Borrowed Books First.");
+        ui->label_265->show();
+        ui->frame_68->show();
+        this->on_menu_clicked();
+        return;
+    }
+
+    if(fine > 0) {
+        ui->label_265->clear();
+        ui->label_265->setText("Error: Please Pay Your Fines First.");
+        ui->label_265->show();
+        ui->frame_68->show();
+        this->on_menu_clicked();
+        return;
+    }
+
+    if(user.deleteUser(id, R_USER)) {
+        if(ui->stackedWidget) {
+            ui->stackedWidget->setCurrentIndex(0);
+        }
+        ui->username_regular->clear();
+        ui->frame_menu->setEnabled(true);
+        ui->frame_4->setEnabled(true);
+        ui->menu->setEnabled(true);
+    } else {
+        ui->label_266->clear();
+        ui->label_266->setText("Error: Couldn't Delete Your Account.");
+        ui->label_266->show();
+        ui->frame_68->show();
+    }
+    this->on_menu_clicked();
+}
+
+void MainWindow::on_DOK_clicked() {
+    ui->frame_68->hide();
+    ui->frame_menu->setEnabled(true);
+    ui->frame_4->setEnabled(true);
+    ui->menu->setEnabled(true);
 }
 
 /* -------------------------------------------------------------------------------------------------------*/

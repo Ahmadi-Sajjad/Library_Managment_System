@@ -136,7 +136,9 @@ QStackedWidget {
 #frame_129,
 #frame_130,
 #frame_65,
-#frame_66 {
+#frame_66,
+#frame_67,
+#frame_68 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -267,7 +269,8 @@ background-color: #fdfdfd;
 #label_257,
 #label_258,
 #Skey_error,
-#Srole_error {
+#Srole_error,
+#label_266 {
     color: red;
 }
 /*======================================================*/

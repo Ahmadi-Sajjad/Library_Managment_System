@@ -128,6 +128,8 @@ class Book {
         static void showAllBooks(QTableWidget *table, const BookStatus& sort_type = ALL);
 
         static void advancedSearch(QTableWidget* table, const string& title, const string& writer, const string& category);
+
+        static int getBorrowCountForUser(const string& uid);
 };
 
 class TextBook : public Book {

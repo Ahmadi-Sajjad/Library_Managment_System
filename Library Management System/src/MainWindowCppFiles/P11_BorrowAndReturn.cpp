@@ -475,6 +475,8 @@ void MainWindow::on_Rnext_clicked() {
     string fine = "0";
     if (uid.empty()) { return; }
 
+    Logger::getInstance().log(INFO, "ReturnAction", "User '" + uid + "' initiated return attempt for book '" + bid + "'.");
+
     RegularUser user;
     BookStatus result = user.returnBook(uid, bid, fine);
     fine+= "  $";
@@ -495,15 +497,19 @@ void MainWindow::on_Rnext_clicked() {
         ui->rateing->show();
         ui->fine_line_edit->clear();
         ui->fine_line_edit->setText(QString::fromStdString(fine));
+        Logger::getInstance().log(INFO, "ReturnResult", "Return successful for user '" + uid + "', book '" + bid + "'. Fine: " + fine);
         break;
     case NOT_BORROWED:
         ui->notBorrowed->show();
+        Logger::getInstance().log(WARNING, "ReturnResult", "Return failed: User '" + uid + "' has not borrowed book '" + bid + "'.");
         break;
     case FILE_ERROR:
     case GENERAL_ERROR:
         ui->error_fileSystem->show();
+        Logger::getInstance().log(ERROR, "ReturnResult", "Return failed for book '" + bid + "' due to a file system or general error.");
         break;
     default:
+        Logger::getInstance().log(ERROR, "ReturnResult", "Return action for book '" + bid + "' resulted in an unknown status code.");
         break;
     }
     ui->Rtable->setRowCount(0);
@@ -580,7 +586,6 @@ void MainWindow::on_rate_submit_clicked() {
 }
 
 void MainWindow::updateStarIcons(int rating) {
-
     QList<QToolButton*> stars;
 
     stars.append(ui->star1);
