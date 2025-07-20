@@ -137,6 +137,11 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->BookNotFound->hide();
     ui->reserveCancelSuccess->hide();
 
+    ui->Borrow_Reserve_error->hide();
+    ui->widget_168->hide();
+    ui->label_277->hide();
+    ui->fine_error->hide();
+
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/Book/BIDs");

@@ -5,6 +5,7 @@
 #include "ui_mainwindow.h"
 #include <QMainWindow>
 #include <filesystem>
+#include <QSettings>
 
 using namespace std;
 
@@ -174,6 +175,9 @@ void MainWindow::on_Bnext_clicked() {
     string bid = ui->BbookID_input->text().toStdString();
     string uid = ui->userID_regular->text().toStdString();
     if (uid.empty()) { return; }
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    int borrow = settings.value("LibraryRules/MaxBorrowAmount").toInt();
+    string bookNumber = cleanString(to_string(borrow));
 
     Logger::getInstance().log(INFO, "BorrowAction", "User '" + uid + "' initiated borrow attempt for book '" + bid + "'.");
 
@@ -190,6 +194,9 @@ void MainWindow::on_Bnext_clicked() {
     ui->alreadyInInventory->hide();
     ui->error_fileSystem->hide();
     ui->fine_error->hide();
+    ui->Borrow_Reserve_error->hide();
+    ui->widget_168->hide();
+    ui->label_277->hide();
 
     switch (result) {
         case SUCCESS: {
@@ -198,6 +205,9 @@ void MainWindow::on_Bnext_clicked() {
             break;
         }
         case UNAVAILABLE:
+            ui->label_200->clear();
+            ui->label_200->setText("You Can Reserve it Now");
+            ui->BreserveBook->setEnabled(true);
             ui->bookUnavailable->show();
             Logger::getInstance().log(INFO, "BorrowResult", "Borrow failed: Book '" + bid + "' is unavailable.");
             break;
@@ -216,6 +226,20 @@ void MainWindow::on_Bnext_clicked() {
             ui->label_210->setText("You Cannot Borrow a Reference Book");
             ui->alreadyInInventory->show();
             Logger::getInstance().log(WARNING, "BorrowResult", "Borrow failed: User '" + uid + "' attempted to borrow non-borrowable reference book '" + bid + "'.");
+            break;
+        case RESERVE_QUEUE_FULL:
+            ui->label_200->clear();
+            ui->label_200->setText("Reserve Queue is Full");
+            ui->bookUnavailable->show();
+            ui->BreserveBook->setDisabled(true);
+            Logger::getInstance().log(WARNING, "BorrowResult", "Borrow failed: Book '" + bid + "' is unavailable and its reservation queue is full.");
+            break;
+        case BORROW_AMOUNT_EXCEEDED:
+            ui->Borrow_Reserve_error->show();
+            ui->label_276->clear();
+            ui->label_276->setText((QString::fromStdString(bookNumber) + " Books at a Time"));
+            ui->widget_168->show();
+            Logger::getInstance().log(WARNING, "BorrowResult", "Borrow failed: User '" + uid + "' has reached their maximum borrow limit.");
             break;
         case FILE_ERROR:
         case GENERAL_ERROR:
@@ -348,6 +372,18 @@ void MainWindow::on_MainMenu_7_clicked() {
         ui->stackedWidget_3->setCurrentIndex(0);
     }
     ui->alreadyInInventory->hide();
+}
+
+void MainWindow::on_MainMenu_8_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(7);
+    }
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+    ui->Borrow_Reserve_error->hide();
+    ui->widget_168->hide();
+    ui->label_277->hide();
 }
 
 void MainWindow::on_BreserveBook_clicked() {

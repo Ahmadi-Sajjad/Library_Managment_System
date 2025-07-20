@@ -451,6 +451,8 @@ private slots:
 
     void on_LBookShelf_clicked();
 
+    void on_MainMenu_8_clicked();
+
 private:
     void initializeSettings();
 

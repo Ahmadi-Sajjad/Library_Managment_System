@@ -990,12 +990,6 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         return IMPOSSIBLE;
     }
 
-    int maxBorrows = settings.value("LibraryRules/MaxBorrowAmount").toInt();
-    if (Book::getBorrowCountForUser(UID) >= maxBorrows) {
-        Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + UID + "': They have reached the maximum borrow limit of " + to_string(maxBorrows) + " books.");
-        return BORROW_AMOUNT_EXCEEDED;
-    }
-
     string userFilePath = settings.value("Paths/BorrowDir", "CSVs Files/Regular Users/Borrow/").toString().toStdString() + UID + ".csv";
 
     fstream inputFile(userFilePath, ios::in);
@@ -1018,6 +1012,12 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
             }
         }
         inputFile.close();
+    }
+
+    int maxBorrows = settings.value("LibraryRules/MaxBorrowAmount").toInt();
+    if (Book::getBorrowCountForUser(UID) >= maxBorrows) {
+        Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + UID + "': They have reached the maximum borrow limit of " + to_string(maxBorrows) + " books.");
+        return BORROW_AMOUNT_EXCEEDED;
     }
 
     if (!this->loadReservations(BID, UID)) {

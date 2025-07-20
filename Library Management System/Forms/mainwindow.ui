@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>15</number>
+     <number>4</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -16007,7 +16007,7 @@
           <rect>
            <x>86</x>
            <y>80</y>
-           <width>161</width>
+           <width>171</width>
            <height>31</height>
           </rect>
          </property>
@@ -16115,7 +16115,7 @@
         <property name="geometry">
          <rect>
           <x>220</x>
-          <y>180</y>
+          <y>190</y>
           <width>291</width>
           <height>201</height>
          </rect>
@@ -16454,6 +16454,108 @@
          <property name="text">
           <string>Fine Amout:</string>
          </property>
+        </widget>
+       </widget>
+       <widget class="QFrame" name="Borrow_Reserve_error">
+        <property name="geometry">
+         <rect>
+          <x>220</x>
+          <y>241</y>
+          <width>291</width>
+          <height>150</height>
+         </rect>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Shadow::Raised</enum>
+        </property>
+        <widget class="QPushButton" name="MainMenu_8">
+         <property name="geometry">
+          <rect>
+           <x>80</x>
+           <y>90</y>
+           <width>131</width>
+           <height>41</height>
+          </rect>
+         </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
+         <property name="text">
+          <string>Back to Main Menu</string>
+         </property>
+        </widget>
+        <widget class="QLabel" name="label_277">
+         <property name="geometry">
+          <rect>
+           <x>70</x>
+           <y>30</y>
+           <width>151</width>
+           <height>31</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <family>Segoe UI</family>
+           <pointsize>11</pointsize>
+           <bold>true</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>Reserve Queue is Full</string>
+         </property>
+        </widget>
+        <widget class="QWidget" name="widget_168" native="true">
+         <property name="geometry">
+          <rect>
+           <x>40</x>
+           <y>20</y>
+           <width>221</width>
+           <height>41</height>
+          </rect>
+         </property>
+         <widget class="QLabel" name="label_275">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>-10</y>
+            <width>220</width>
+            <height>31</height>
+           </rect>
+          </property>
+          <property name="font">
+           <font>
+            <family>Segoe UI</family>
+            <pointsize>11</pointsize>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>You Cannot Borrow More Than </string>
+          </property>
+         </widget>
+         <widget class="QLabel" name="label_276">
+          <property name="geometry">
+           <rect>
+            <x>30</x>
+            <y>10</y>
+            <width>150</width>
+            <height>31</height>
+           </rect>
+          </property>
+          <property name="font">
+           <font>
+            <family>Segoe UI</family>
+            <pointsize>11</pointsize>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>Five Books at a Time</string>
+          </property>
+         </widget>
         </widget>
        </widget>
       </widget>
