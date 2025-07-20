@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>4</number>
+     <number>15</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -2000,10 +2000,10 @@
      <widget class="QFrame" name="frame_4">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>190</y>
+        <x>252</x>
+        <y>180</y>
         <width>195</width>
-        <height>281</height>
+        <height>351</height>
        </rect>
       </property>
       <property name="frameShape">
@@ -2016,7 +2016,7 @@
        <property name="geometry">
         <rect>
          <x>2</x>
-         <y>150</y>
+         <y>220</y>
          <width>191</width>
          <height>51</height>
         </rect>
@@ -2039,7 +2039,7 @@
        <property name="geometry">
         <rect>
          <x>2</x>
-         <y>220</y>
+         <y>290</y>
          <width>191</width>
          <height>51</height>
         </rect>
@@ -2062,7 +2062,7 @@
        <property name="geometry">
         <rect>
          <x>2</x>
-         <y>80</y>
+         <y>150</y>
          <width>191</width>
          <height>51</height>
         </rect>
@@ -2101,7 +2101,30 @@
         <cursorShape>PointingHandCursor</cursorShape>
        </property>
        <property name="text">
-        <string>Book Shelf</string>
+        <string>My Book Shelf</string>
+       </property>
+      </widget>
+      <widget class="QPushButton" name="LBookShelf">
+       <property name="geometry">
+        <rect>
+         <x>2</x>
+         <y>80</y>
+         <width>191</width>
+         <height>51</height>
+        </rect>
+       </property>
+       <property name="font">
+        <font>
+         <family>Vazir</family>
+         <pointsize>13</pointsize>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="cursor">
+        <cursorShape>PointingHandCursor</cursorShape>
+       </property>
+       <property name="text">
+        <string>Library Book Shelf</string>
        </property>
       </widget>
      </widget>
@@ -2408,7 +2431,7 @@
        <enum>Qt::Orientation::Horizontal</enum>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_5">
+     <widget class="QPushButton" name="mode">
       <property name="geometry">
        <rect>
         <x>580</x>
@@ -6836,7 +6859,7 @@
          <enum>QTabWidget::TabShape::Rounded</enum>
         </property>
         <property name="currentIndex">
-         <number>0</number>
+         <number>2</number>
         </property>
         <widget class="QWidget" name="search_id">
          <attribute name="title">
@@ -14357,7 +14380,7 @@
           <rect>
            <x>0</x>
            <y>150</y>
-           <width>281</width>
+           <width>261</width>
            <height>31</height>
           </rect>
          </property>
@@ -14439,27 +14462,17 @@
            <rect>
             <x>80</x>
             <y>0</y>
-            <width>201</width>
+            <width>160</width>
             <height>31</height>
            </rect>
           </property>
          </widget>
-        </widget>
-        <widget class="QWidget" name="widget_112" native="true">
-         <property name="geometry">
-          <rect>
-           <x>280</x>
-           <y>150</y>
-           <width>281</width>
-           <height>41</height>
-          </rect>
-         </property>
-         <widget class="QLabel" name="label_178">
+         <widget class="QLabel" name="label_267">
           <property name="geometry">
            <rect>
-            <x>10</x>
-            <y>4</y>
-            <width>41</width>
+            <x>240</x>
+            <y>0</y>
+            <width>16</width>
             <height>31</height>
            </rect>
           </property>
@@ -14472,9 +14485,19 @@
            </font>
           </property>
           <property name="text">
-           <string>Fine:</string>
+           <string>$</string>
           </property>
          </widget>
+        </widget>
+        <widget class="QWidget" name="widget_112" native="true">
+         <property name="geometry">
+          <rect>
+           <x>270</x>
+           <y>150</y>
+           <width>231</width>
+           <height>41</height>
+          </rect>
+         </property>
          <widget class="QWidget" name="widget_113" native="true">
           <property name="geometry">
            <rect>
@@ -14532,9 +14555,51 @@
            <rect>
             <x>50</x>
             <y>0</y>
-            <width>230</width>
+            <width>170</width>
             <height>31</height>
            </rect>
+          </property>
+         </widget>
+         <widget class="QLabel" name="label_268">
+          <property name="geometry">
+           <rect>
+            <x>221</x>
+            <y>0</y>
+            <width>16</width>
+            <height>31</height>
+           </rect>
+          </property>
+          <property name="font">
+           <font>
+            <family>Vazir</family>
+            <pointsize>13</pointsize>
+            <italic>false</italic>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>$</string>
+          </property>
+         </widget>
+         <widget class="QLabel" name="label_269">
+          <property name="geometry">
+           <rect>
+            <x>10</x>
+            <y>0</y>
+            <width>41</width>
+            <height>31</height>
+           </rect>
+          </property>
+          <property name="font">
+           <font>
+            <family>Vazir</family>
+            <pointsize>13</pointsize>
+            <italic>false</italic>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>Fine:</string>
           </property>
          </widget>
         </widget>
@@ -14594,7 +14659,7 @@
          <property name="geometry">
           <rect>
            <x>580</x>
-           <y>70</y>
+           <y>60</y>
            <width>91</width>
            <height>31</height>
           </rect>
@@ -14610,7 +14675,7 @@
          <property name="geometry">
           <rect>
            <x>580</x>
-           <y>110</y>
+           <y>100</y>
            <width>91</width>
            <height>31</height>
           </rect>
@@ -14677,9 +14742,9 @@
         <widget class="QLabel" name="error_lastName">
          <property name="geometry">
           <rect>
-           <x>10</x>
+           <x>100</x>
            <y>80</y>
-           <width>271</width>
+           <width>241</width>
            <height>20</height>
           </rect>
          </property>
@@ -14690,9 +14755,9 @@
         <widget class="QLabel" name="error_name">
          <property name="geometry">
           <rect>
-           <x>290</x>
+           <x>350</x>
            <y>80</y>
-           <width>271</width>
+           <width>221</width>
            <height>20</height>
           </rect>
          </property>
@@ -14703,9 +14768,9 @@
         <widget class="QLabel" name="error_userName">
          <property name="geometry">
           <rect>
-           <x>10</x>
+           <x>100</x>
            <y>130</y>
-           <width>271</width>
+           <width>261</width>
            <height>20</height>
           </rect>
          </property>
@@ -14716,9 +14781,9 @@
         <widget class="QLabel" name="error_password">
          <property name="geometry">
           <rect>
-           <x>290</x>
+           <x>370</x>
            <y>130</y>
-           <width>271</width>
+           <width>211</width>
            <height>20</height>
           </rect>
          </property>
@@ -14729,9 +14794,9 @@
         <widget class="QLabel" name="error_balance">
          <property name="geometry">
           <rect>
-           <x>10</x>
+           <x>80</x>
            <y>180</y>
-           <width>271</width>
+           <width>171</width>
            <height>20</height>
           </rect>
          </property>
@@ -14742,15 +14807,81 @@
         <widget class="QLabel" name="error_fine">
          <property name="geometry">
           <rect>
-           <x>290</x>
+           <x>320</x>
            <y>180</y>
-           <width>271</width>
+           <width>170</width>
            <height>20</height>
           </rect>
          </property>
          <property name="text">
           <string/>
          </property>
+        </widget>
+        <widget class="QWidget" name="widget_151" native="true">
+         <property name="geometry">
+          <rect>
+           <x>508</x>
+           <y>150</y>
+           <width>170</width>
+           <height>51</height>
+          </rect>
+         </property>
+         <widget class="QLabel" name="label_178">
+          <property name="geometry">
+           <rect>
+            <x>10</x>
+            <y>0</y>
+            <width>41</width>
+            <height>31</height>
+           </rect>
+          </property>
+          <property name="font">
+           <font>
+            <family>Vazir</family>
+            <pointsize>13</pointsize>
+            <italic>false</italic>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>Role:</string>
+          </property>
+         </widget>
+         <widget class="QComboBox" name="comboBox_2">
+          <property name="geometry">
+           <rect>
+            <x>55</x>
+            <y>3</y>
+            <width>109</width>
+            <height>24</height>
+           </rect>
+          </property>
+          <item>
+           <property name="text">
+            <string>Head Librarian</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Technician</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Manager</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Assistant</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Accountant</string>
+           </property>
+          </item>
+         </widget>
         </widget>
        </widget>
        <widget class="Line" name="line_29">
@@ -15095,7 +15226,7 @@
         <property name="geometry">
          <rect>
           <x>268</x>
-          <y>300</y>
+          <y>360</y>
           <width>180</width>
           <height>50</height>
          </rect>
@@ -15144,7 +15275,7 @@
         <property name="geometry">
          <rect>
           <x>268</x>
-          <y>360</y>
+          <y>420</y>
           <width>180</width>
           <height>50</height>
          </rect>
@@ -15161,6 +15292,29 @@
         </property>
         <property name="text">
          <string>Back</string>
+        </property>
+       </widget>
+       <widget class="QPushButton" name="AsearchButton">
+        <property name="geometry">
+         <rect>
+          <x>270</x>
+          <y>300</y>
+          <width>180</width>
+          <height>50</height>
+         </rect>
+        </property>
+        <property name="font">
+         <font>
+          <family>Segoe UI</family>
+          <pointsize>11</pointsize>
+          <bold>true</bold>
+         </font>
+        </property>
+        <property name="cursor">
+         <cursorShape>PointingHandCursor</cursorShape>
+        </property>
+        <property name="text">
+         <string>Advanced Search</string>
         </property>
        </widget>
       </widget>
@@ -17268,6 +17422,268 @@
         </widget>
        </widget>
       </widget>
+      <widget class="QWidget" name="AdvanvceSearch">
+       <widget class="QFrame" name="frame_70">
+        <property name="geometry">
+         <rect>
+          <x>10</x>
+          <y>70</y>
+          <width>681</width>
+          <height>430</height>
+         </rect>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Shadow::Raised</enum>
+        </property>
+        <widget class="QTableWidget" name="table_Asearch_2">
+         <property name="geometry">
+          <rect>
+           <x>10</x>
+           <y>160</y>
+           <width>661</width>
+           <height>251</height>
+          </rect>
+         </property>
+        </widget>
+        <widget class="QWidget" name="widget_162" native="true">
+         <property name="geometry">
+          <rect>
+           <x>20</x>
+           <y>20</y>
+           <width>641</width>
+           <height>111</height>
+          </rect>
+         </property>
+         <widget class="QWidget" name="widget_165" native="true">
+          <property name="geometry">
+           <rect>
+            <x>200</x>
+            <y>0</y>
+            <width>211</width>
+            <height>50</height>
+           </rect>
+          </property>
+          <widget class="QLineEdit" name="writerAsearch_2">
+           <property name="geometry">
+            <rect>
+             <x>60</x>
+             <y>0</y>
+             <width>141</width>
+             <height>31</height>
+            </rect>
+           </property>
+          </widget>
+          <widget class="QLabel" name="label_271">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>61</width>
+             <height>31</height>
+            </rect>
+           </property>
+           <property name="font">
+            <font>
+             <family>Vazir</family>
+             <pointsize>13</pointsize>
+             <bold>true</bold>
+            </font>
+           </property>
+           <property name="text">
+            <string>Writer:</string>
+           </property>
+          </widget>
+          <widget class="QLabel" name="errorWriterAsearch_2">
+           <property name="geometry">
+            <rect>
+             <x>60</x>
+             <y>30</y>
+             <width>141</width>
+             <height>20</height>
+            </rect>
+           </property>
+           <property name="text">
+            <string>Please enter the title (a-z)</string>
+           </property>
+          </widget>
+         </widget>
+         <widget class="QWidget" name="widget_166" native="true">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>0</y>
+            <width>201</width>
+            <height>50</height>
+           </rect>
+          </property>
+          <widget class="QLineEdit" name="titleAsearch_2">
+           <property name="geometry">
+            <rect>
+             <x>48</x>
+             <y>0</y>
+             <width>141</width>
+             <height>31</height>
+            </rect>
+           </property>
+          </widget>
+          <widget class="QLabel" name="label_272">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>41</width>
+             <height>31</height>
+            </rect>
+           </property>
+           <property name="font">
+            <font>
+             <family>Vazir</family>
+             <pointsize>13</pointsize>
+             <bold>true</bold>
+            </font>
+           </property>
+           <property name="text">
+            <string>Title:</string>
+           </property>
+          </widget>
+          <widget class="QLabel" name="errorTitleAsearch_2">
+           <property name="geometry">
+            <rect>
+             <x>50</x>
+             <y>30</y>
+             <width>141</width>
+             <height>20</height>
+            </rect>
+           </property>
+           <property name="text">
+            <string>Please enter the title (a-z)</string>
+           </property>
+          </widget>
+         </widget>
+         <widget class="QPushButton" name="searchAsearch_2">
+          <property name="geometry">
+           <rect>
+            <x>520</x>
+            <y>10</y>
+            <width>111</width>
+            <height>30</height>
+           </rect>
+          </property>
+          <property name="text">
+           <string>Search</string>
+          </property>
+         </widget>
+         <widget class="QPushButton" name="BackAsearch_2">
+          <property name="geometry">
+           <rect>
+            <x>520</x>
+            <y>50</y>
+            <width>111</width>
+            <height>30</height>
+           </rect>
+          </property>
+          <property name="text">
+           <string>Back</string>
+          </property>
+         </widget>
+         <widget class="QWidget" name="widget_167" native="true">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>60</y>
+            <width>231</width>
+            <height>50</height>
+           </rect>
+          </property>
+          <widget class="QLineEdit" name="categoryAsearch_2">
+           <property name="geometry">
+            <rect>
+             <x>80</x>
+             <y>0</y>
+             <width>141</width>
+             <height>31</height>
+            </rect>
+           </property>
+          </widget>
+          <widget class="QLabel" name="label_273">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>81</width>
+             <height>31</height>
+            </rect>
+           </property>
+           <property name="font">
+            <font>
+             <family>Vazir</family>
+             <pointsize>13</pointsize>
+             <bold>true</bold>
+            </font>
+           </property>
+           <property name="text">
+            <string>Category:</string>
+           </property>
+          </widget>
+          <widget class="QLabel" name="errorCategoryAsearch_2">
+           <property name="geometry">
+            <rect>
+             <x>80</x>
+             <y>30</y>
+             <width>141</width>
+             <height>20</height>
+            </rect>
+           </property>
+           <property name="text">
+            <string>Please enter the title (a-z)</string>
+           </property>
+          </widget>
+         </widget>
+        </widget>
+        <widget class="Line" name="line_69">
+         <property name="geometry">
+          <rect>
+           <x>-10</x>
+           <y>130</y>
+           <width>701</width>
+           <height>20</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+        </widget>
+       </widget>
+       <widget class="Line" name="line_70">
+        <property name="geometry">
+         <rect>
+          <x>-20</x>
+          <y>6</y>
+          <width>761</width>
+          <height>20</height>
+         </rect>
+        </property>
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+       </widget>
+       <widget class="Line" name="line_71">
+        <property name="geometry">
+         <rect>
+          <x>-20</x>
+          <y>560</y>
+          <width>761</width>
+          <height>20</height>
+         </rect>
+        </property>
+        <property name="orientation">
+         <enum>Qt::Orientation::Horizontal</enum>
+        </property>
+       </widget>
+      </widget>
      </widget>
     </widget>
     <widget class="QWidget" name="P12_book_shelf">
@@ -17331,7 +17747,7 @@
        <rect>
         <x>10</x>
         <y>40</y>
-        <width>151</width>
+        <width>121</width>
         <height>31</height>
        </rect>
       </property>
@@ -17360,6 +17776,148 @@
       <property name="text">
        <string>Back</string>
       </property>
+     </widget>
+     <widget class="QPushButton" name="cancelReservation">
+      <property name="geometry">
+       <rect>
+        <x>489</x>
+        <y>40</y>
+        <width>111</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="cursor">
+       <cursorShape>PointingHandCursor</cursorShape>
+      </property>
+      <property name="text">
+       <string>Cancel Reservation</string>
+      </property>
+     </widget>
+     <widget class="QFrame" name="frame_69">
+      <property name="geometry">
+       <rect>
+        <x>379</x>
+        <y>404</y>
+        <width>311</width>
+        <height>160</height>
+       </rect>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::Shape::StyledPanel</enum>
+      </property>
+      <property name="frameShadow">
+       <enum>QFrame::Shadow::Raised</enum>
+      </property>
+      <widget class="QLabel" name="label_270">
+       <property name="geometry">
+        <rect>
+         <x>20</x>
+         <y>27</y>
+         <width>111</width>
+         <height>21</height>
+        </rect>
+       </property>
+       <property name="font">
+        <font>
+         <family>Segoe UI</family>
+         <pointsize>12</pointsize>
+         <bold>false</bold>
+        </font>
+       </property>
+       <property name="text">
+        <string>Enter Book ID:</string>
+       </property>
+      </widget>
+      <widget class="QLineEdit" name="BbookID_input_reserve">
+       <property name="geometry">
+        <rect>
+         <x>20</x>
+         <y>50</y>
+         <width>191</width>
+         <height>31</height>
+        </rect>
+       </property>
+       <property name="frame">
+        <bool>true</bool>
+       </property>
+       <property name="readOnly">
+        <bool>false</bool>
+       </property>
+      </widget>
+      <widget class="QLabel" name="BookNotFound">
+       <property name="geometry">
+        <rect>
+         <x>28</x>
+         <y>85</y>
+         <width>141</width>
+         <height>20</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>Error: Cancelation Failed.</string>
+       </property>
+      </widget>
+      <widget class="QPushButton" name="CancelReserve">
+       <property name="geometry">
+        <rect>
+         <x>220</x>
+         <y>50</y>
+         <width>71</width>
+         <height>31</height>
+        </rect>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>9</pointsize>
+         <bold>false</bold>
+        </font>
+       </property>
+       <property name="cursor">
+        <cursorShape>PointingHandCursor</cursorShape>
+       </property>
+       <property name="text">
+        <string>Cancel</string>
+       </property>
+      </widget>
+      <widget class="QToolButton" name="closeReserve">
+       <property name="geometry">
+        <rect>
+         <x>283</x>
+         <y>7</y>
+         <width>23</width>
+         <height>23</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>...</string>
+       </property>
+      </widget>
+      <widget class="QLabel" name="id_notFound_book_3">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>130</y>
+         <width>301</width>
+         <height>20</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>*Please Enter Reserved Book's ID to Cancel Reservation</string>
+       </property>
+      </widget>
+      <widget class="QLabel" name="reserveCancelSuccess">
+       <property name="geometry">
+        <rect>
+         <x>28</x>
+         <y>85</y>
+         <width>181</width>
+         <height>20</height>
+        </rect>
+       </property>
+       <property name="text">
+        <string>Reservation Canceled Successfully</string>
+       </property>
+      </widget>
      </widget>
     </widget>
     <widget class="QWidget" name="P13_popularBooks">
@@ -18929,7 +19487,7 @@
        </rect>
       </property>
       <property name="currentIndex">
-       <number>2</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="P1_logManagment">
        <widget class="Line" name="line_60">
@@ -19591,8 +20149,8 @@
  <resources/>
  <connections/>
  <buttongroups>
-  <buttongroup name="buttonGroup"/>
   <buttongroup name="buttonGroup_2"/>
   <buttongroup name="buttonGroup_3"/>
+  <buttongroup name="buttonGroup"/>
  </buttongroups>
 </ui>

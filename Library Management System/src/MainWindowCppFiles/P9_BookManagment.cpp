@@ -42,6 +42,7 @@ void MainWindow::on_Edit_book_clicked() {
 }
 
 void MainWindow::on_listAllBooks_clicked() {
+    isFromRegularUser = false;
     Book::listAllBooks(ui->allBook, NONE);
     if(ui->stackedWidgetnew) {
         ui->stackedWidgetnew->setCurrentIndex(5);
@@ -1575,10 +1576,19 @@ void MainWindow::on_OK_edit_11_clicked() {
 // ==========================================================================
 // page 9 -> 6
 void MainWindow::on_Back_allBook_clicked() {
-    if(ui->stackedWidgetnew) {
-        ui->stackedWidgetnew->setCurrentIndex(0);
-    }
     ui->allBook->setRowCount(0);
+    if(isFromRegularUser) {
+        if(ui->stackedWidgetnew) {
+            ui->stackedWidgetnew->setCurrentIndex(0);
+        }
+        if(ui->stackedWidget) {
+            ui->stackedWidget->setCurrentIndex(7);
+        }
+    } else {
+        if(ui->stackedWidgetnew) {
+            ui->stackedWidgetnew->setCurrentIndex(0);
+        }
+    }
 }
 
 void MainWindow::on_filterAllBook_clicked() {

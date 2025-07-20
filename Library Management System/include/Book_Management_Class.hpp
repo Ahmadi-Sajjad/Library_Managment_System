@@ -130,6 +130,8 @@ class Book {
         static void advancedSearch(QTableWidget* table, const string& title, const string& writer, const string& category);
 
         static int getBorrowCountForUser(const string& uid);
+
+        static int getReservationCount(const string& bid);
 };
 
 class TextBook : public Book {

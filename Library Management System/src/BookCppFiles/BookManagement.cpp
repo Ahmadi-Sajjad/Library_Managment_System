@@ -1083,3 +1083,32 @@ int Book::getBorrowCountForUser(const string& uid) {
     Logger::getInstance().log(INFO, "BorrowCount", "User '" + uid + "' has " + std::to_string(borrowCount) + " books currently borrowed.");
     return borrowCount;
 }
+
+int Book::getReservationCount(const string& bid) {
+
+    QSettings settings("settings.ini", QSettings::IniFormat);
+    string bookReservePath = settings.value("Paths/BookIDs").toString().toStdString();
+    string bookFilePath = bookReservePath + bid + ".csv";
+
+    ifstream inputFile(bookFilePath);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(INFO, "ReservationCount", "Book '" + bid + "' has no reservation file. Count is 0.");
+        return 0;
+    }
+
+    int reservationCount = 0;
+    string line;
+    getline(inputFile, line);
+    getline(inputFile, line);
+
+    while (getline(inputFile, line)) {
+        if (!line.empty()) {
+            reservationCount++;
+        }
+    }
+
+    inputFile.close();
+
+    Logger::getInstance().log(INFO, "ReservationCount", "Book '" + bid + "' has " + std::to_string(reservationCount) + " active reservations.");
+    return reservationCount;
+}

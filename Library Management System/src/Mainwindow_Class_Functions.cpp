@@ -22,6 +22,8 @@ int MainWindow::count_3 = 1;
 int MainWindow::count_4 = 1;
 int MainWindow::count_5 = 1;
 int MainWindow::count_6 = 1;
+int MainWindow::count_7 = 1;
+bool MainWindow::isFromRegularUser = false;
 bool MainWindow::isLightTheme = true;
 
 MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWindow) {
@@ -102,6 +104,10 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->errorWriterAsearch->hide();
     ui->errorCategoryAsearch->hide();
 
+    ui->errorTitleAsearch_2->hide();
+    ui->errorWriterAsearch_2->hide();
+    ui->errorCategoryAsearch_2->hide();
+
     ui->error_name->hide();
     ui->error_lastName->hide();
     ui->error_userName->hide();
@@ -124,6 +130,12 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->frame_68->hide();
     ui->label_265->hide();
     ui->label_266->hide();
+    ui->widget_151->hide();
+
+    ui->cancelReservation->hide();
+    ui->frame_69->hide();
+    ui->BookNotFound->hide();
+    ui->reserveCancelSuccess->hide();
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
@@ -780,6 +792,7 @@ void MainWindow::on_R_borrow_clicked() {
 void MainWindow::on_bookShelf_clicked() {
     ui->label_B->show();
     ui->label_R->hide();
+    ui->cancelReservation->hide();
     string uid = ui->userID_regular->text().toStdString();
     ui->B_R_table->setColumnCount(8);
 
@@ -967,6 +980,9 @@ void MainWindow::on_deleteAccount_clicked() {
 void MainWindow::on_DCancel_clicked() {
     ui->frame_67->hide();
     this->on_menu_clicked();
+    ui->frame_menu->setEnabled(true);
+    ui->frame_4->setEnabled(true);
+    ui->menu->setEnabled(true);
 }
 
 void MainWindow::on_DConfirm_clicked() {
@@ -1023,6 +1039,20 @@ void MainWindow::on_DOK_clicked() {
     ui->menu->setEnabled(true);
 }
 
+void MainWindow::on_LBookShelf_clicked() {
+    isFromRegularUser = true;
+    Book::listAllBooks(ui->allBook, NONE);
+    ui->AcheckBox_1->setChecked(false);
+    ui->AcheckBox_2->setChecked(false);
+    ui->AcheckBox_3->setChecked(false);
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(9);
+    }
+    if(ui->stackedWidgetnew) {
+        ui->stackedWidgetnew->setCurrentIndex(5);
+    }
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 12
 void MainWindow::on_BackBookShelf_clicked() {
@@ -1041,6 +1071,62 @@ void MainWindow::on_BackBookShelf_clicked() {
     ui->B_R_table->setRowCount(0);
     ui->label_B->hide();
     ui->label_R->hide();
+    ui->cancelReservation->hide();
+    ui->frame_69->hide();
+    ui->BbookID_input_reserve->clear();
+    ui->BookNotFound->hide();
+    ui->reserveCancelSuccess->hide();
+    count_7 = 1;
+}
+
+void MainWindow::on_cancelReservation_clicked() {
+    bool check = (count_7 % 2 == 0) ? false : true;
+
+    if(check) {
+        ui->frame_69->show();
+    } else {
+        ui->frame_69->hide();
+    }
+    ui->BbookID_input_reserve->clear();
+    ui->BookNotFound->hide();
+    ui->reserveCancelSuccess->hide();
+    count_7++;
+}
+
+void MainWindow::on_closeReserve_clicked() {
+    ui->frame_69->hide();
+    count_7 = 1;
+    ui->BbookID_input_reserve->clear();
+    ui->BookNotFound->hide();
+    ui->reserveCancelSuccess->hide();
+}
+
+void MainWindow::on_CancelReserve_clicked() {
+    string userID = ui->userID_regular->text().toStdString();
+    string bookID = ui->BbookID_input_reserve->text().toStdString();
+
+    if (userID.empty() || bookID.empty()) {
+        Logger::getInstance().log(WARNING, "CancelReserve", "Attempted to cancel reservation with an empty User ID or Book ID.");
+        return;
+    }
+
+    Logger::getInstance().log(INFO, "CancelReserve", "User '" + userID + "' initiated cancellation for book '" + bookID + "'.");
+
+    bool result = RegularUser::cancelReservation(bookID, userID);
+
+    if(result) {
+        Logger::getInstance().log(INFO, "CancelReserve", "Successfully canceled reservation for user '" + userID + "', book '" + bookID + "'.");
+        ui->reserveCancelSuccess->show();
+        ui->BookNotFound->hide();
+        RegularUser user;
+        user.showReservations(userID, ui->B_R_table);
+    } else {
+        Logger::getInstance().log(ERROR, "CancelReserve", "Cancellation failed for user '" + userID + "', book '" + bookID + "'. Check previous logs for reason.");
+        ui->reserveCancelSuccess->hide();
+        ui->BookNotFound->clear();
+        ui->BookNotFound->setText("Error: Cancelation Failed.");
+        ui->BookNotFound->show();
+    }
 }
 
 /* -------------------------------------------------------------------------------------------------------*/

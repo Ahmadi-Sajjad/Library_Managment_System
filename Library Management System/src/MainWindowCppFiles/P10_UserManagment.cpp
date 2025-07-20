@@ -8,6 +8,20 @@
 
 string cleanString(const string &s);
 
+string levelToString(UserLevel level);
+
+UserLevel stringToLevel(const string& roleStr) {
+    string cleanRole = cleanString(roleStr);
+
+    if (cleanRole == "HeadLibrarian") return HEAD_LIBRARIAN;
+    if (cleanRole == "Technician")    return TECHNICIAN;
+    if (cleanRole == "Manager")       return MANAGER;
+    if (cleanRole == "Assistant")     return ASSISTANT;
+    if (cleanRole == "Accountant")    return ACCOUNTANT;
+
+    return LEVEL_NOT_FOUND;
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 10
 void MainWindow::on_Back_P10_clicked() {
@@ -373,6 +387,11 @@ void MainWindow::on_search_name_2_clicked() {
 
 void MainWindow::on_search_edit_user_clicked() {
     string id = ui->userID_search_edit->text().toStdString();
+    string userID = ui->userID_librarian->text().toStdString();
+
+    UserLevel level = Librarian::set_get_level(userID, GET, TECHNICIAN);
+    UserLevel levelID = Librarian::set_get_level(id, GET, TECHNICIAN);
+
     Logger::getInstance().log(INFO, "UserEdit", "Librarian initiated a search for user ID '" + id + "' to edit.");
 
     Librarian user;
@@ -387,6 +406,25 @@ void MainWindow::on_search_edit_user_clicked() {
         ui->frame_55->show();
         ui->frame_53->hide();
         ui->frame_56->hide();
+
+        if(id.find("LI") != string::npos) {
+            switch(levelID) {
+            case HEAD_LIBRARIAN: ui->comboBox_2->setCurrentIndex(0); break;
+            case TECHNICIAN: ui->comboBox_2->setCurrentIndex(1); break;
+            case MANAGER: ui->comboBox_2->setCurrentIndex(2); break;
+            case ASSISTANT: ui->comboBox_2->setCurrentIndex(3); break;
+            case ACCOUNTANT: ui->comboBox_2->setCurrentIndex(4); break;
+            default:
+                break;
+            }
+        }
+
+        if (level == TECHNICIAN || level == HEAD_LIBRARIAN) {
+            ui->widget_151->show();
+        } else {
+            ui->widget_151->hide();
+        }
+
     } else {
         Logger::getInstance().log(WARNING, "UserEdit", "Search for user ID '" + id + "' found no results.");
         ui->UID_notFound_edit->setText("User Not Found!");
@@ -403,6 +441,7 @@ void MainWindow::on_UID_confirm_edit_clicked() {
     Librarian user;
     bool flag;
     string id = ui->userID_search_edit->text().toStdString();
+
     General choice;
     string userTypeStr;
     string str = id.substr(0,2);
@@ -413,17 +452,16 @@ void MainWindow::on_UID_confirm_edit_clicked() {
     string pass = ui->edit_7->text().toStdString();
     string balance = ui->edit_4->text().toStdString();
     string fine = ui->edit_8->text().toStdString();
+    string role = ui->comboBox_2->currentText().toStdString();
 
     Logger::getInstance().log(INFO, "UserEdit", "Librarian confirmed edits for user ID: " + id);
 
     if(str == "LI") {
         choice = L_USER;
         userTypeStr = "Librarian";
-        cout << "lUser";
     } else if(str == "UI") {
         choice = R_USER;
         userTypeStr = "Regular User";
-        cout << "rUser";
     } else {
         choice = NONE;
         userTypeStr = "Invalid Type";
@@ -481,7 +519,9 @@ void MainWindow::on_UID_confirm_edit_clicked() {
     } else { ui->error_fine->hide(); }
 
     if ((choice != NONE) && isValidName && isValidLastName && isValiduserName && isValidPassword && isValidBalance && isValidFine) {
-        flag = user.editUser(id, choice, name, lastName, userName, pass, balance, fine);
+        UserLevel input = stringToLevel(cleanString(role));
+        flag = user.editUser(id, choice, name, lastName, userName, pass, balance, fine, input);
+        ui->widget_151->hide();
 
         if(flag) {
             Logger::getInstance().log(INFO, "UserEdit", "Successfully saved changes for user ID: " + id);
@@ -489,6 +529,7 @@ void MainWindow::on_UID_confirm_edit_clicked() {
             ui->frame_53->hide();
             ui->frame_56->show();
             ui->name_search_2->clear();
+
         } else {
             Logger::getInstance().log(ERROR, "UserEdit", "editUser method returned false for ID: " + id + ". File write may have failed.");
             ui->UID_notFound_edit->hide();

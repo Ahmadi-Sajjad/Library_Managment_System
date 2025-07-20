@@ -942,6 +942,7 @@ void RegularUser::updateReservationFileAfterBorrow(const string& BID, const stri
 
 ///complete
 BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
+    QSettings settings("settings.ini", QSettings::IniFormat);
 
     auto borrow = [&](const string& uid, const string& bid) -> BookStatus {
         double fine = 0.0;
@@ -953,7 +954,6 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         string bookInfo = Book::getBookInfo(bid);
         if (bookInfo.empty()) { return FILE_ERROR; }
 
-        QSettings settings("settings.ini", QSettings::IniFormat);
         string userFilePath = settings.value("Paths/BorrowDir").toString().toStdString() + uid + ".csv";
         string path = settings.value("Paths/LoanHistoryDir").toString().toStdString() + uid + ".csv";
 
@@ -990,7 +990,12 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
         return IMPOSSIBLE;
     }
 
-    QSettings settings("settings.ini", QSettings::IniFormat);
+    int maxBorrows = settings.value("LibraryRules/MaxBorrowAmount").toInt();
+    if (Book::getBorrowCountForUser(UID) >= maxBorrows) {
+        Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed for user '" + UID + "': They have reached the maximum borrow limit of " + to_string(maxBorrows) + " books.");
+        return BORROW_AMOUNT_EXCEEDED;
+    }
+
     string userFilePath = settings.value("Paths/BorrowDir", "CSVs Files/Regular Users/Borrow/").toString().toStdString() + UID + ".csv";
 
     fstream inputFile(userFilePath, ios::in);
@@ -1045,6 +1050,11 @@ BookStatus RegularUser::borrowBook(const string& UID, const string& BID) {
             if (user_in_queue) {
                 return RESERVED_NOT_YOUR_TURN;
             } else {
+                int maxQueue = settings.value("LibraryRules/MaxReservationQueue", 10).toInt();
+                if (Book::getReservationCount(BID) >= maxQueue) {
+                    Logger::getInstance().log(WARNING, "BookBorrow", "Borrow failed: Book '" + BID + "' is unavailable and its reservation queue is full.");
+                    return RESERVE_QUEUE_FULL;
+                }
                 return UNAVAILABLE;
             }
         }
@@ -1324,6 +1334,74 @@ void RegularUser::showUserFines(QTableWidget *table) {
         table->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(cleanString(doubleFormat(userData.balanceStr))) + " $"));
     }
     Logger::getInstance().log(DEBUG, "UserFineReport", "Successfully displayed " + to_string(users.size()) + " users in the fines report.");
+}
+
+///complete
+bool RegularUser::cancelReservation(const string& BID, const string& UID) {
+    QSettings settings("settings.ini", QSettings::IniFormat);
+
+    string bookReservePath = settings.value("Paths/BookIDs").toString().toStdString();
+    string userReservePath = settings.value("Paths/ReserveDir").toString().toStdString();
+
+    string bookFilePath = bookReservePath + BID + ".csv";
+    string userFilePath = userReservePath + UID + ".csv";
+
+    Logger::getInstance().log(INFO, "CancelReservation", "User '" + UID + "' is attempting to cancel reservation for book '" + BID + "'.");
+
+    bool bookFileUpdated = removeReservationFromFile(bookFilePath, UID);
+    bool userFileUpdated = removeReservationFromFile(userFilePath, BID);
+
+    if (bookFileUpdated && userFileUpdated) {
+        Logger::getInstance().log(INFO, "CancelReservation", "Successfully canceled reservation for user '" + UID + "' and book '" + BID + "'.");
+        return true;
+    } else {
+        Logger::getInstance().log(ERROR, "CancelReservation", "Failed to cancel reservation. Book file status: " + std::string(bookFileUpdated ? "OK" : "Failed") + ", User file status: " + std::string(userFileUpdated ? "OK" : "Failed"));
+        return false;
+    }
+}
+
+///complete
+bool RegularUser::removeReservationFromFile(const string& filePath, const string& idToRemove) {
+    vector<string> lines;
+    string header1, header2, line;
+
+    ifstream inputFile(filePath);
+    if (!inputFile.is_open()) {
+        Logger::getInstance().log(ERROR, "CancelReservation", "Helper failed: Could not open file for reading: " + filePath);
+        return false;
+    }
+    getline(inputFile, header1);
+    getline(inputFile, header2);
+    while (getline(inputFile, line)) {
+        if (!line.empty()) {
+            lines.push_back(line);
+        }
+    }
+    inputFile.close();
+
+    size_t firstSize = lines.size();
+    lines.erase(remove_if(lines.begin(), lines.end(), [&](const string& current_line) {
+                                                        return current_line.rfind(idToRemove, 0) == 0;
+                                                }), lines.end());
+
+    if (lines.size() == firstSize) {
+        Logger::getInstance().log(WARNING, "CancelReservation", "Could not find reservation for '" + idToRemove + "' in file: " + filePath);
+        return false;
+    }
+
+    ofstream outputFile(filePath);
+    if (!outputFile.is_open()) {
+        Logger::getInstance().log(CRITICAL, "CancelReservation", "Helper failed: Could not open file for writing: " + filePath);
+        return false;
+    }
+    outputFile << header1 << "\n";
+    outputFile << header2 << "\n";
+    for (const auto& l : lines) {
+        outputFile << l << "\n";
+    }
+    outputFile.close();
+
+    return true;
 }
 
 /*====================================================================================================================*/
@@ -1891,8 +1969,8 @@ bool Librarian::search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_N
                 getline(ss, balance, ',');
                 getline(ss, fine, ',');
                 P_UserType->setText("Regular User");
-                P_Balance->setText(QString::fromStdString(doubleFormat(cleanString(balance)) + " $"));
-                P_Fine->setText(QString::fromStdString(doubleFormat(cleanString(fine)) + " $"));
+                P_Balance->setText(QString::fromStdString(doubleFormat(cleanString(balance))));
+                P_Fine->setText(QString::fromStdString(doubleFormat(cleanString(fine))));
                 P_Balance->setReadOnly(false);
                 P_Fine->setReadOnly(false);
             } else {
@@ -1915,7 +1993,7 @@ bool Librarian::search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_N
 }
 
 ///complete
-bool Librarian::editUser(string& p_uid, const General& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine) {
+bool Librarian::editUser(string& p_uid, const General& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine, const UserLevel& p_role) {
 
     Logger::getInstance().log(INFO, "UserEdit", "Attempting to save edits for user ID: " + p_uid);
 
@@ -1958,7 +2036,7 @@ bool Librarian::editUser(string& p_uid, const General& input, const string& p_na
                 updatedLine << p_uid << "," << p_name << "," << p_lastName << "," << p_userName << ","
                             << p_password << "," << p_balance << "," << p_fine;
             } else {
-                updatedLine << p_uid << "," << p_name << "," << p_lastName << "," << p_userName << "," << p_password;
+                updatedLine << p_uid << "," << p_name << "," << p_lastName << "," << p_userName << "," << p_password << "," << levelToString(p_role);
             }
 
             lines[i] = updatedLine.str();
@@ -2099,8 +2177,9 @@ UserLevel Librarian::set_get_level(const string& uid, const General& type, UserL
             if (type == GET) {
                 if (parts.size() > 5) {
                     string role = cleanString(parts[5]);
+                    cout << "sending: " <<role << endl;
 
-                    if (role == "Head Librarian") return HEAD_LIBRARIAN;
+                    if (role == "HeadLibrarian") return HEAD_LIBRARIAN;
                     if (role == "Technician")     return TECHNICIAN;
                     if (role == "Manager")        return MANAGER;
                     if (role == "Assistant")      return ASSISTANT;
@@ -2112,6 +2191,7 @@ UserLevel Librarian::set_get_level(const string& uid, const General& type, UserL
             else if (type == SET) {
                 if (parts.size() > 5) {
                     string newRoleStr = levelToString(newLevel);
+                    cout << "getting: " << newRoleStr << endl;
                     parts[5] = newRoleStr;
 
                     stringstream updatedLine;

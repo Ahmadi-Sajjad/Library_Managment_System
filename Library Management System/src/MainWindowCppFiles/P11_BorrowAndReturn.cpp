@@ -42,6 +42,7 @@ void MainWindow::on_Borrow_button_clicked() {
 void MainWindow::on_Reserve_button_clicked() {
     ui->label_B->hide();
     ui->label_R->show();
+    ui->cancelReservation->show();
     string uid = ui->userID_regular->text().toStdString();
 
     Logger::getInstance().log(INFO, "UserActivity", "User '" + uid + "' viewed their reservation list.");
@@ -75,6 +76,12 @@ void MainWindow::on_Return_button_clicked() {
 
     RegularUser user;
     user.showBorrow(uid, ui->Rtable);
+}
+
+void MainWindow::on_AsearchButton_clicked() {
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(5);
+    }
 }
 
 // ==========================================================================
@@ -636,6 +643,59 @@ void MainWindow::on_BBookShelf_5_clicked() {
     ui->Rtable->setRowCount(0);
     if(ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(0);
+    }
+}
+
+// ==========================================================================
+// page 11 -> 6
+void MainWindow::on_BackAsearch_2_clicked() {
+    ui->titleAsearch_2->clear();
+    ui->writerAsearch_2->clear();
+    ui->errorTitleAsearch_2->hide();
+    ui->errorWriterAsearch_2->hide();
+    ui->errorCategoryAsearch_2->hide();
+    ui->categoryAsearch_2->clear();
+    ui->table_Asearch_2->setRowCount(0);
+
+    if(ui->stackedWidget_3) {
+        ui->stackedWidget_3->setCurrentIndex(0);
+    }
+}
+
+void MainWindow::on_searchAsearch_2_clicked() {
+    string title = ui->titleAsearch_2->text().toStdString();
+    string writer = ui->writerAsearch_2->text().toStdString();
+    string category = ui->categoryAsearch_2->text().toStdString();
+
+    Logger::getInstance().log(INFO, "BookSearch", "Advanced search initiated. Criteria -> Title: '" + title + "', Writer: '" + writer + "', Category: '" + category + "'");
+
+    bool allFieldsAreValid = true;
+    if (!title.empty() && !Validation::isValidString(title)) {
+        allFieldsAreValid = false;
+        ui->errorTitleAsearch_2->show();
+        Logger::getInstance().log(WARNING, "BookValidation", "Advanced search failed: Invalid title input.");
+    } else {
+        ui->errorTitleAsearch_2->hide();
+    }
+
+    if (!writer.empty() && !Validation::isValidString(writer)) {
+        allFieldsAreValid = false;
+        ui->errorWriterAsearch_2->show();
+        Logger::getInstance().log(WARNING, "BookValidation", "Advanced search failed: Invalid writer input.");
+    } else {
+        ui->errorWriterAsearch_2->hide();
+    }
+
+    if (!category.empty() && !Validation::isValidString(category)) {
+        allFieldsAreValid = false;
+        ui->errorCategoryAsearch_2->show();
+        Logger::getInstance().log(WARNING, "BookValidation", "Advanced search failed: Invalid category input.");
+    } else {
+        ui->errorCategoryAsearch_2->hide();
+    }
+
+    if (allFieldsAreValid) {
+        Book::advancedSearch(ui->table_Asearch_2, title, writer, category);
     }
 }
 

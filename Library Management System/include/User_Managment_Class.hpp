@@ -19,6 +19,9 @@ struct UserFineData {
 class RegularUser {
     private:
         void processReservationFile(const string& filePath, const bool& loadToQueue);
+
+        static bool removeReservationFromFile(const string& filePath, const string& idToRemove);
+
     protected:
         string firstName;
         string lastName;
@@ -99,6 +102,8 @@ class RegularUser {
         static void reserveQueueCount(QTableWidget *table);
 
         static void removeUserFromReservationQueues(const string& UID);
+
+        static bool cancelReservation(const string& BID, const string& UID);
 };
 
 class Librarian : public RegularUser, public TextBook, public Magazine, public ReferenceBook {
@@ -121,7 +126,7 @@ class Librarian : public RegularUser, public TextBook, public Magazine, public R
 
         bool search_edit_user(const string& UID, QLabel *P_ID, QLineEdit *P_Name, QLineEdit *P_LastName, QLineEdit *P_UserName, QLineEdit *P_Password, QLineEdit *P_Balance, QLineEdit *P_Fine, QLabel *P_UserType);
 
-        bool editUser(string& p_uid, const General& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine);
+        bool editUser(string& p_uid, const General& input, const string& p_name, const string& p_lastName, const string& p_userName, const string& p_password, const string& p_balance, const string& p_fine, const UserLevel& p_role /*= HEAD_LIBRARIAN*/);
 
         static bool add_subtract_fine(const string& userID, const BookStatus& choice, const double& amount);
 
