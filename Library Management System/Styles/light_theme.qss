@@ -141,7 +141,12 @@ QStackedWidget {
 #frame_68,
 #frame_69,
 #frame_70,
-#Borrow_Reserve_error {
+#Borrow_Reserve_error,
+#frame_menu_2,
+#frame_71,
+#frame_72,
+#frame_73,
+#frame_74 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;

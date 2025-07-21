@@ -23,6 +23,7 @@ int MainWindow::count_4 = 1;
 int MainWindow::count_5 = 1;
 int MainWindow::count_6 = 1;
 int MainWindow::count_7 = 1;
+int MainWindow::count_8 = 1;
 bool MainWindow::isFromRegularUser = false;
 bool MainWindow::isLightTheme = true;
 
@@ -141,6 +142,18 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->widget_168->hide();
     ui->label_277->hide();
     ui->fine_error->hide();
+
+    ui->frame_71->hide();
+    ui->frame_72->hide();
+
+    ui->saveChanges->setDisabled(true);
+    ui->loanDaysSpinBox->setMinimum(1);
+    ui->expirySpinBox->setMinimum(1);
+    ui->maxBorrowSpinBox->setMinimum(1);
+    ui->maxReserveSpinBox->setMinimum(0);
+    ui->fineTextBookSpinBox->setMinimum(0.0);
+    ui->fineMagazineSpinBox->setMinimum(0.0);
+    ui->changesSuccess->hide();
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
@@ -389,6 +402,14 @@ void MainWindow::on_login_librarian_login_clicked() {
             }
             ui->librarian_userName->setText(QString::fromStdString(userName));
             ui->userID_librarian->setText(QString::fromStdString(userID));
+
+            ui->frame_menu_2->hide();
+            count_8 = 1;
+
+            string r_role = cleanString(levelToString(Librarian::set_get_level(userID, GET, ACCOUNTANT)));
+            string role = r_role == "HeadLibrarian" ? "Head Librarian" : r_role;
+            ui->librarian_role->clear();
+            ui->librarian_role->setText(QString::fromStdString(role));
 
         } else {
             m_librarianLoginAttempts--;
@@ -704,6 +725,9 @@ void MainWindow::on_MainMenu_librarian_clicked() {
 /* -------------------------------------------------------------------------------------------------------*/
 // page 7
 void MainWindow::on_L_logout_clicked() {
+    ui->frame_menu_2->hide();
+    count_8 = 1;
+
     string id = ui->userID_librarian->text().toStdString();
     Logger::getInstance().log(INFO, "Authentication", "Librarian logged out. ID: " + id);
     if (ui->stackedWidget) {
@@ -714,6 +738,8 @@ void MainWindow::on_L_logout_clicked() {
 }
 
 void MainWindow::on_L_add_book_clicked() {
+    ui->frame_menu_2->hide();
+    count_8 = 1;
     if(ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(9);
     }
@@ -723,6 +749,8 @@ void MainWindow::on_L_add_book_clicked() {
 }
 
 void MainWindow::on_L_User_managment_clicked() {
+    ui->frame_menu_2->hide();
+    count_8 = 1;
     if(ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(10);
     }
@@ -732,6 +760,8 @@ void MainWindow::on_L_User_managment_clicked() {
 }
 
 void MainWindow::on_L_fines_managment_clicked() {
+    ui->frame_menu_2->hide();
+    count_8 = 1;
     if(ui->stackedWidget_4) {
         ui->stackedWidget_4->setCurrentIndex(0);
     }
@@ -741,6 +771,8 @@ void MainWindow::on_L_fines_managment_clicked() {
 }
 
 void MainWindow::on_L_log_clicked() {
+    ui->frame_menu_2->hide();
+    count_8 = 1;
     string id = ui->userID_librarian->text().toStdString();
     Logger::getInstance().log(INFO, "UINavigation", "Librarian '" + id + "' navigated to the Log Viewer.");
 
@@ -764,12 +796,81 @@ void MainWindow::on_L_log_clicked() {
 }
 
 void MainWindow::on_L_reports_clicked() {
+    ui->frame_menu_2->hide();
+    count_8 = 1;
     if (ui->stackedWidget) {
         ui->stackedWidget->setCurrentIndex(15);
     }
     if(ui->stackedWidget_5) {
         ui->stackedWidget_5->setCurrentIndex(1);
     }
+}
+
+void MainWindow::on_menu_2_clicked() {
+    bool showMenu = (count_8 % 2 == 0);
+    if (showMenu) {
+        ui->frame_menu_2->hide();
+    } else {
+        ui->frame_menu_2->show();
+    }
+    count_8++;
+}
+
+void MainWindow::on_deleteAccount_2_clicked() {
+    ui->frame_71->show();
+    ui->frame_menu_2->setDisabled(true);
+    ui->frame_3->setDisabled(true);
+    ui->menu_2->setDisabled(true);
+}
+
+void MainWindow::on_DCancel_2_clicked() {
+    ui->frame_71->hide();
+    ui->frame_menu_2->hide();
+    count_8 = 1;
+    ui->frame_menu_2->setEnabled(true);
+    ui->frame_3->setEnabled(true);
+    ui->menu_2->setEnabled(true);
+}
+
+void MainWindow::on_DConfirm_2_clicked() {
+    this->on_menu_2_clicked();
+    Librarian user;
+    string id = ui->userID_librarian->text().toStdString();
+
+    Logger::getInstance().log(WARNING, "AccountAction", "Librarian '" + id + "' has initiated self-account deletion.");
+
+    ui->frame_71->hide();
+
+    if(user.deleteUser(id, L_USER)) {
+        Logger::getInstance().log(INFO, "AccountAction", "Librarian account '" + id + "' was successfully deleted. User logged out.");
+        if(ui->stackedWidget) {
+            ui->stackedWidget->setCurrentIndex(0);
+        }
+        ui->frame_menu_2->setEnabled(true);
+        ui->frame_3->setEnabled(true);
+        ui->menu_2->setEnabled(true);
+    } else {
+        Logger::getInstance().log(CRITICAL, "AccountAction", "Failed to delete librarian account for ID: '" + id + "'.");
+        ui->frame_72->show();
+    }
+    ui->username_librarian->clear();
+    ui->password_librarian->clear();
+}
+
+void MainWindow::on_DOK_2_clicked() {
+    ui->frame_72->hide();
+    ui->frame_menu_2->setEnabled(true);
+    ui->frame_3->setEnabled(true);
+    ui->menu_2->setEnabled(true);
+}
+
+void MainWindow::on_settings_clicked() {
+    ui->frame_menu_2->hide();
+    count_8 = 1;
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(16);
+    }
+    this->on_generalSettings_clicked();
 }
 
 /* -------------------------------------------------------------------------------------------------------*/
@@ -868,8 +969,6 @@ void MainWindow::on_R_loan_history_clicked() {
 void MainWindow::on_menu_clicked() {
     bool showMenu = (count_5 % 2 == 0);
     string id = ui->userID_regular->text().toStdString();
-
-    Logger::getInstance().log(DEBUG, "UINavigation", "Menu toggled for user: " + id);
 
     double fine = 0.0;
     double balance = 0.0;
@@ -998,11 +1097,14 @@ void MainWindow::on_DConfirm_clicked() {
     int borrowCount = Book::getBorrowCountForUser(id);
     RegularUser::moneyManagement(id, FINE, fine);
 
+    Logger::getInstance().log(WARNING, "AccountAction", "User '" + id + "' has initiated self-account deletion.");
+
     ui->frame_67->hide();
     ui->label_265->hide();
     ui->label_266->hide();
 
     if(borrowCount > 0) {
+        Logger::getInstance().log(WARNING, "AccountAction", "Account deletion failed for user '" + id + "': User has " + to_string(borrowCount) + " outstanding books to return.");
         ui->label_265->clear();
         ui->label_265->setText("Please Return Borrowed Books First.");
         ui->label_265->show();
@@ -1012,6 +1114,7 @@ void MainWindow::on_DConfirm_clicked() {
     }
 
     if(fine > 0) {
+        Logger::getInstance().log(WARNING, "AccountAction", "Account deletion failed for user '" + id + "': User has an outstanding fine of " + to_string(fine) + ".");
         ui->label_265->clear();
         ui->label_265->setText("Error: Please Pay Your Fines First.");
         ui->label_265->show();
@@ -1021,6 +1124,7 @@ void MainWindow::on_DConfirm_clicked() {
     }
 
     if(user.deleteUser(id, R_USER)) {
+        Logger::getInstance().log(INFO, "AccountAction", "Regular user account '" + id + "' was successfully deleted. User logged out.");
         if(ui->stackedWidget) {
             ui->stackedWidget->setCurrentIndex(0);
         }
@@ -1029,6 +1133,7 @@ void MainWindow::on_DConfirm_clicked() {
         ui->frame_4->setEnabled(true);
         ui->menu->setEnabled(true);
     } else {
+        Logger::getInstance().log(CRITICAL, "AccountAction", "Failed to delete regular user account for ID: '" + id + "'. The deleteUser method returned false.");
         ui->label_266->clear();
         ui->label_266->setText("Error: Couldn't Delete Your Account.");
         ui->label_266->show();
@@ -1655,3 +1760,40 @@ void MainWindow::on_statistical_reportsBack_clicked() {
     ui->avgTime->clear();
 }
 
+/* -------------------------------------------------------------------------------------------------------*/
+// page 16
+void MainWindow::on_generalSettings_clicked() {
+    Logger::getInstance().log(INFO, "Settings", "Loading application settings into UI.");
+    QSettings settings("settings.ini", QSettings::IniFormat);
+
+    int loanDays = settings.value("LibraryRules/MaxLoanDays").toInt();
+    double fineTextBook = settings.value("LibraryRules/FinePerDay_TextBook").toDouble();
+    double fineMagazine = settings.value("LibraryRules/FinePerDay_Magazine").toDouble();
+    int expiry = settings.value("LibraryRules/ReservationExpiryHours").toInt();
+    int maxBorrows = settings.value("LibraryRules/MaxBorrowAmount").toInt();
+    int maxQueue = settings.value("LibraryRules/MaxReservationQueue").toInt();
+
+    QString signUpKey = settings.value("Security/SignUpKey").toString();
+    QString balanceKey = settings.value("Security/BalanceKey").toString();
+
+    ui->loanDaysSpinBox->setValue(loanDays);
+    ui->fineTextBookSpinBox->setValue(fineTextBook);
+    ui->fineMagazineSpinBox->setValue(fineMagazine);
+    ui->expirySpinBox->setValue(expiry);
+    ui->maxBorrowSpinBox->setValue(maxBorrows);
+    ui->maxReserveSpinBox->setValue(maxQueue);
+    ui->signUpKeyLineEdit->setText(signUpKey);
+    ui->balanceKeyLineEdit->setText(balanceKey);
+
+    if(ui->stackedWidget_6) {
+        ui->stackedWidget_6->setCurrentIndex(0);
+    }
+}
+
+void MainWindow::on_cancelGeneral_clicked() {
+    this->on_generalSettings_clicked();
+}
+
+void MainWindow::on_applySettings_clicked() {
+    ui->saveChanges->setEnabled(true);
+}

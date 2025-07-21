@@ -27,6 +27,7 @@ public:
     static int count_5;
     static int count_6;
     static int count_7;
+    static int count_8;
     static bool isFromRegularUser;
     static bool isLightTheme;
     BookStatus rate;
@@ -452,6 +453,24 @@ private slots:
     void on_LBookShelf_clicked();
 
     void on_MainMenu_8_clicked();
+
+    void on_menu_2_clicked();
+
+    void on_deleteAccount_2_clicked();
+
+    void on_DCancel_2_clicked();
+
+    void on_DConfirm_2_clicked();
+
+    void on_DOK_2_clicked();
+
+    void on_generalSettings_clicked();
+
+    void on_settings_clicked();
+
+    void on_cancelGeneral_clicked();
+
+    void on_applySettings_clicked();
 
 private:
     void initializeSettings();
