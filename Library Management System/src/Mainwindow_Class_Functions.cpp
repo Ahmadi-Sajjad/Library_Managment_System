@@ -154,6 +154,7 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->fineTextBookSpinBox->setMinimum(0.0);
     ui->fineMagazineSpinBox->setMinimum(0.0);
     ui->changesSuccess->hide();
+    ui->label_339->hide();
 
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
@@ -181,10 +182,12 @@ void MainWindow::initializeSettings() {
         QSettings settings(settingsPath, QSettings::IniFormat);
 
         settings.beginGroup("LibraryRules");
-        settings.setValue("MaxLoanDays_TextBook", 14);
-        settings.setValue("MaxLoanDays_Magazine", 21);
+        settings.setValue("MaxLoanDays", 14);
         settings.setValue("FinePerDay_TextBook", 5.0);
         settings.setValue("FinePerDay_Magazine", 2.0);
+        settings.setValue("ReservationExpiryHours", 24);
+        settings.setValue("MaxBorrowAmount", 5);
+        settings.setValue("MaxReservationQueue", 10);
         settings.endGroup();
 
         settings.beginGroup("Paths");
@@ -198,12 +201,15 @@ void MainWindow::initializeSettings() {
         settings.setValue("Book_Magazine_File", "CSVs Files/Book/AddMagazine.csv");
         settings.setValue("Book_ReferenceBook_File", "CSVs Files/Book/AddReferenceBook.csv");
         settings.setValue("LogDir", "CSVs Files/Logs/");
+        settings.setValue("BookIDs", "CSVs Files/Book/BIDs/");
         settings.endGroup();
 
         settings.beginGroup("Security");
         settings.setValue("SignUpKey", "Ahmadi");
         settings.setValue("BalanceKey", "Ahmadi");
         settings.endGroup();
+
+        settings.sync();
     }
 }
 
@@ -1791,9 +1797,58 @@ void MainWindow::on_generalSettings_clicked() {
 }
 
 void MainWindow::on_cancelGeneral_clicked() {
+    ui->changesSuccess->hide();
+    ui->saveChanges->setDisabled(true);
     this->on_generalSettings_clicked();
 }
 
 void MainWindow::on_applySettings_clicked() {
     ui->saveChanges->setEnabled(true);
+}
+
+void MainWindow::on_saveChanges_clicked() {
+    Logger::getInstance().log(INFO, "Settings", "Librarian is saving new application settings.");
+    QSettings settings("settings.ini", QSettings::IniFormat);
+
+    settings.setValue("LibraryRules/MaxLoanDays", ui->loanDaysSpinBox->value());
+    settings.setValue("LibraryRules/FinePerDay_TextBook", ui->fineTextBookSpinBox->value());
+    settings.setValue("LibraryRules/FinePerDay_Magazine", ui->fineMagazineSpinBox->value());
+    settings.setValue("LibraryRules/ReservationExpiryHours", ui->expirySpinBox->value());
+    settings.setValue("LibraryRules/MaxBorrowAmount", ui->maxBorrowSpinBox->value());
+    settings.setValue("LibraryRules/MaxReservationQueue", ui->maxReserveSpinBox->value());
+
+    settings.sync();
+
+    Logger::getInstance().log(INFO, "Settings", "Settings were saved successfully.");
+
+    ui->changesSuccess->show();
+    ui->saveChanges->setDisabled(true);
+    this->on_generalSettings_clicked();
+}
+
+void MainWindow::on_mainMenuSettings_clicked() {
+    if(ui->stackedWidget) {
+        ui->stackedWidget->setCurrentIndex(8);
+    }
+}
+
+// ==========================================================================
+// page 16 -> 2
+void MainWindow::on_LuserSettings_clicked() {
+    string id = ui->userID_librarian->text().toStdString();
+
+    ui->i_id->clear();
+    ui->n_name->clear();
+    ui->l_lastName->clear();
+    ui->u_userName->clear();
+    ui->p_password->clear();
+
+    ui->i_id->setText(QString::fromStdString(id));
+    bool check = Librarian::search_edit_user(id, ui->dump, ui->n_name, ui->l_lastName, ui->u_userName, ui->p_password, ui->label_339, ui->label_339, ui->dump);
+
+    if(check) {
+        if(ui->stackedWidget_6) {
+            ui->stackedWidget_6->setCurrentIndex(1);
+        }
+    }
 }

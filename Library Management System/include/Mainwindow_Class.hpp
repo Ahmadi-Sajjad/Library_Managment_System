@@ -472,6 +472,12 @@ private slots:
 
     void on_applySettings_clicked();
 
+    void on_saveChanges_clicked();
+
+    void on_mainMenuSettings_clicked();
+
+    void on_LuserSettings_clicked();
+
 private:
     void initializeSettings();
 

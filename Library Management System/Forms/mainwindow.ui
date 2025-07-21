@@ -20688,8 +20688,8 @@
        <rect>
         <x>170</x>
         <y>30</y>
-        <width>501</width>
-        <height>531</height>
+        <width>471</width>
+        <height>536</height>
        </rect>
       </property>
       <property name="currentIndex">
@@ -20702,7 +20702,7 @@
           <x>85</x>
           <y>10</y>
           <width>331</width>
-          <height>511</height>
+          <height>521</height>
          </rect>
         </property>
         <property name="frameShape">
@@ -20950,7 +20950,7 @@
            <x>20</x>
            <y>350</y>
            <width>241</width>
-           <height>41</height>
+           <height>51</height>
           </rect>
          </property>
          <widget class="QLabel" name="label_300">
@@ -20981,15 +20981,18 @@
             <height>31</height>
            </rect>
           </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
          </widget>
         </widget>
         <widget class="QWidget" name="widget_179" native="true">
          <property name="geometry">
           <rect>
            <x>20</x>
-           <y>390</y>
+           <y>400</y>
            <width>241</width>
-           <height>41</height>
+           <height>51</height>
           </rect>
          </property>
          <widget class="QLabel" name="label_301">
@@ -21020,28 +21023,31 @@
             <height>31</height>
            </rect>
           </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
          </widget>
         </widget>
-        <widget class="QPushButton" name="pushButton">
+        <widget class="QPushButton" name="saveChanges">
          <property name="geometry">
           <rect>
-           <x>229</x>
-           <y>463</y>
-           <width>91</width>
-           <height>31</height>
+           <x>219</x>
+           <y>470</y>
+           <width>90</width>
+           <height>30</height>
           </rect>
          </property>
          <property name="text">
           <string>Save Changes</string>
          </property>
         </widget>
-        <widget class="QPushButton" name="pushButton_2">
+        <widget class="QPushButton" name="cancelGeneral">
          <property name="geometry">
           <rect>
-           <x>130</x>
-           <y>463</y>
-           <width>91</width>
-           <height>31</height>
+           <x>20</x>
+           <y>470</y>
+           <width>90</width>
+           <height>30</height>
           </rect>
          </property>
          <property name="text">
@@ -21091,13 +21097,39 @@
          <property name="geometry">
           <rect>
            <x>-10</x>
-           <y>440</y>
+           <y>450</y>
            <width>351</width>
            <height>16</height>
           </rect>
          </property>
          <property name="orientation">
           <enum>Qt::Orientation::Horizontal</enum>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="applySettings">
+         <property name="geometry">
+          <rect>
+           <x>120</x>
+           <y>470</y>
+           <width>90</width>
+           <height>30</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Apply</string>
+         </property>
+        </widget>
+        <widget class="QLabel" name="changesSuccess">
+         <property name="geometry">
+          <rect>
+           <x>90</x>
+           <y>500</y>
+           <width>151</width>
+           <height>16</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Chacnes Saved Successfully</string>
          </property>
         </widget>
        </widget>
@@ -21334,6 +21366,28 @@
         </widget>
        </widget>
       </widget>
+     </widget>
+     <widget class="QPushButton" name="mainMenuSettings">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>530</y>
+        <width>131</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>12</pointsize>
+        <bold>false</bold>
+       </font>
+      </property>
+      <property name="text">
+       <string>MainMenu</string>
+      </property>
+      <property name="checkable">
+       <bool>false</bool>
+      </property>
      </widget>
     </widget>
    </widget>
