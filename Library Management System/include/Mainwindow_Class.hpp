@@ -478,6 +478,16 @@ private slots:
 
     void on_LuserSettings_clicked();
 
+    void on_cancelGeneral_2_clicked();
+
+    void on_applySettings_2_clicked();
+
+    void on_saveChanges_2_clicked();
+
+    void on_OK_clicked();
+
+    void on_OK_5_clicked();
+
 private:
     void initializeSettings();
 
@@ -485,6 +495,22 @@ private:
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;
     int original_frame_height = 91;
+
+    string saveName;
+    string saveLastName;
+    string saveUserName;
+    string savePassword;
+    UserLevel saveRole = ACCOUNTANT;
+
+    int m_originalLoanDays;
+    double m_originalFineTextBook;
+    double m_originalFineMagazine;
+    int m_originalExpiryHours;
+    int m_originalMaxBorrows;
+    int m_originalMaxQueue;
+    QString m_originalSignUpKey;
+    QString m_originalBalanceKey;
+
     QIcon gold_star;
     QIcon black_star;
     QIcon white_star;

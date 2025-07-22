@@ -156,6 +156,12 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->changesSuccess->hide();
     ui->label_339->hide();
 
+    ui->EsettingName->hide();
+    ui->EsettingLastName->hide();
+    ui->EsettingUserName->hide();
+    ui->saveChanges_2->setDisabled(true);
+    ui->changesSuccess_2->hide();
+
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/Book/BIDs");
@@ -1778,9 +1784,17 @@ void MainWindow::on_generalSettings_clicked() {
     int expiry = settings.value("LibraryRules/ReservationExpiryHours").toInt();
     int maxBorrows = settings.value("LibraryRules/MaxBorrowAmount").toInt();
     int maxQueue = settings.value("LibraryRules/MaxReservationQueue").toInt();
-
     QString signUpKey = settings.value("Security/SignUpKey").toString();
     QString balanceKey = settings.value("Security/BalanceKey").toString();
+
+    m_originalLoanDays = loanDays;
+    m_originalFineTextBook = fineTextBook;
+    m_originalFineMagazine = fineMagazine;
+    m_originalExpiryHours = expiry;
+    m_originalMaxBorrows = maxBorrows;
+    m_originalMaxQueue = maxQueue;
+    m_originalSignUpKey = signUpKey;
+    m_originalBalanceKey = balanceKey;
 
     ui->loanDaysSpinBox->setValue(loanDays);
     ui->fineTextBookSpinBox->setValue(fineTextBook);
@@ -1790,6 +1804,8 @@ void MainWindow::on_generalSettings_clicked() {
     ui->maxReserveSpinBox->setValue(maxQueue);
     ui->signUpKeyLineEdit->setText(signUpKey);
     ui->balanceKeyLineEdit->setText(balanceKey);
+
+    ui->saveChanges->setEnabled(false);
 
     if(ui->stackedWidget_6) {
         ui->stackedWidget_6->setCurrentIndex(0);
@@ -1803,11 +1819,26 @@ void MainWindow::on_cancelGeneral_clicked() {
 }
 
 void MainWindow::on_applySettings_clicked() {
-    ui->saveChanges->setEnabled(true);
+    bool hasChanged = (ui->loanDaysSpinBox->value() != m_originalLoanDays ||
+                       ui->fineTextBookSpinBox->value() != m_originalFineTextBook ||
+                       ui->fineMagazineSpinBox->value() != m_originalFineMagazine ||
+                       ui->expirySpinBox->value() != m_originalExpiryHours ||
+                       ui->maxBorrowSpinBox->value() != m_originalMaxBorrows ||
+                       ui->maxReserveSpinBox->value() != m_originalMaxQueue ||
+                       ui->signUpKeyLineEdit->text() != m_originalSignUpKey ||
+                       ui->balanceKeyLineEdit->text() != m_originalBalanceKey);
+
+    if (hasChanged) {
+        Logger::getInstance().log(INFO, "Settings", "Settings have been modified. Enabling save button.");
+        ui->saveChanges->setEnabled(true);
+    } else {
+        Logger::getInstance().log(DEBUG, "Settings", "Apply clicked, but no settings were changed.");
+        ui->saveChanges->setEnabled(false);
+    }
 }
 
 void MainWindow::on_saveChanges_clicked() {
-    Logger::getInstance().log(INFO, "Settings", "Librarian is saving new application settings.");
+    Logger::getInstance().log(INFO, "Settings", "Librarian is attempting to save new application settings.");
     QSettings settings("settings.ini", QSettings::IniFormat);
 
     settings.setValue("LibraryRules/MaxLoanDays", ui->loanDaysSpinBox->value());
@@ -1816,14 +1847,23 @@ void MainWindow::on_saveChanges_clicked() {
     settings.setValue("LibraryRules/ReservationExpiryHours", ui->expirySpinBox->value());
     settings.setValue("LibraryRules/MaxBorrowAmount", ui->maxBorrowSpinBox->value());
     settings.setValue("LibraryRules/MaxReservationQueue", ui->maxReserveSpinBox->value());
+    settings.setValue("Security/SignUpKey", ui->signUpKeyLineEdit->text());
+    settings.setValue("Security/BalanceKey", ui->balanceKeyLineEdit->text());
 
     settings.sync();
 
-    Logger::getInstance().log(INFO, "Settings", "Settings were saved successfully.");
+    if (settings.status() == QSettings::NoError) {
+        Logger::getInstance().log(INFO, "Settings", "Settings were saved successfully to settings.ini.");
 
-    ui->changesSuccess->show();
-    ui->saveChanges->setDisabled(true);
-    this->on_generalSettings_clicked();
+        ui->changesSuccess->show();
+        ui->saveChanges->setDisabled(true);
+        ui->frame_73->setDisabled(true);
+
+        this->on_generalSettings_clicked();
+    } else {
+        QString statusMsg = QString::number(settings.status());
+        Logger::getInstance().log(CRITICAL, "Settings", "Failed to write settings to settings.ini. Status: " + statusMsg.toStdString());
+    }
 }
 
 void MainWindow::on_mainMenuSettings_clicked() {
@@ -1832,6 +1872,10 @@ void MainWindow::on_mainMenuSettings_clicked() {
     }
 }
 
+void MainWindow::on_OK_5_clicked() {
+    ui->frame_73->setEnabled(true);
+    ui->changesSuccess->hide();
+}
 // ==========================================================================
 // page 16 -> 2
 void MainWindow::on_LuserSettings_clicked() {
@@ -1844,11 +1888,121 @@ void MainWindow::on_LuserSettings_clicked() {
     ui->p_password->clear();
 
     ui->i_id->setText(QString::fromStdString(id));
-    bool check = Librarian::search_edit_user(id, ui->dump, ui->n_name, ui->l_lastName, ui->u_userName, ui->p_password, ui->label_339, ui->label_339, ui->dump);
+    this->saveRole = Librarian::set_get_level(id, GET, ACCOUNTANT);
+    Librarian user;
+    bool check = user.search_edit_user(id, ui->dump, ui->n_name, ui->l_lastName, ui->u_userName, ui->p_password, ui->label_339, ui->label_339, ui->dump);
 
     if(check) {
+        this->saveName = ui->n_name->text().toStdString();
+        this->saveLastName = ui->l_lastName->text().toStdString();
+        this->saveUserName = ui->u_userName->text().toStdString();
+        this->savePassword = ui->p_password->text().toStdString();
+
+        ui->EsettingName->hide();
+        ui->EsettingLastName->hide();
+        ui->EsettingUserName->hide();
+        ui->EsettingPassword->hide();
+
+        this->saveUserName = ui->u_userName->text().toStdString();
         if(ui->stackedWidget_6) {
             ui->stackedWidget_6->setCurrentIndex(1);
         }
     }
+}
+
+void MainWindow::on_cancelGeneral_2_clicked() {
+    this->on_LuserSettings_clicked();
+    ui->changesSuccess_2->hide();
+    ui->saveChanges_2->setDisabled(true);
+}
+
+void MainWindow::on_applySettings_2_clicked() {
+    Librarian user;
+    string name = ui->n_name->text().toStdString();
+    string lastName = ui->l_lastName->text().toStdString();
+    string userName = ui->u_userName->text().toStdString();
+    string pass = ui->p_password->text().toStdString();
+
+    bool hasChanged = (name != this->saveName || lastName != this->saveLastName || userName != this->saveUserName || pass != this->savePassword);
+
+    bool isValidName = Validation::isValidString(name);
+    bool isValidLastName = Validation::isValidString(lastName);
+    bool isValidUserName = Validation::isValidUserName(userName);
+    bool isValidPass = Validation::isValidPassword(pass);
+
+    if (!isValidName) {
+        Logger::getInstance().log(WARNING, "UserSettings", "Validation failed for name: '" + name + "'");
+        ui->EsettingName->show();
+    } else {
+        ui->EsettingName->hide();
+    }
+
+    if (!isValidLastName) {
+        Logger::getInstance().log(WARNING, "UserSettings", "Validation failed for last name: '" + lastName + "'");
+        ui->EsettingLastName->show();
+    } else {
+        ui->EsettingLastName->hide();
+    }
+
+    if (cleanString(this->saveUserName) != cleanString(userName)) {
+        if (!isValidUserName) {
+            Logger::getInstance().log(WARNING, "UserSettings", "Validation failed for new username: '" + userName + "' (Invalid format).");
+            ui->EsettingUserName->setText("It must be 5 to 16 digits.");
+            ui->EsettingUserName->show();
+        } else if (user.doseUserNameExist(userName, 1)) {
+            Logger::getInstance().log(WARNING, "UserSettings", "Validation failed for new username: '" + userName + "' (Already exists).");
+            ui->EsettingUserName->setText("UserName already Taken.");
+            ui->EsettingUserName->show();
+            isValidUserName = false;
+        } else {
+            ui->EsettingUserName->hide();
+        }
+    } else {
+        isValidUserName = true;
+        ui->EsettingUserName->hide();
+    }
+
+    if (!isValidPass) {
+        ui->EsettingPassword->setText("It must be at least 5 digit.");
+        ui->EsettingPassword->show();
+    } else {
+        ui->EsettingPassword->hide();
+    }
+
+    if (isValidName && isValidLastName && isValidUserName && isValidPass && hasChanged) {
+        Logger::getInstance().log(INFO, "UserSettings", "All user settings fields validated successfully. Enabling save button.");
+        ui->saveChanges_2->setEnabled(true);
+    } else {
+        ui->saveChanges_2->setEnabled(false);
+    }
+}
+
+void MainWindow::on_saveChanges_2_clicked(){
+    string id = ui->userID_librarian->text().toStdString();
+    Librarian user;
+
+    string name = ui->n_name->text().toStdString();
+    string lastName = ui->l_lastName->text().toStdString();
+    string userName = ui->u_userName->text().toStdString();
+    string password = ui->p_password->text().toStdString();
+    string dump = "dump";
+
+    Logger::getInstance().log(INFO, "UserSettings", "Librarian '" + id + "' is saving changes to their profile.");
+    bool result = user.editUser(id, L_USER, name, lastName, userName, password, dump, dump, this->saveRole);
+
+    if(result) {
+        Logger::getInstance().log(INFO, "UserSettings", "Successfully saved changes for '" + id + "'.");
+
+        ui->changesSuccess_2->show();
+        ui->saveChanges_2->setDisabled(true);
+        ui->frame_74->setDisabled(true);
+    } else {
+        Logger::getInstance().log(CRITICAL, "UserSettings", "Failed to save changes for '" + id + "'. The editUser method returned false.");
+    }
+    this->on_LuserSettings_clicked();
+}
+
+void MainWindow::on_OK_clicked() {
+    ui->frame_74->setEnabled(true);
+    ui->changesSuccess_2->hide();
 }
