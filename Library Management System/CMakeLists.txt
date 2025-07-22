@@ -20,14 +20,14 @@ set(TS_FILES LibraryManagmentSystem_en_US.ts)
 
 set(PROJECT_SOURCES
     src/main.cpp
-    src/Mainwindow_Class_Functions.cpp
     src/Log_And_Validation_Functions.cpp
     src/BookCppFiles/DerivedClasses.cpp
     src/BookCppFiles/BookManagement.cpp
     src/UserManagment.cpp
+    src/MainWindowCppFiles/Pages_0_to_8.cpp
     src/MainWindowCppFiles/P9_BookManagment.cpp
-    src/MainWindowCppFiles/P10_UserManagment.cpp
-    src/MainWindowCppFiles/P11_BorrowAndReturn.cpp
+    src/MainWindowCppFiles/Pages_10_and_11.cpp
+    src/MainWindowCppFiles/Pages_12_to_16.cpp
     include/Mainwindow_Class.hpp
     include/Log_And_Validation_Class.hpp
     include/Book_Management_Class.hpp

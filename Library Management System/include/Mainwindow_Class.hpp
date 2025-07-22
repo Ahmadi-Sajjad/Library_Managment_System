@@ -488,6 +488,8 @@ private slots:
 
     void on_OK_5_clicked();
 
+    void setButtonCursors();
+
 private:
     void initializeSettings();
 
