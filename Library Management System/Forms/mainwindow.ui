@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>16</number>
+     <number>0</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -168,6 +168,19 @@
       </property>
       <property name="orientation">
        <enum>Qt::Orientation::Horizontal</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="themeToggle">
+      <property name="geometry">
+       <rect>
+        <x>580</x>
+        <y>560</y>
+        <width>121</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>dark light</string>
       </property>
      </widget>
     </widget>
@@ -482,19 +495,6 @@
       </property>
       <property name="orientation">
        <enum>Qt::Orientation::Horizontal</enum>
-      </property>
-     </widget>
-     <widget class="QToolButton" name="themeToggle">
-      <property name="geometry">
-       <rect>
-        <x>570</x>
-        <y>560</y>
-        <width>121</width>
-        <height>31</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string>dark light</string>
       </property>
      </widget>
     </widget>
@@ -2707,8 +2707,8 @@
      <widget class="QLabel" name="label_26">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>60</y>
+        <x>245</x>
+        <y>80</y>
         <width>91</width>
         <height>31</height>
        </rect>
@@ -2726,7 +2726,7 @@
      <widget class="QFrame" name="frame_3">
       <property name="geometry">
        <rect>
-        <x>260</x>
+        <x>255</x>
         <y>180</y>
         <width>195</width>
         <height>341</height>
@@ -2857,8 +2857,8 @@
      <widget class="QLabel" name="librarian_userName">
       <property name="geometry">
        <rect>
-        <x>350</x>
-        <y>60</y>
+        <x>345</x>
+        <y>80</y>
         <width>181</width>
         <height>31</height>
        </rect>
@@ -3113,7 +3113,7 @@
      <widget class="QFrame" name="frame_71">
       <property name="geometry">
        <rect>
-        <x>150</x>
+        <x>145</x>
         <y>270</y>
         <width>400</width>
         <height>131</height>
@@ -3180,7 +3180,7 @@
      <widget class="QFrame" name="frame_72">
       <property name="geometry">
        <rect>
-        <x>210</x>
+        <x>205</x>
         <y>280</y>
         <width>280</width>
         <height>121</height>
@@ -3227,6 +3227,32 @@
         <string>Error: Couldn't Delete Your Account</string>
        </property>
       </widget>
+     </widget>
+     <widget class="Line" name="line_78">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>130</y>
+        <width>701</width>
+        <height>20</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Horizontal</enum>
+      </property>
+     </widget>
+     <widget class="Line" name="line_79">
+      <property name="geometry">
+       <rect>
+        <x>0</x>
+        <y>50</y>
+        <width>701</width>
+        <height>20</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Horizontal</enum>
+      </property>
      </widget>
     </widget>
     <widget class="QWidget" name="P9_Book_Managment">
@@ -15492,7 +15518,7 @@
        </rect>
       </property>
       <property name="currentIndex">
-       <number>2</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="P1_firstPage">
        <widget class="QPushButton" name="Borrow_button">
@@ -20647,6 +20673,9 @@
          <bold>false</bold>
         </font>
        </property>
+       <property name="cursor">
+        <cursorShape>PointingHandCursor</cursorShape>
+       </property>
        <property name="text">
         <string>General</string>
        </property>
@@ -20671,6 +20700,9 @@
          <pointsize>12</pointsize>
          <bold>false</bold>
         </font>
+       </property>
+       <property name="cursor">
+        <cursorShape>PointingHandCursor</cursorShape>
        </property>
        <property name="text">
         <string>User Settings</string>
@@ -21037,6 +21069,9 @@
            <height>30</height>
           </rect>
          </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
          <property name="text">
           <string>Save Changes</string>
          </property>
@@ -21049,6 +21084,9 @@
            <width>90</width>
            <height>30</height>
           </rect>
+         </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
          </property>
          <property name="text">
           <string>Cancel</string>
@@ -21115,6 +21153,9 @@
            <height>30</height>
           </rect>
          </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
          <property name="text">
           <string>Apply</string>
          </property>
@@ -21162,6 +21203,9 @@
            <width>80</width>
            <height>24</height>
           </rect>
+         </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
          </property>
          <property name="text">
           <string>OK</string>
@@ -21605,6 +21649,9 @@
         <pointsize>12</pointsize>
         <bold>false</bold>
        </font>
+      </property>
+      <property name="cursor">
+       <cursorShape>PointingHandCursor</cursorShape>
       </property>
       <property name="text">
        <string>MainMenu</string>

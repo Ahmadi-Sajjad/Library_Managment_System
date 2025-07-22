@@ -1,725 +1,65 @@
 QStackedWidget {
     background-color: #F5F5F5;
 }
+
+QPushButton, QToolButton {
+    border: 1px solid #979a9a;
+    border-radius: 6px;
+    background-color: #ecf0f1;
+}
+QPushButton:hover, QToolButton:hover {
+    background-color: #b3b6b7;
+}
+
+
 /*======================================================*/
-/*page0*/
-
-#regularusersButton {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#regularusersButton:hover {
-    background-color: #b3b6b7;
-}
-
-#librariansButton {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#librariansButton:hover {
-    background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page1*/
-#loginRegular {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#loginRegular:hover {
-    background-color: #b3b6b7;
-}
-
-#signUpRegular {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#signUpRegular:hover {
-    background-color: #b3b6b7;
-}
-
-#backRegular {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#backRegular:hover {
-    background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page2*/
-#loginLibrarian {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#loginLibrarian:hover {
-    background-color: #b3b6b7;
-}
-
-#signUpLibrarian {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#signUpLibrarian:hover {
-    background-color: #b3b6b7;
-}
-
-#backLibrarian {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #ecf0f1;
-}
-#backLibrarian:hover {
-    background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page3 and 4*/
-#frame,
-#frame_2,
-#frame_signUp_librarian,
-#frame_signUp_regular,
-#signUp_success_librarian,
-#signUp_success_regular,
-#frame_5,
-#Addsuccess_text,
-#Addsuccess_text_2,
-#Addsuccess_text_3,
-#frame_11,
-#frame_9,
-#frame_13,
-#frame_16,
-#frame_17,
-#frame_30,
-#frame_28,
-#frame_19,
-#frame_20,
-#frame_23,
-#frame_24,
-#frame_37,
-#frame_38,
-#frame_41,
-#frame_42,
-#frame_44,
-#frame_26,
-#frame_47,
-#frame_48,
-#frame_49,
-#frame_51,
-#frame_53,
-#frame_55,
-#frame_56,
-#frame_57,
-#bookBorrowed,
-#bookUnavailable,
-#bookUnavailable_2,
-#error_fileSystem,
-#reserveSuccess,
-#alreadyInInventory,
-#returned,
-#fileSystem_error,
-#notBorrowed,
-#frame_menu,
-#fine_error,
-#frame_22,
-#frame_59,
-#frame_33,
-#frame_34,
-#frame_60,
-#frame_62,
-#frame_63,
-#frame_64,
-#frame_129,
-#frame_130,
-#frame_65,
-#frame_66,
-#frame_67,
-#frame_68,
-#frame_69,
-#frame_70,
-#Borrow_Reserve_error,
-#frame_menu_2,
-#frame_71,
-#frame_72,
-#frame_73,
-#frame_74,
-#changesSuccess_2,
-#changesSuccess {
+/* red color */
+#frame, #frame_2, #frame_signUp_librarian, #frame_signUp_regular, #signUp_success_librarian,
+#signUp_success_regular, #frame_5, #Addsuccess_text, #Addsuccess_text_2, #Addsuccess_text_3, #frame_11, #frame_9,
+#frame_13, #frame_16, #frame_17, #frame_30, #frame_28, #frame_19, #frame_20, #frame_23, #frame_24, #frame_37, #frame_38,
+#frame_41, #frame_42, #frame_44, #frame_26, #frame_47, #frame_48, #frame_49, #frame_51, #frame_53, #frame_55, #frame_56, #frame_57,
+#bookBorrowed, #bookUnavailable, #bookUnavailable_2, #error_fileSystem, #reserveSuccess, #alreadyInInventory, #returned,
+#fileSystem_error, #notBorrowed, #frame_menu, #fine_error, #frame_22, #frame_59, #frame_33, #frame_34, #frame_60, #frame_62,
+#frame_63, #frame_64, #frame_129, #frame_130, #frame_65, #frame_66, #frame_67, #frame_68, #frame_69, #frame_70,
+#Borrow_Reserve_error, #frame_menu_2, #frame_71, #frame_72, #frame_73, #frame_74, #changesSuccess_2, #changesSuccess {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
 }
-#rateing {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #fdfdfd;
+#frame_7, #frame_10, #frame_12, #frame_15, #rateing {
+    border: 1px solid #979a9a;
+    border-radius: 6px;
+    background-color: #fdfdfd;
 }
+
 /*======================================================*/
-/*page 3 and 4*/
-#login_librarian_login {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-    padding: 5px;
-}
-#login_librarian_login:hover {
-    background-color: #b3b6b7;
-}
-
-#back_librarian_login {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-}
-#back_librarian_login:hover {
-    background-color: #b3b6b7;
-}
-
-#login_regular_login {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-}
-#login_regular_login:hover {
-    background-color: #b3b6b7;
-}
-
-#back_regular_login {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-}
-#back_regular_login:hover {
-    background-color: #b3b6b7;
-}
-/*======================================================*/
+/* frames */
 #error_login_regular,
-#wrong_pass_regular,
-#attempts_regular,
-#error_login_librarian,
-#wrong_pass_librarian,
-#error_name_regular,
-#error_lastname_regular,
-#error_Susername_regular,
-#Swrong_pass_regular,
-#error_name_librarian,
-#error_lastname_librarian,
-#error_Susername_librarian,
-#Swrong_pass_librarian,
-#title_error,
-#writer_error,
-#major_error,
-#category_error,
-#pDate_error,
-#pages_error,
-#attempts_librarian,
-#error_notfound,
-#M_title_error,
-#M_writer_error,
-#M_category_error,
-#M_pDate_error,
-#M_pages_error,
-#R_title_error,
-#R_writer_error,
-#R_category_error,
-#R_pDate_error,
-#R_pages_error,
-#notFound,
-#t_error,
-#w_error,
-#c_error,
-#m_error,
-#pD_error,
-#l_error,
-#p_error,
-#edit_notFound,
-#edit_faild,
-#notFound_5,
-#t_error_5,
-#w_error_5,
-#c_error_5,
-#m_error_5,
-#pD_error_5,
-#i_error,
-#p_error_5,
-#edit_notFound_5,
-#edit_faild_5,
-#notFound_6,
-#t_error_6,
-#w_error_6,
-#c_error_6,
-#m_error_6,
-#pD_error_6,
-#p_error_6,
-#edit_notFound_6,
-#edit_faild_6,
-#label_138,
-#UID_notFound,
-#UID_failed,
-#UID_failed_edit,
-#UID_notFound_edit,
-#error_lastName,
-#error_name,
-#error_userName,
-#error_password,
-#error_fine,
-#error_balance,
-#label_203,
-#label_290,
-#id_notFound_book,
-#label_251,
-#error_number,
-#label_40,
-#error_key_2,
-#error_number_2,
-#label_257,
-#label_258,
-#Skey_error,
-#Srole_error,
-#label_266 {
+#wrong_pass_regular, #attempts_regular, #error_login_librarian, #wrong_pass_librarian, #error_name_regular,
+#error_lastname_regular, #error_Susername_regular, #Swrong_pass_regular, #error_name_librarian,
+#error_lastname_librarian, #error_Susername_librarian, #Swrong_pass_librarian, #title_error, #writer_error,
+#major_error, #category_error, #pDate_error, #pages_error, #attempts_librarian, #error_notfound,
+#M_title_error, #M_writer_error, #M_category_error, #M_pDate_error, #M_pages_error, #R_title_error,
+#R_writer_error, #R_category_error, #R_pDate_error, #R_pages_error, #notFound, #t_error, #w_error,
+#c_error, #m_error, #pD_error, #l_error, #p_error, #edit_notFound, #edit_faild, #notFound_5, #t_error_5,
+#w_error_5, #c_error_5, #m_error_5, #pD_error_5, #i_error, #p_error_5, #edit_notFound_5, #edit_faild_5,
+#notFound_6, #t_error_6, #w_error_6, #c_error_6, #m_error_6, #pD_error_6, #p_error_6, #edit_notFound_6,
+#edit_faild_6, #label_138, #UID_notFound, #UID_failed, #UID_failed_edit, #UID_notFound_edit, #error_lastName,
+#error_name, #error_userName, #error_password, #error_fine, #error_balance, #label_203, #label_290,
+#id_notFound_book, #label_251, #error_number, #label_40, #error_key_2, #error_number_2, #label_257, #label_258,
+#Skey_error, #Srole_error, #label_266, #errorTitleAsearch, #errorWriterAsearch, #errorCategoryAsearch {
     color: red;
 }
 /*======================================================*/
-/*page 5 and 6*/
-#signUp_regular {
-    border: 1px solid #979a9a;
+#deleteAccount,
+#deleteAccount_2 {
+    border: 1px solid #ad0000;
+    color: white;
     border-radius: 6px;
-    background-color: #f7f9f9;
-    padding: 5px;
+    background-color: #fe271c;
 }
-#signUp_regular:hover {
-    background-color: #b3b6b7;
-}
-
-#Sback_regular {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-}
-#Sback_regular:hover {
-    background-color: #b3b6b7;
-}
-
-#signUp_librarian {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-}
-#signUp_librarian:hover {
-    background-color: #b3b6b7;
-}
-
-#Sback_librarian {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-}
-#Sback_librarian:hover {
-    background-color: #b3b6b7;
-}
-#comboBox_Role:hover {
-background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 5*/
-#MainMenu_regular {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-    padding: 5px;
-}
-#MainMenu_regular:hover {
-    background-color: #b3b6b7;
-}
-
-#MainMenu_librarian {
-    border: 1px solid #979a9a;
-    border-radius: 6px;
-    background-color: #f7f9f9;
-    padding: 5px;
-}
-#MainMenu_librarian:hover {
-    background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 7*/
-#L_add_book,
-#L_borrow,
-#L_log,
-#L_User_managment,
-#L_loan_history,
-#L_fines_managment,
-#L_reports,
-#L_logout {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#L_add_book:hover {
-background-color: #b3b6b7;
-}
-#L_borrow:hover {
-background-color: #b3b6b7;
-}
-#L_log:hover {
-background-color: #b3b6b7;
-}
-#L_User_managment:hover {
-background-color: #b3b6b7;
-}
-#L_loan_history:hover {
-background-color: #b3b6b7;
-}
-#L_fines_managment:hover {
-background-color: #b3b6b7;
-}
-#L_reports:hover {
-background-color: #b3b6b7;
-}
-#L_logout:hover {
-background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 8*/
-#R_borrow,
-#R_reserve,
-#R_loan_history,
-#R_fines_status,
-#R_popular_books,
-#R_logout,
-#bookShelf,
-#ADD,
-#PAY,
-#P8_cancel,
-#P8_ok,
-#P8_payBalance {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#R_borrow:hover {
-background-color: #b3b6b7;
-}
-#R_reserve:hover {
-background-color: #b3b6b7;
-}
-#R_loan_history:hover {
-background-color: #b3b6b7;
-}
-#R_fines_status:hover {
-background-color: #b3b6b7;
-}
-#R_popular_books:hover {
-background-color: #b3b6b7;
-}
-#R_logout:hover {
-background-color: #b3b6b7;
-}
-#bookShelf:hover {
-background-color: #b3b6b7;
-}
-#ADD:hover {
-background-color: #b3b6b7;
-}
-#PAY:hover {
-background-color: #b3b6b7;
-}
-#deleteAccount {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #ff5b5b;
-}
-#deleteAccount:hover {
-background-color: #ad0000;
-}
-#P8_cancel:hover {
-background-color: #ad0000;
-}
-#P8_ok:hover {
-background-color: #ad0000;
-}
-#P8_payBalance:hover {
-background-color: #ad0000;
-}
-/*======================================================*/
-/*page 9-> page 0*/
-#Add_New_Book,
-#remove_existing_book,
-#Back_P9 {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#remove_existing_book:hover {
-background-color: #b3b6b7;
-}
-#Add_New_Book:hover {
-background-color: #b3b6b7;
-}
-#Back_P9:hover {
-background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 9-> page 1 -> textBook*/
-#TB_cancel,
-#TB_addBook,
-#TB_back,
-#MainMenu_textBook,
-#search_button,
-#Edit_book,
-#MainMenu_textBook_2,
-#MainMenu_textBook_3,
-#search_title,
-#search_bookID {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#TB_back:hover {
-background-color: #b3b6b7;
-}
-#TB_cancel:hover {
-background-color: #b3b6b7;
-}
-#TB_addBook:hover {
-background-color: #b3b6b7;
-}
-#frame_7,
-#frame_10,
-#frame_12,
-#frame_15 {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #fdfdfd;
-}
-#search_button:hover {
-background-color: #b3b6b7;
-}
-#Edit_book:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_textBook:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_textBook_2:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_textBook_3:hover {
-background-color: #b3b6b7;
-}
-#search_bookID:hover {
-background-color: #b3b6b7;
-}
-#search_title:hover {
-background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 9-> page 2 -> magazine*/
-#M_cancel,
-#M_back,
-#M_addBook,
-#MainMenu_textBook_4 {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#M_cancel:hover {
-background-color: #b3b6b7;
-}
-#M_back:hover {
-background-color: #b3b6b7;
-}
-#M_addBook:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_textBook_4:hover {
-background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 9-> page 3 -> refrenceBook*/
-#R_cancel,
-#R_back,
-#R_addBook,
-#MainMenu_textBook_5 {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#R_cancel:hover {
-background-color: #b3b6b7;
-}
-#R_back:hover {
-background-color: #b3b6b7;
-}
-#R_addBook:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_textBook_5:hover {
-background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 9-> page 4*/
-#search_delete,
-#confirm_delete,
-#cancelDelete,
-#MainMenu_Delete,
-#OK_1,
-#OK_2,
-#Back_Delete,
-#Back_Search_ID,
-#Back_Search_Title,
-#search_Title_Delete,
-#search_title_2 {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#search_delete:hover {
-background-color: #b3b6b7;
-}
-#confirm_delete:hover {
-background-color: #b3b6b7;
-}
-#cancelDelete:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_Delete:hover {
-background-color: #b3b6b7;
-}
-#OK_1:hover {
-background-color: #b3b6b7;
-}
-#Back_Delete:hover {
-background-color: #b3b6b7;
-}
-#OK_2:hover {
-background-color: #b3b6b7;
-}
-#Back_Search_ID:hover {
-background-color: #b3b6b7;
-}
-#Back_Search_Title:hover {
-background-color: #b3b6b7;
-}
-#search_Title_Delete:hover {
-background-color: #b3b6b7;
-}
-#search_title_2:hover {
-background-color: #b3b6b7;
-}
-/*======================================================*/
-/*page 9-> page 5*/
-#search_edit,
-#search_Title_Edit,
-#Back_Edit,
-#MainMenu_Edit,
-#confirm_edit,
-#cancelEdit,
-#OK_edit,
-#search_title_3,
-#search_Title_Edit_3,
-#Back_Edit_3,
-#MainMenu_Edit_3,
-#search_edit_5,
-#search_title_4,
-#confirm_edit_5,
-#cancelEdit_5,
-#OK_edit_9,
-#OK_edit_8,
-#search_Title_Edit_4,
-#Back_Edit_4,
-#MainMenu_Edit_4,
-#search_title_5,
-#search_edit_6,
-#confirm_edit_6,
-#cancelEdit_6,
-#OK_edit_10,
-#OK_edit_11 {
-border: 1px solid #979a9a;
-border-radius: 6px;
-background-color: #f7f9f9;
-}
-#search_edit:hover {
-background-color: #b3b6b7;
-}
-#search_Title_Edit:hover {
-background-color: #b3b6b7;
-}
-#Back_Edit:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_Edit:hover {
-background-color: #b3b6b7;
-}
-#confirm_edit:hover {
-background-color: #b3b6b7;
-}
-#cancelEdit:hover {
-background-color: #b3b6b7;
-}
-#OK_edit:hover {
-background-color: #b3b6b7;
-}
-#search_title_3:hover {
-background-color: #b3b6b7;
-}
-#search_Title_Edit_3:hover {
-background-color: #b3b6b7;
-}
-#Back_Edit_3:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_Edit_3:hover {
-background-color: #b3b6b7;
-}
-#search_edit_5:hover {
-background-color: #b3b6b7;
-}
-#search_title_4:hover {
-background-color: #b3b6b7;
-}
-#confirm_edit_5:hover {
-background-color: #b3b6b7;
-}
-#cancelEdit_5:hover {
-background-color: #b3b6b7;
-}
-#OK_edit_9:hover {
-background-color: #b3b6b7;
-}
-#OK_edit_8:hover {
-background-color: #b3b6b7;
-}
-#search_Title_Edit_4:hover {
-background-color: #b3b6b7;
-}
-#Back_Edit_4:hover {
-background-color: #b3b6b7;
-}
-#MainMenu_Edit_4:hover {
-background-color: #b3b6b7;
-}
-#search_title_5:hover {
-background-color: #b3b6b7;
-}
-#search_edit_6:hover {
-background-color: #b3b6b7;
-}
-#confirm_edit_6:hover {
-background-color: #b3b6b7;
-}
-#cancelEdit_6:hover {
-background-color: #b3b6b7;
-}
-#OK_edit_10:hover {
-background-color: #b3b6b7;
-}
-#OK_edit_11:hover {
-background-color: #b3b6b7;
+#deleteAccount:hover, #deleteAccount_2:hover {
+    background-color: #ad0000;
 }
 /*======================================================*/
 /*page 10-> page 1*/
@@ -820,7 +160,7 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 /*======================================================*/
-/*page 10 -> page 3*/
+/*page 10 -> page 4*/
 #search_edit_user,
 #search_Name_edit,
 #UID_Back_edit,
@@ -1120,5 +460,107 @@ background-color: #b3b6b7;
 background-color: #b3b6b7;
 }
 #add_balance:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 15 -> 0*/
+#popular_Books,
+#userFInes,
+#analysis,
+#reportsBack {
+border: 1px solid #979a9a;
+border-radius: 6px;
+background-color: #f7f9f9;
+}
+#popular_Books:hover {
+background-color: #b3b6b7;
+}
+#userFInes:hover {
+background-color: #b3b6b7;
+}
+#analysis:hover {
+background-color: #b3b6b7;
+}
+#reportsBack:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 15 -> 1*/
+#filterPopularBook,
+#BackPopularBook {
+border: 1px solid #979a9a;
+border-radius: 3px;
+background-color: #bababc;
+}
+#filterPopularBook:hover {
+background-color: #b3b6b7;
+}
+#BackPopularBook:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 15 -> 2*/
+#statistical_reportsBack {
+border: 1px solid #979a9a;
+border-radius: 3px;
+background-color: #bababc;
+}
+#statistical_reportsBack:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 15 -> 3*/
+#BackLogs {
+border: 1px solid #979a9a;
+border-radius: 3px;
+background-color: #bababc;
+}
+#BackLogs:hover {
+background-color: #b3b6b7;
+}
+/*======================================================*/
+/*page 16 -> 1*/
+#saveChanges,
+#applySettings,
+#cancelGeneral,
+#mainMenuSettings,
+#LuserSettings,
+#generalSettings,
+#saveChanges_2,
+#cancelGeneral_2,
+#applySettings_2,
+#OK {
+border: 1px solid #979a9a;
+border-radius: 3px;
+background-color: #bababc;
+}
+#saveChanges:hover {
+background-color: #b3b6b7;
+}
+#applySettings:hover {
+background-color: #b3b6b7;
+}
+#cancelGeneral:hover {
+background-color: #b3b6b7;
+}
+#mainMenuSettings:hover {
+background-color: #b3b6b7;
+}
+#LuserSettings:hover {
+background-color: #b3b6b7;
+}
+#generalSettings:hover {
+background-color: #b3b6b7;
+}
+#saveChanges_2:hover {
+background-color: #b3b6b7;
+}
+#cancelGeneral_2:hover {
+background-color: #b3b6b7;
+}
+#applySettings_2:hover {
+background-color: #b3b6b7;
+}
+#OK:hover {
 background-color: #b3b6b7;
 }
