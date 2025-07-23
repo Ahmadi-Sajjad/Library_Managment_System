@@ -1,0 +1,14 @@
+# Build and temporary folders
+/build/
+/MyAppInstaller/
+
+# Qt Creator user-specific files
+*.user
+
+# Compiled object files and executables
+*.o
+*.obj
+*.exe
+
+# VS Code specific files
+.vscode/
