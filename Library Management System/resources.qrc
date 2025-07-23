@@ -1,29 +1,16 @@
 <RCC>
     <qresource prefix="/styles">
         <file alias="light_theme.qss">Styles/light_theme.qss</file>
-    </qresource>
-
-    <qresource prefix="/styles">
         <file alias="dark_theme.qss">Styles/dark_theme.qss</file>
     </qresource>
-
     <qresource prefix="/icons">
         <file alias="main_icon.png">Styles/icons/main_icon.png</file>
-    </qresource>
-
-    <qresource prefix="/icons">
         <file alias="gold_star.png">Styles/icons/gold_star.png</file>
-    </qresource>
-
-    <qresource prefix="/icons">
         <file alias="star_black_outline.png">Styles/icons/star_black_outline.png</file>
-    </qresource>
-
-    <qresource prefix="/icons">
         <file alias="star_white_outline.png">Styles/icons/star_white_outline.png</file>
-    </qresource>
-
-    <qresource prefix="/icons">
-        <file alias="mode_toggl.png">Styles/icons/mode_toggl.png</file>
+        <file alias="white.png">Styles/icons/white.png</file>
+        <file alias="black.png">Styles/icons/black.png</file>
+        <file alias="sun.png">Styles/icons/sun.png</file>
+        <file alias="moon.png">Styles/icons/moon.png</file>
     </qresource>
 </RCC>

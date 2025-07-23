@@ -36,11 +36,18 @@ QPushButton:hover, QToolButton:hover {
 /*======================================================*/
 /*transaction section frame*/
 #frame_61 {
-    border: 1px solid #979a9a;
+    border: 1px solid #3f3f3f;
     border-radius: 3px;
-    background-color: #bababc;
+    background-color: #909e9d;
 }
 
+#frame_60, #frame_62, #frame_34, #mainMenu_balance {
+    border: 1px solid #3f3f3f;
+}
+
+#line_52, #line_59 {
+   border-color: #3f3f3f;
+}
 /*========================================================================================================================*/
 /* red color text */
 #error_login_regular,

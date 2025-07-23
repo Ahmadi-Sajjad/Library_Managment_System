@@ -45,6 +45,12 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     black_star = QIcon(":/icons/star_black_outline.png");
     white_star = QIcon(":/icons/star_white_outline.png");
 
+    ui->themeToggle->setIcon(QIcon(":/icons/moon.png"));
+    ui->themeToggle_2->setIcon(QIcon(":/icons/moon.png"));
+    ui->themeToggle_3->setIcon(QIcon(":/icons/moon.png"));
+    ui->menu->setIcon(QIcon(":/icons/black.png"));
+    ui->menu_2->setIcon(QIcon(":/icons/black.png"));
+
     ui->star1->setIcon(gold_star);
     ui->star2->setIcon(gold_star);
     ui->star3->setIcon(gold_star);
@@ -324,14 +330,33 @@ void MainWindow::on_themeToggle_clicked() {
     if (isLightTheme) {
         loadStyleSheet(":/styles/dark_theme.qss");
         Logger::getInstance().log(INFO, "Appearance", "Theme toggled to DarkMode.");
-        // You could also change the button's icon here
-        // ui->toggleThemeButton->setIcon(QIcon(":/icons/moon.png"));
+
+        ui->themeToggle->setIcon(QIcon(":/icons/sun.png"));
+        ui->themeToggle_2->setIcon(QIcon(":/icons/sun.png"));
+        ui->themeToggle_3->setIcon(QIcon(":/icons/sun.png"));
+
+        ui->menu->setIcon(QIcon(":/icons/white.png"));
+        ui->menu_2->setIcon(QIcon(":/icons/white.png"));
     } else {
         loadStyleSheet(":/styles/light_theme.qss");
         Logger::getInstance().log(INFO, "Appearance", "Theme toggled to LightMode.");
-        // ui->toggleThemeButton->setIcon(QIcon(":/icons/sun.png"));
+
+        ui->themeToggle->setIcon(QIcon(":/icons/moon.png"));
+        ui->themeToggle_2->setIcon(QIcon(":/icons/moon.png"));
+        ui->themeToggle_3->setIcon(QIcon(":/icons/moon.png"));
+
+        ui->menu->setIcon(QIcon(":/icons/black.png"));
+        ui->menu_2->setIcon(QIcon(":/icons/black.png"));
     }
     isLightTheme = !isLightTheme;
+}
+
+void MainWindow::on_themeToggle_2_clicked() {
+    this->on_themeToggle_clicked();
+}
+
+void MainWindow::on_themeToggle_3_clicked() {
+    this->on_themeToggle_clicked();
 }
 
 void MainWindow::loadStyleSheet(const QString &sheetName) {

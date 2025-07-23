@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>0</number>
+     <number>4</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -173,14 +173,20 @@
      <widget class="QToolButton" name="themeToggle">
       <property name="geometry">
        <rect>
-        <x>580</x>
-        <y>560</y>
-        <width>121</width>
+        <x>667</x>
+        <y>565</y>
+        <width>31</width>
         <height>31</height>
        </rect>
       </property>
       <property name="text">
-       <string>dark light</string>
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>20</width>
+        <height>20</height>
+       </size>
       </property>
      </widget>
     </widget>
@@ -2182,8 +2188,8 @@
      <widget class="QFrame" name="frame_menu">
       <property name="geometry">
        <rect>
-        <x>450</x>
-        <y>280</y>
+        <x>455</x>
+        <y>281</y>
         <width>241</width>
         <height>281</height>
        </rect>
@@ -2379,17 +2385,23 @@
      <widget class="QPushButton" name="menu">
       <property name="geometry">
        <rect>
-        <x>620</x>
-        <y>573</y>
-        <width>80</width>
-        <height>24</height>
+        <x>669</x>
+        <y>569</y>
+        <width>29</width>
+        <height>29</height>
        </rect>
       </property>
       <property name="cursor">
        <cursorShape>PointingHandCursor</cursorShape>
       </property>
       <property name="text">
-       <string>Menu</string>
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>19</width>
+        <height>19</height>
+       </size>
       </property>
      </widget>
      <widget class="Line" name="line_48">
@@ -2422,29 +2434,13 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>560</y>
+        <y>556</y>
         <width>701</width>
         <height>20</height>
        </rect>
       </property>
       <property name="orientation">
        <enum>Qt::Orientation::Horizontal</enum>
-      </property>
-     </widget>
-     <widget class="QPushButton" name="mode">
-      <property name="geometry">
-       <rect>
-        <x>580</x>
-        <y>570</y>
-        <width>31</width>
-        <height>31</height>
-       </rect>
-      </property>
-      <property name="cursor">
-       <cursorShape>PointingHandCursor</cursorShape>
-      </property>
-      <property name="text">
-       <string>mode</string>
       </property>
      </widget>
      <widget class="QFrame" name="frame_63">
@@ -2702,6 +2698,25 @@
        </property>
       </widget>
      </widget>
+     <widget class="QToolButton" name="themeToggle_3">
+      <property name="geometry">
+       <rect>
+        <x>630</x>
+        <y>568</y>
+        <width>31</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>20</width>
+        <height>20</height>
+       </size>
+      </property>
+     </widget>
     </widget>
     <widget class="QWidget" name="P7_librarian_logined">
      <widget class="QLabel" name="label_26">
@@ -2876,8 +2891,8 @@
      <widget class="QFrame" name="frame_menu_2">
       <property name="geometry">
        <rect>
-        <x>485</x>
-        <y>316</y>
+        <x>486</x>
+        <y>312</y>
         <width>210</width>
         <height>250</height>
        </rect>
@@ -3084,24 +3099,30 @@
      <widget class="QPushButton" name="menu_2">
       <property name="geometry">
        <rect>
-        <x>620</x>
-        <y>575</y>
-        <width>80</width>
-        <height>24</height>
+        <x>669</x>
+        <y>569</y>
+        <width>29</width>
+        <height>29</height>
        </rect>
       </property>
       <property name="cursor">
        <cursorShape>PointingHandCursor</cursorShape>
       </property>
       <property name="text">
-       <string>Menu</string>
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>19</width>
+        <height>19</height>
+       </size>
       </property>
      </widget>
      <widget class="Line" name="line_73">
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>560</y>
+        <y>556</y>
         <width>701</width>
         <height>20</height>
        </rect>
@@ -18604,7 +18625,7 @@
        </rect>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="P1_fineManagment">
        <widget class="Line" name="line_53">
@@ -20642,7 +20663,7 @@
         <x>0</x>
         <y>560</y>
         <width>701</width>
-        <height>20</height>
+        <height>10</height>
        </rect>
       </property>
       <property name="orientation">
@@ -20674,7 +20695,7 @@
         <x>140</x>
         <y>25</y>
         <width>20</width>
-        <height>544</height>
+        <height>540</height>
        </rect>
       </property>
       <property name="orientation">
@@ -20753,7 +20774,7 @@
         <x>170</x>
         <y>30</y>
         <width>471</width>
-        <height>536</height>
+        <height>530</height>
        </rect>
       </property>
       <property name="currentIndex">
@@ -20766,7 +20787,7 @@
           <x>85</x>
           <y>10</y>
           <width>331</width>
-          <height>521</height>
+          <height>511</height>
          </rect>
         </property>
         <property name="frameShape">
@@ -21692,6 +21713,25 @@
        <bool>false</bool>
       </property>
      </widget>
+     <widget class="QToolButton" name="themeToggle_2">
+      <property name="geometry">
+       <rect>
+        <x>667</x>
+        <y>568</y>
+        <width>31</width>
+        <height>31</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>20</width>
+        <height>20</height>
+       </size>
+      </property>
+     </widget>
     </widget>
    </widget>
   </widget>
@@ -21699,9 +21739,9 @@
  <resources/>
  <connections/>
  <buttongroups>
-  <buttongroup name="buttonGroup"/>
-  <buttongroup name="buttonGroup_3"/>
   <buttongroup name="buttonGroup_4"/>
+  <buttongroup name="buttonGroup"/>
   <buttongroup name="buttonGroup_2"/>
+  <buttongroup name="buttonGroup_3"/>
  </buttongroups>
 </ui>

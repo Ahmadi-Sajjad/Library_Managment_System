@@ -87,7 +87,7 @@ QHeaderView::section {
 #id_notFound_book, #label_251, #error_number, #label_40, #error_key_2, #error_number_2, #label_257, #label_258,
 #Skey_error, #Srole_error, #label_266, #errorTitleAsearch, #errorWriterAsearch, #errorCategoryAsearch,
 #reserveCancelSuccess, #BookNotFound {
-    color: #e74c3c;
+    color: #F1C40F;
 }
 
 /* Special style for red "Delete Account" buttons */

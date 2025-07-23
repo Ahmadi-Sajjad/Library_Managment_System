@@ -490,6 +490,10 @@ private slots:
 
     void setButtonCursors();
 
+    void on_themeToggle_2_clicked();
+
+    void on_themeToggle_3_clicked();
+
 private:
     void initializeSettings();
 
