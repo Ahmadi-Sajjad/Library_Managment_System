@@ -23,7 +23,8 @@ set(PROJECT_SOURCES
     src/Log_And_Validation_Functions.cpp
     src/BookCppFiles/DerivedClasses.cpp
     src/BookCppFiles/BookManagement.cpp
-    src/UserManagment.cpp
+    src/UserCppFiles/Librarian.cpp
+    src/UserCppFiles/RegularUser.cpp
     src/MainWindowCppFiles/Pages_0_to_8.cpp
     src/MainWindowCppFiles/P9_BookManagment.cpp
     src/MainWindowCppFiles/Pages_10_and_11.cpp
