@@ -12,5 +12,9 @@
         <file alias="black.png">Styles/icons/black.png</file>
         <file alias="sun.png">Styles/icons/sun.png</file>
         <file alias="moon.png">Styles/icons/moon.png</file>
+        <file alias="minimize-black.svg">Styles/icons/minimize-black.svg</file>
+        <file alias="minimize-white.svg">Styles/icons/minimize-white.svg</file>
+        <file alias="closeBlack.png">Styles/icons/closeBlack.png</file>
+        <file alias="closeWhite.png">Styles/icons/closeWhite.png</file>
     </qresource>
 </RCC>

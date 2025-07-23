@@ -4,6 +4,7 @@
 #include "Mainwindow_Class.hpp"
 #include "ui_mainwindow.h"
 #include <QStandardItemModel>
+#include <QMouseEvent>
 #include <QTextStream>
 #include <QPushButton>
 #include <QToolButton>
@@ -35,6 +36,11 @@ bool MainWindow::isLightTheme = true;
 MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
+    setWindowFlags(Qt::FramelessWindowHint);
+
+    connect(ui->minimize, &QPushButton::clicked, this, &MainWindow::showMinimized);
+    connect(ui->close, &QPushButton::clicked, this, &MainWindow::close);
+
     initializeSettings();
     setButtonCursors();
 
@@ -50,6 +56,8 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->themeToggle_3->setIcon(QIcon(":/icons/moon.png"));
     ui->menu->setIcon(QIcon(":/icons/black.png"));
     ui->menu_2->setIcon(QIcon(":/icons/black.png"));
+    ui->close->setIcon(QIcon(":/icons/closeBlack.png"));
+    ui->minimize->setIcon(QIcon(":/icons/minimize-black.svg"));
 
     ui->star1->setIcon(gold_star);
     ui->star2->setIcon(gold_star);
@@ -191,6 +199,20 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
 MainWindow::~MainWindow() {
     delete ui;
     MainWindow::saveIDs();
+}
+
+void MainWindow::mousePressEvent(QMouseEvent *event) {
+    if (event->button() == Qt::LeftButton && ui->frame_75->geometry().contains(event->pos())) {
+        m_dragPosition = event->globalPosition().toPoint() - this->pos();
+        event->accept();
+    }
+}
+
+void MainWindow::mouseMoveEvent(QMouseEvent *event) {
+    if (event->buttons() & Qt::LeftButton) {
+        move(event->globalPosition().toPoint() - m_dragPosition);
+        event->accept();
+    }
 }
 
 void MainWindow::initializeSettings() {
@@ -335,6 +357,9 @@ void MainWindow::on_themeToggle_clicked() {
         ui->themeToggle_2->setIcon(QIcon(":/icons/sun.png"));
         ui->themeToggle_3->setIcon(QIcon(":/icons/sun.png"));
 
+        ui->close->setIcon(QIcon(":/icons/closeWhite.png"));
+        ui->minimize->setIcon(QIcon(":/icons/minimize-white.svg"));
+
         ui->menu->setIcon(QIcon(":/icons/white.png"));
         ui->menu_2->setIcon(QIcon(":/icons/white.png"));
     } else {
@@ -344,6 +369,9 @@ void MainWindow::on_themeToggle_clicked() {
         ui->themeToggle->setIcon(QIcon(":/icons/moon.png"));
         ui->themeToggle_2->setIcon(QIcon(":/icons/moon.png"));
         ui->themeToggle_3->setIcon(QIcon(":/icons/moon.png"));
+
+        ui->close->setIcon(QIcon(":/icons/closeBlack.png"));
+        ui->minimize->setIcon(QIcon(":/icons/minimize-black.svg"));
 
         ui->menu->setIcon(QIcon(":/icons/black.png"));
         ui->menu_2->setIcon(QIcon(":/icons/black.png"));

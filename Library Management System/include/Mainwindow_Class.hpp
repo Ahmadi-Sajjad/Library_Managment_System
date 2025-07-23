@@ -494,10 +494,16 @@ private slots:
 
     void on_themeToggle_3_clicked();
 
+protected:
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+
 private:
     void initializeSettings();
 
     Ui::MainWindow *ui;
+    QPoint m_dragPosition;
+
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;
     int original_frame_height = 91;

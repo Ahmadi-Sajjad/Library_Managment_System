@@ -21,7 +21,7 @@ QPushButton:hover, QToolButton:hover {
 #bookBorrowed, #bookUnavailable, #bookUnavailable_2, #error_fileSystem, #reserveSuccess, #alreadyInInventory, #returned,
 #fileSystem_error, #notBorrowed, #frame_menu, #fine_error, #frame_22, #frame_59, #frame_33, #frame_34, #frame_60, #frame_62,
 #frame_63, #frame_64, #frame_129, #frame_130, #frame_65, #frame_66, #frame_67, #frame_68, #frame_69, #frame_70,
-#Borrow_Reserve_error, #frame_menu_2, #frame_71, #frame_72, #frame_73, #frame_74, #changesSuccess_2, #changesSuccess {
+#Borrow_Reserve_error, #frame_menu_2, #frame_71, #frame_72, #frame_73, #frame_74, #changesSuccess_2, #changesSuccess, #frame_75 {
     border: 1px solid #979a9a;
     border-radius: 6px;
     background-color: #eaeded;
@@ -43,6 +43,13 @@ QPushButton:hover, QToolButton:hover {
 
 #frame_60, #frame_62, #frame_34, #mainMenu_balance {
     border: 1px solid #3f3f3f;
+}
+
+#frame_75 {
+    background-color: #fdfdfd;
+    border-radius: 0px;
+    border: 0px;
+    border-bottom: 1px solid #c2c6c6;
 }
 
 #line_52, #line_59 {
@@ -79,7 +86,7 @@ QPushButton:hover, QToolButton:hover {
 }
 /*========================================================================================================================*/
 /* stars from ratings */
-#star1, #star2, #star3, #star4, #star5 {
+#star1, #star2, #star3, #star4, #star5, #iconTop  {
     background-color: transparent;
     border: none;
 }

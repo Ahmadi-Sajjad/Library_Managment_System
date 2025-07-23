@@ -62,6 +62,10 @@ QHeaderView::section {
     background-color: #0d916f;
 }
 
+#frame_75 {
+    background-color: #3ba066;
+}
+
 #frame_7, #frame_10, #frame_12, #frame_15, #rateing {
     border: 1px solid #175246;
     border-radius: 6px;
@@ -102,7 +106,7 @@ QHeaderView::section {
 }
 
 /* Transparent background for the star rating buttons */
-#star1, #star2, #star3, #star4, #star5 {
+#star1, #star2, #star3, #star4, #star5, #iconTop {
     background-color: transparent;
     border: none;
 }
