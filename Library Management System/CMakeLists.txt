@@ -36,6 +36,7 @@ set(PROJECT_SOURCES
     forms/mainwindow.ui
     resources.qrc
     ${TS_FILES}
+    appicon.rc
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
