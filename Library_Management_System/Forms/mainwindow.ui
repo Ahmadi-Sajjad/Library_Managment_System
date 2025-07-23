@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>11</number>
+     <number>12</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -18524,7 +18524,7 @@
         </rect>
        </property>
        <property name="text">
-        <string>...</string>
+        <string/>
        </property>
       </widget>
       <widget class="QLabel" name="id_notFound_book_3">
@@ -21966,9 +21966,9 @@
  </resources>
  <connections/>
  <buttongroups>
-  <buttongroup name="buttonGroup_2"/>
-  <buttongroup name="buttonGroup"/>
   <buttongroup name="buttonGroup_4"/>
   <buttongroup name="buttonGroup_3"/>
+  <buttongroup name="buttonGroup_2"/>
+  <buttongroup name="buttonGroup"/>
  </buttongroups>
 </ui>

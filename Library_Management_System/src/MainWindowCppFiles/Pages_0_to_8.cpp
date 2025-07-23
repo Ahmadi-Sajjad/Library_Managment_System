@@ -59,6 +59,7 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->menu_2->setIcon(QIcon(":/icons/black.png"));
     ui->close->setIcon(QIcon(":/icons/closeBlack.png"));
     ui->minimize->setIcon(QIcon(":/icons/minimize-black.svg"));
+    ui->closeReserve->setIcon(QIcon(":/icons/closeBlack.png"));
 
     ui->star1->setIcon(gold_star);
     ui->star2->setIcon(gold_star);
@@ -385,6 +386,7 @@ void MainWindow::on_themeToggle_clicked() {
 
         ui->close->setIcon(QIcon(":/icons/closeWhite.png"));
         ui->minimize->setIcon(QIcon(":/icons/minimize-white.svg"));
+        ui->closeReserve->setIcon(QIcon(":/icons/closeWhite.png"));
 
         ui->menu->setIcon(QIcon(":/icons/white.png"));
         ui->menu_2->setIcon(QIcon(":/icons/white.png"));
@@ -398,6 +400,7 @@ void MainWindow::on_themeToggle_clicked() {
 
         ui->close->setIcon(QIcon(":/icons/closeBlack.png"));
         ui->minimize->setIcon(QIcon(":/icons/minimize-black.svg"));
+        ui->closeReserve->setIcon(QIcon(":/icons/closeBlack.png"));
 
         ui->menu->setIcon(QIcon(":/icons/black.png"));
         ui->menu_2->setIcon(QIcon(":/icons/black.png"));
