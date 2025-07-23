@@ -415,17 +415,39 @@ void MainWindow::clean() {
     ui->TB_major->clear();
     ui->TB_category->clear();
     ui->TB_pages->clear();
+    ui->title_error->hide();
+    ui->writer_error->hide();
+    ui->category_error->hide();
+    ui->pDate_error->hide();
+    ui->major_error->hide();
+    ui->pages_error->hide();
 
     ui->M_title->clear();
     ui->M_writer->clear();
     ui->M_category->clear();
     ui->M_pages->clear();
     ui->M_issue->setValue(1);
+    ui->M_title_error->hide();
+    ui->M_writer_error->hide();
+    ui->M_category_error->hide();
+    ui->M_pDate_error->hide();
+    ui->M_pages_error->hide();
 
     ui->R_title->clear();
     ui->R_writer->clear();
     ui->R_category->clear();
     ui->R_pages->clear();
+    ui->R_title_error->hide();
+    ui->R_writer_error->hide();
+    ui->R_category_error->hide();
+    ui->R_pDate_error->hide();
+    ui->R_pages_error->hide();
+}
+
+void MainWindow::on_tabWidget_currentChanged(int index) {
+    if(index == 0 || index == 1 || index == 2) {
+        this->clean();
+    }
 }
 
 // ==========================================================================

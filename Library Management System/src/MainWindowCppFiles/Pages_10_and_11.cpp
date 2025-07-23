@@ -142,13 +142,21 @@ void MainWindow::on_alluser_list_back_clicked() {
 void MainWindow::on_search_delete_user_clicked() {
     Librarian user;
     string id = ui->userID_search_delete->text().toStdString();
+    string myID = ui->userID_librarian->text().toStdString();
 
     Logger::getInstance().log(INFO, "UserDelete", "Librarian initiated a search for user ID '" + id + "' to delete.");
-    int found = user.deleteUserSearch(id, ui->UID_D_ID, ui->UID_D_name, ui->UID_D_lastName, ui->UID_D_userName, ui->UID_D_pass, ui->UID_D_balance, ui->UID_D_fine);
 
     count_3 = 1;
     ui->frame_51->hide();
     ui->UID_table_3->setRowCount(0);
+
+    if(cleanString(myID) == cleanString(id)) {
+        Logger::getInstance().log(WARNING, "UserDelete", "User '" + myID + "' attempted to delete their own account. Action blocked.");
+        ui->frame_76->show();
+        return;
+    }
+
+    int found = user.deleteUserSearch(id, ui->UID_D_ID, ui->UID_D_name, ui->UID_D_lastName, ui->UID_D_userName, ui->UID_D_pass, ui->UID_D_balance, ui->UID_D_fine);
 
     if (found == 1 || found == 2) {
         string userType = (found == 1) ? "Regular User" : "Librarian";
@@ -292,6 +300,11 @@ void MainWindow::on_UID_confirm_delete_clicked() {
     }
 }
 
+void MainWindow::on_UID_OK_5_clicked() {
+    ui->frame_76->hide();
+    ui->userID_search_delete->clear();
+}
+
 // ==========================================================================
 // page 10 -> 4
 void MainWindow::on_UID_Back_edit_clicked() {
@@ -395,17 +408,23 @@ void MainWindow::on_search_edit_user_clicked() {
     string id = ui->userID_search_edit->text().toStdString();
     string userID = ui->userID_librarian->text().toStdString();
 
-    UserLevel level = Librarian::set_get_level(userID, GET, TECHNICIAN);
-    UserLevel levelID = Librarian::set_get_level(id, GET, TECHNICIAN);
-
     Logger::getInstance().log(INFO, "UserEdit", "Librarian initiated a search for user ID '" + id + "' to edit.");
-
-    Librarian user;
-    bool found = user.search_edit_user(id, ui->edit, ui->edit_6, ui->edit_2, ui->edit_3, ui->edit_7, ui->edit_4, ui->edit_8, ui->edit_5);
 
     ui->frame_57->hide();
     count_4 = 1;
     ui->UID_table_4->setRowCount(0);
+
+    if(cleanString(userID) == cleanString(id)) {
+        Logger::getInstance().log(WARNING, "UserDelete", "User '" + userID + "' attempted to edit their own account. Action blocked.");
+        ui->frame_77->show();
+        return;
+    }
+
+    UserLevel level = Librarian::set_get_level(userID, GET, TECHNICIAN);
+    UserLevel levelID = Librarian::set_get_level(id, GET, TECHNICIAN);
+
+    Librarian user;
+    bool found = user.search_edit_user(id, ui->edit, ui->edit_6, ui->edit_2, ui->edit_3, ui->edit_7, ui->edit_4, ui->edit_8, ui->edit_5);
 
     if (found) {
         Logger::getInstance().log(DEBUG, "UserEdit", "Found user '" + id + "'. Displaying edit form.");
@@ -547,6 +566,11 @@ void MainWindow::on_UID_confirm_edit_clicked() {
     }
 }
 
+void MainWindow::on_UID_OK_6_clicked() {
+    ui->frame_77->hide();
+    ui->userID_search_edit->clear();
+}
+
 /* -------------------------------------------------------------------------------------------------------*/
 // page 11
 void MainWindow::on_Back_button_clicked() {
@@ -614,6 +638,11 @@ void MainWindow::on_Return_button_clicked() {
 }
 
 void MainWindow::on_AsearchButton_clicked() {
+    ui->table_Asearch_2->setColumnCount(7);
+    QStringList headers = {"Type", "ID", "Title", "Writer", "Category", "Published", "Rating"};
+    ui->table_Asearch_2->setHorizontalHeaderLabels(headers);
+    ui->table_Asearch_2->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+
     if(ui->stackedWidget_3) {
         ui->stackedWidget_3->setCurrentIndex(5);
     }

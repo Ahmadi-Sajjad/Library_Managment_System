@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>700</width>
-    <height>618</height>
+    <height>623</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -18,7 +18,7 @@
     <property name="geometry">
      <rect>
       <x>-1</x>
-      <y>17</y>
+      <y>22</y>
       <width>701</width>
       <height>601</height>
      </rect>
@@ -29,7 +29,7 @@
      </font>
     </property>
     <property name="currentIndex">
-     <number>0</number>
+     <number>10</number>
     </property>
     <widget class="QWidget" name="P0_mainPage">
      <property name="minimumSize">
@@ -3281,7 +3281,7 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>10</y>
+        <y>11</y>
         <width>701</width>
         <height>591</height>
        </rect>
@@ -3290,7 +3290,7 @@
        <cursorShape>ArrowCursor</cursorShape>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>2</number>
       </property>
       <widget class="QWidget" name="P1_main">
        <widget class="Line" name="line_11">
@@ -3505,7 +3505,7 @@
         <property name="geometry">
          <rect>
           <x>0</x>
-          <y>-1</y>
+          <y>0</y>
           <width>711</width>
           <height>591</height>
          </rect>
@@ -12732,7 +12732,7 @@
        </rect>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>3</number>
       </property>
       <widget class="QWidget" name="main">
        <widget class="QPushButton" name="search_user">
@@ -14356,6 +14356,57 @@
          </property>
         </widget>
        </widget>
+       <widget class="QFrame" name="frame_76">
+        <property name="geometry">
+         <rect>
+          <x>160</x>
+          <y>140</y>
+          <width>361</width>
+          <height>131</height>
+         </rect>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Shadow::Raised</enum>
+        </property>
+        <widget class="QLabel" name="Successfully_6">
+         <property name="geometry">
+          <rect>
+           <x>33</x>
+           <y>30</y>
+           <width>291</width>
+           <height>41</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>13</pointsize>
+           <bold>false</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>You Cannot Delete Your Own Account</string>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="UID_OK_5">
+         <property name="geometry">
+          <rect>
+           <x>140</x>
+           <y>90</y>
+           <width>80</width>
+           <height>24</height>
+          </rect>
+         </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
+         <property name="text">
+          <string>OK</string>
+         </property>
+        </widget>
+       </widget>
       </widget>
       <widget class="QWidget" name="edit_page">
        <widget class="QFrame" name="frame_53">
@@ -15547,6 +15598,57 @@
          </property>
         </widget>
        </widget>
+       <widget class="QFrame" name="frame_77">
+        <property name="geometry">
+         <rect>
+          <x>160</x>
+          <y>150</y>
+          <width>361</width>
+          <height>131</height>
+         </rect>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Shadow::Raised</enum>
+        </property>
+        <widget class="QLabel" name="Successfully_9">
+         <property name="geometry">
+          <rect>
+           <x>20</x>
+           <y>30</y>
+           <width>321</width>
+           <height>41</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>13</pointsize>
+           <bold>false</bold>
+          </font>
+         </property>
+         <property name="text">
+          <string>You Cannot Edit Your Own Account's Info</string>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="UID_OK_6">
+         <property name="geometry">
+          <rect>
+           <x>140</x>
+           <y>90</y>
+           <width>80</width>
+           <height>24</height>
+          </rect>
+         </property>
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
+         <property name="text">
+          <string>OK</string>
+         </property>
+        </widget>
+       </widget>
        <zorder>frame_54</zorder>
        <zorder>frame_55</zorder>
        <zorder>line_29</zorder>
@@ -15557,6 +15659,7 @@
        <zorder>frame_53</zorder>
        <zorder>frame_56</zorder>
        <zorder>frame_57</zorder>
+       <zorder>frame_77</zorder>
       </widget>
      </widget>
     </widget>

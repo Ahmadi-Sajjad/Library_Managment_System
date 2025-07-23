@@ -56,7 +56,7 @@ QHeaderView::section {
 #fileSystem_error, #notBorrowed, #frame_menu, #fine_error, #frame_22, #frame_59, #frame_33, #frame_34, #frame_60, #frame_62,
 #frame_63, #frame_64, #frame_129, #frame_130, #frame_65, #frame_66, #frame_67, #frame_68, #frame_69, #frame_70,
 #Borrow_Reserve_error, #frame_menu_2, #frame_71, #frame_72, #frame_73, #frame_74, #changesSuccess_2, #changesSuccess,
-#frame_61 {
+#frame_61, #frame_76, #frame_77 {
     border: 1px solid #175246;
     border-radius: 6px;
     background-color: #0d916f;
@@ -90,7 +90,7 @@ QHeaderView::section {
 #error_name, #error_userName, #error_password, #error_fine, #error_balance, #label_203, #label_290,
 #id_notFound_book, #label_251, #error_number, #label_40, #error_key_2, #error_number_2, #label_257, #label_258,
 #Skey_error, #Srole_error, #label_266, #errorTitleAsearch, #errorWriterAsearch, #errorCategoryAsearch,
-#reserveCancelSuccess, #BookNotFound {
+#reserveCancelSuccess, #BookNotFound, #Successfully_6, #Successfully_9  {
     color: #F1C40F;
 }
 

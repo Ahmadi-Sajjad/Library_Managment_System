@@ -494,15 +494,23 @@ private slots:
 
     void on_themeToggle_3_clicked();
 
+    void on_tabWidget_currentChanged(int index);
+
+    void on_UID_OK_5_clicked();
+
+    void on_UID_OK_6_clicked();
+
 protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;
 
 private:
     void initializeSettings();
 
     Ui::MainWindow *ui;
     QPoint m_dragPosition;
+    bool m_isDragging = false;
 
     int m_librarianLoginAttempts;
     int m_regularLoginAttempts;

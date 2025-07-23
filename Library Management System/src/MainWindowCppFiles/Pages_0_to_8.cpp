@@ -182,6 +182,9 @@ MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->saveChanges_2->setDisabled(true);
     ui->changesSuccess_2->hide();
 
+    ui->frame_76->hide();
+    ui->frame_77->hide();
+
     fs::create_directories("CSVs Files");
     fs::create_directories("CSVs Files/Book");
     fs::create_directories("CSVs Files/Book/BIDs");
@@ -204,13 +207,21 @@ MainWindow::~MainWindow() {
 void MainWindow::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::LeftButton && ui->frame_75->geometry().contains(event->pos())) {
         m_dragPosition = event->globalPosition().toPoint() - this->pos();
+        m_isDragging = true;
         event->accept();
     }
 }
 
 void MainWindow::mouseMoveEvent(QMouseEvent *event) {
-    if (event->buttons() & Qt::LeftButton) {
+    if (m_isDragging && (event->buttons() & Qt::LeftButton)) {
         move(event->globalPosition().toPoint() - m_dragPosition);
+        event->accept();
+    }
+}
+
+void MainWindow::mouseReleaseEvent(QMouseEvent *event) {
+    if (event->button() == Qt::LeftButton) {
+        m_isDragging = false;
         event->accept();
     }
 }
