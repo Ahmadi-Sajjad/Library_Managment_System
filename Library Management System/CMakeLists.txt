@@ -61,8 +61,6 @@ endif()
 target_include_directories(LibraryManagmentSystem PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}"
-    # The following is automatically added by CMAKE_AUTOUIC/AUTOMOC for generated files:
-    # "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}_autogen/include"
 )
 
 target_link_libraries(LibraryManagmentSystem PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)

@@ -500,6 +500,8 @@ private slots:
 
     void on_UID_OK_6_clicked();
 
+    void resetAllViews();
+
 protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;

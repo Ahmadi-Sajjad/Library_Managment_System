@@ -35,6 +35,7 @@ bool MainWindow::isLightTheme = true;
 
 MainWindow::MainWindow(QWidget *parent): QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
+    this->resetAllViews();
 
     setWindowFlags(Qt::FramelessWindowHint);
 
@@ -262,6 +263,20 @@ void MainWindow::initializeSettings() {
 
         settings.sync();
     }
+}
+
+void MainWindow::resetAllViews() {
+    QList<QStackedWidget*> stackedWidgets = this->findChildren<QStackedWidget*>();
+    for (QStackedWidget* widget : std::as_const(stackedWidgets)) {
+        widget->setCurrentIndex(0);
+    }
+
+    QList<QTabWidget*> tabWidgets = this->findChildren<QTabWidget*>();
+    for (QTabWidget* widget : std::as_const(tabWidgets)) {
+        widget->setCurrentIndex(0);
+    }
+
+    Logger::getInstance().log(INFO, "UIReset", "All stacked and tabbed widgets have been reset to index 0.");
 }
 
 string cleanString(const string &s);

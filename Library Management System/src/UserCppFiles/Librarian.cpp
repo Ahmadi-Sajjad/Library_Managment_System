@@ -959,7 +959,6 @@ UserLevel Librarian::set_get_level(const string& uid, const General& type, UserL
             if (type == GET) {
                 if (parts.size() > 5) {
                     string role = cleanString(parts[5]);
-                    cout << "sending: " <<role << endl;
 
                     if (role == "HeadLibrarian") return HEAD_LIBRARIAN;
                     if (role == "Technician")     return TECHNICIAN;
@@ -973,7 +972,6 @@ UserLevel Librarian::set_get_level(const string& uid, const General& type, UserL
             else if (type == SET) {
                 if (parts.size() > 5) {
                     string newRoleStr = levelToString(newLevel);
-                    cout << "getting: " << newRoleStr << endl;
                     parts[5] = newRoleStr;
 
                     stringstream updatedLine;
